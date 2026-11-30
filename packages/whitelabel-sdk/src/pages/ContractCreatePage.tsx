@@ -83,6 +83,8 @@ function CheckoutShell({ embedded, loading, children }: { embedded: boolean; loa
       <Head>
         <title>{t('checkout.docTitle', { brand: brandName })}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* A payment link names a seller's wallet and an amount in its address: never a search result. */}
+        <meta name="robots" content="noindex" />
       </Head>
       {loading ? (
         <div className="min-h-screen flex items-center justify-center text-center p-6">

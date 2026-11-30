@@ -102,6 +102,8 @@ export default function ContractPay() {
       <Head>
         <title>{pageTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* A link to one party's payment: never a search result. */}
+        <meta name="robots" content="noindex" />
       </Head>
       {body}
     </div>

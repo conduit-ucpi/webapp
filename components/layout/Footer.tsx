@@ -29,6 +29,16 @@ export default function Footer() {
             })}
           </p>
           <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-secondary-400 dark:text-secondary-500">
+            {/* The search landing pages (config/landingPages): linked from every page so they are found. */}
+            <Link href="/pricing" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.pricing')}
+            </Link>
+            <Link href="/security" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.security')}
+            </Link>
+            <Link href="/for/ai-agents" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.aiAgents')}
+            </Link>
             <Link href="/terms-of-service" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.terms')}
             </Link>

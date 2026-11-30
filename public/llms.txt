@@ -4,7 +4,7 @@
 > non-custodial escrow on Base, and a signed receipt attests to what happened. Built so that
 > agents can pay on a person's behalf while the PERSON keeps the right to object.
 
-Payments settle in USDC on Base (chain 8453). The escrow's address is a pure function of its
+Payments settle in USDC or USDT on Base (chain 8453). The escrow's address is a pure function of its
 terms — token, buyer, seller, amount, maturity, Third Voter and an id — so the terms *are* the
 address. That is what lets a payer sign a destination before anything exists at it, and why no
 credential is needed to use the service: a request whose terms derive anywhere else is refused.
@@ -38,6 +38,12 @@ credential is needed to use the service: a request whose terms derive anywhere e
 
 - [How it works](https://stabledrop.me/how-it-works/): an escrow payment start to finish
 - [FAQ](https://stabledrop.me/faq/): fees, disputes, timing
+- [Pricing](https://stabledrop.me/pricing/): the 1% fee, what it includes, and how it compares
+- [Security](https://stabledrop.me/security/): who holds the money, what a dispute does, and how to check a payment link
+- [AI agent payments](https://stabledrop.me/for/ai-agents/): how an agent pays while a person keeps the right to dispute
+- [MCP payments](https://stabledrop.me/for/ai-agents/mcp-payments/): the MCP server's tools and how to connect it
+- [x402 refunds](https://stabledrop.me/for/ai-agents/x402-refunds/): why x402 has none, and when a dispute window is needed
+- [x402 vs AP2](https://stabledrop.me/for/ai-agents/x402-vs-ap2/): what each agent payment protocol does and what both leave out
 - [Dispute policy](https://stabledrop.me/dispute-policy/): how a dispute is decided, by
   whom, and on what evidence
 - [Terms of service](https://stabledrop.me/terms-of-service/)

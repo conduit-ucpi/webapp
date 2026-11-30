@@ -249,7 +249,7 @@ describe('homepage chooser', () => {
     ['I want to send money to another person', '/landing_simple/send-money'],
     ['I want to auto-generate payment requests', '/landing_simple/payment-requests'],
     ['I want to partner with Stabledrop', '/landing_simple/partner'],
-    ["I want a veto over my AI agent's payments", '/landing_simple/ai-agent'],
+    ["I want a veto over my AI agent's payments", '/for/ai-agents'],
     ["I'm not any of these things, help me anyway", '/landing_simple/help'],
   ];
 

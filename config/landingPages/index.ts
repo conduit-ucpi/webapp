@@ -1,15 +1,21 @@
 import { aiAgentPayments, mcpPayments, x402Refunds, x402VsAp2 } from './aiAgents';
-import { buyerProtection } from './buyerProtection';
-import { compareHub, cryptoEscrow, escrowCom, usdcEscrow, usdtEscrow } from './compare';
-import { merchantsHub, stablecoinCheckout, usdcCheckout } from './merchants';
 import { pricing } from './pricing';
 import { security } from './security';
+import { compareHub, escrowCom, cryptoEscrow, usdcEscrow, usdtEscrow } from './compare';
+import { merchantsHub, stablecoinCheckout, usdcCheckout } from './merchants';
+import { buyerProtection } from './buyerProtection';
+import { highRiskHub, peptides, nootropics, kratom, vape, cbd, stopChargebacks, noAccountFreezes } from './highRisk';
+import { p2pHub, telegramDeals, gameAccounts, socialAccounts, domainsAndWebsites } from './p2p';
+import { ap2Protocol, agentPaymentDisputes, stripeForHighRisk, directCryptoTransfers, disputeResolution, payByEmail } from './more';
+import { freelancersHub, milestonePayments, internationalPayouts, cryptoInvoice, developersHub, paymentsApi, marketplacePayments, b2bHub, supplierPayments, earlyInvoiceSettlement } from './work';
+import { guidesHub, stablecoinPayments, reversible, chargebackCrypto, usdcVsUsdt, howToSendUsdc, glossaryIndex, glossDisputeWindow, glossThirdVoter, glossNonCustodial, glossSmartContractEscrow, glossChargeback, glossGasless, glossPaymentRequest } from './guides';
 import type { LandingPage } from './types';
 
 /**
  * Every search landing page on the site. Adding one: write its entry, list it here, and give it a
  * route file under pages/ at the same path (see pages/pricing.tsx for the three lines).
- * __tests__/config/landingPages.test.ts fails if a listed page has no route file, or the reverse.
+ * __tests__/config/landingPages.test.ts fails if a listed page has no route file, and if any two
+ * pages say the same thing in the same words.
  */
 export const LANDING_PAGES: LandingPage[] = [
   aiAgentPayments,
@@ -27,10 +33,108 @@ export const LANDING_PAGES: LandingPage[] = [
   stablecoinCheckout,
   usdcCheckout,
   buyerProtection,
+  highRiskHub,
+  peptides,
+  nootropics,
+  kratom,
+  vape,
+  cbd,
+  stopChargebacks,
+  noAccountFreezes,
+  p2pHub,
+  telegramDeals,
+  gameAccounts,
+  socialAccounts,
+  domainsAndWebsites,
+  ap2Protocol,
+  agentPaymentDisputes,
+  stripeForHighRisk,
+  directCryptoTransfers,
+  disputeResolution,
+  payByEmail,
+  freelancersHub,
+  milestonePayments,
+  internationalPayouts,
+  cryptoInvoice,
+  developersHub,
+  paymentsApi,
+  marketplacePayments,
+  b2bHub,
+  supplierPayments,
+  earlyInvoiceSettlement,
+  guidesHub,
+  stablecoinPayments,
+  reversible,
+  chargebackCrypto,
+  usdcVsUsdt,
+  howToSendUsdc,
+  glossaryIndex,
+  glossDisputeWindow,
+  glossThirdVoter,
+  glossNonCustodial,
+  glossSmartContractEscrow,
+  glossChargeback,
+  glossGasless,
+  glossPaymentRequest,
 ];
 
 export {
-  aiAgentPayments, mcpPayments, x402Refunds, x402VsAp2, pricing, security,
-  compareHub, escrowCom, cryptoEscrow, usdcEscrow, usdtEscrow,
-  merchantsHub, stablecoinCheckout, usdcCheckout, buyerProtection,
+  aiAgentPayments,
+  mcpPayments,
+  x402Refunds,
+  x402VsAp2,
+  pricing,
+  security,
+  compareHub,
+  escrowCom,
+  cryptoEscrow,
+  usdcEscrow,
+  usdtEscrow,
+  merchantsHub,
+  stablecoinCheckout,
+  usdcCheckout,
+  buyerProtection,
+  highRiskHub,
+  peptides,
+  nootropics,
+  kratom,
+  vape,
+  cbd,
+  stopChargebacks,
+  noAccountFreezes,
+  p2pHub,
+  telegramDeals,
+  gameAccounts,
+  socialAccounts,
+  domainsAndWebsites,
+  ap2Protocol,
+  agentPaymentDisputes,
+  stripeForHighRisk,
+  directCryptoTransfers,
+  disputeResolution,
+  payByEmail,
+  freelancersHub,
+  milestonePayments,
+  internationalPayouts,
+  cryptoInvoice,
+  developersHub,
+  paymentsApi,
+  marketplacePayments,
+  b2bHub,
+  supplierPayments,
+  earlyInvoiceSettlement,
+  guidesHub,
+  stablecoinPayments,
+  reversible,
+  chargebackCrypto,
+  usdcVsUsdt,
+  howToSendUsdc,
+  glossaryIndex,
+  glossDisputeWindow,
+  glossThirdVoter,
+  glossNonCustodial,
+  glossSmartContractEscrow,
+  glossChargeback,
+  glossGasless,
+  glossPaymentRequest,
 };

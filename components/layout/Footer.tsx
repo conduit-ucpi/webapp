@@ -45,6 +45,21 @@ export default function Footer() {
             <Link href="/compare" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.compare')}
             </Link>
+            <Link href="/for/freelancers" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.freelancers')}
+            </Link>
+            <Link href="/for/p2p" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.p2p')}
+            </Link>
+            <Link href="/for/developers" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.developers')}
+            </Link>
+            <Link href="/for/b2b" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.b2b')}
+            </Link>
+            <Link href="/guides" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.guides')}
+            </Link>
             <Link href="/terms-of-service" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.terms')}
             </Link>

@@ -49,6 +49,12 @@ credential is needed to use the service: a request whose terms derive anywhere e
 - [USDC checkout](https://stabledrop.me/for/merchants/usdc-checkout/): accepting USDC on a website, step by step
 - [Buyer protection](https://stabledrop.me/how-it-works/buyer-protection/): what protects a buyer when there are no chargebacks
 - [Compare](https://stabledrop.me/compare/): a protected payment against Escrow.com and crypto, USDC and USDT escrow services
+- [High-risk payments](https://stabledrop.me/for/merchants/high-risk-payments/): payments for trades card processors turn away, by trade
+- [Private deals](https://stabledrop.me/for/p2p/): selling to a stranger online, with pages for chat-group trades, accounts and domains
+- [For freelancers](https://stabledrop.me/for/freelancers/): being paid by a client before starting, milestones and payments from abroad
+- [For developers](https://stabledrop.me/for/developers/): the checkout script, payments API, webhooks and MCP server
+- [For business](https://stabledrop.me/for/b2b/): deposits, supplier payments and early settlement between companies
+- [Guides](https://stabledrop.me/guides/): plain-language answers on stablecoin payments, and a glossary
 - [Dispute policy](https://stabledrop.me/dispute-policy/): how a dispute is decided, by
   whom, and on what evidence
 - [Terms of service](https://stabledrop.me/terms-of-service/)

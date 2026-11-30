@@ -92,3 +92,48 @@ describe.each(LANDING_PAGES.map((p) => [p.path, p] as const))('%s', (_path, page
     faq.mainEntity.forEach((q) => expect(q.acceptedAnswer.text).not.toMatch(/\]\(|\*\*/));
   });
 });
+
+/**
+ * ⚠️ NO TWO PAGES MAY SAY THE SAME THING IN THE SAME WORDS. A set of pages that differ only in a
+ *    product name is what a search engine calls doorway pages, and it can sink the whole site, not
+ *    just the copies. So every pair of pages is compared: the share of one page's six-word runs
+ *    that also appear in the other must stay under MAX_SHARED. A page added by copying another
+ *    and swapping a noun fails here by a wide margin; a shared sentence or two about the fee does
+ *    not. Raise the limit only with a reason written beside it.
+ */
+const MAX_SHARED = 0.12;
+const RUN = 6;
+
+function runs(page: (typeof LANDING_PAGES)[number]): Set<string> {
+  const words = [
+    page.lead,
+    ...page.sections.flatMap((s) => [s.body, ...(s.table ? s.table.rows.flat() : [])]),
+    ...page.faq.map((f) => f.a),
+  ].join(' ').toLowerCase().replace(/\]\([^)]*\)/g, ' ').replace(/[^a-z0-9$%.\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const out = new Set<string>();
+  for (let i = 0; i + RUN <= words.length; i++) out.add(words.slice(i, i + RUN).join(' '));
+  return out;
+}
+
+it('no two pages share more than a few sentences', () => {
+  const sets = LANDING_PAGES.map((p) => [p.path, runs(p)] as const);
+  const offenders: string[] = [];
+  for (let i = 0; i < sets.length; i++) {
+    for (let j = i + 1; j < sets.length; j++) {
+      const [a, sa] = sets[i];
+      const [b, sb] = sets[j];
+      let shared = 0;
+      sa.forEach((run) => { if (sb.has(run)) shared++; });
+      const share = shared / Math.min(sa.size, sb.size);
+      if (share > MAX_SHARED) offenders.push(`${a} and ${b}: ${(share * 100).toFixed(0)}% shared`);
+    }
+  }
+  expect(offenders).toEqual([]);
+});
+
+it('every page has enough of its own to say', () => {
+  LANDING_PAGES.forEach((page) => {
+    const words = [page.lead, ...page.sections.map((s) => s.body), ...page.faq.map((f) => f.a)].join(' ').split(/\s+/).length;
+    expect({ page: page.path, enough: words >= 250 }).toEqual({ page: page.path, enough: true });
+  });
+});

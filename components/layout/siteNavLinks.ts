@@ -26,14 +26,21 @@ export interface SiteNavGroup {
   columns?: SiteNavColumn[];
 }
 
-/** Resources the old app drawer carried that the landing list did not. */
-const EXTRA_RESOURCES: SiteNavLink[] = [
-  { label: 'How a payment works', href: '/stabledrop-payment-flow.html', isStatic: true },
-  { label: 'How liquid funding works', href: '/stabledrop-liquid-flow.html', isStatic: true },
-  { label: 'Savings calculator', href: '/merchant-savings-calculator' },
-  { label: 'Buy tokens', href: '/buy-token' },
-  { label: "What's wrong with payments", href: '/whats-wrong-with-payments' },
-];
+/**
+ * Resources the old app drawer carried that the landing list did not, by the Resources column
+ * each belongs under: the two diagrams explain how it works, the rest are help.
+ */
+const EXTRA_RESOURCES: Record<string, SiteNavLink[]> = {
+  'How it works': [
+    { label: 'How a payment works', href: '/stabledrop-payment-flow.html', isStatic: true },
+    { label: 'How liquid funding works', href: '/stabledrop-liquid-flow.html', isStatic: true },
+  ],
+  Help: [
+    { label: 'Savings calculator', href: '/merchant-savings-calculator' },
+    { label: 'Buy tokens', href: '/buy-token' },
+    { label: "What's wrong with payments", href: '/whats-wrong-with-payments' },
+  ],
+};
 
 export interface SiteNavOptions {
   /** Projects is behind a release flag (config.projectsLive). */
@@ -49,8 +56,8 @@ export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): Site
     let columns: SiteNavColumn[] | undefined = group.columns?.map((col: NavColumn) => ({ ...col, items: col.items.map(here) }));
     if (group.label === 'Products' && !projectsLive) items = items.filter((i) => i.href !== '/projects');
     if (group.label === 'Resources') {
-      items = [...items, ...EXTRA_RESOURCES];
-      columns = columns && [...columns, { heading: 'More', items: EXTRA_RESOURCES }];
+      items = [...items, ...Object.values(EXTRA_RESOURCES).flat()];
+      columns = columns?.map((col) => ({ ...col, items: [...col.items, ...(EXTRA_RESOURCES[col.heading] ?? [])] }));
     }
     return { label: group.label, items, columns };
   });

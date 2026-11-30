@@ -69,6 +69,11 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
  *    any page finds every section from it. A landing page left out of here is reachable only from
  *    its hub. Trade pages and glossary terms are left to their hubs on purpose: the panel is for
  *    sections, not for every page.
+ *
+ * ⚠️ A LINK IS CALLED WHAT ITS PAGE IS CALLED. A link to a landing page carries that page's own
+ *    name, the last step of its breadcrumb trail, so the menu, the trail and the page agree; and
+ *    a column that has a page of its own is headed with that page's name. A column with no page
+ *    ("Integrations" has one, "Help" does not) is a plain label. __tests__ holds both.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -84,7 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   columned('Solutions', [
     {
-      heading: 'Online stores',
+      heading: 'For merchants',
       href: '/for/merchants',
       items: [
         { label: 'Stablecoin checkout', href: '/for/merchants/stablecoin-checkout' },
@@ -95,26 +100,26 @@ export const NAV_GROUPS: NavGroup[] = [
       ],
     },
     {
-      heading: 'Freelancers',
+      heading: 'For freelancers',
       href: '/for/freelancers',
       items: [
         { label: 'Milestone payments', href: '/for/freelancers/milestone-payments' },
         { label: 'International payouts', href: '/for/freelancers/international-payouts' },
-        { label: 'Crypto invoices', href: '/for/freelancers/crypto-invoice' },
+        { label: 'Crypto invoice', href: '/for/freelancers/crypto-invoice' },
       ],
     },
     {
-      heading: 'Person to person',
+      heading: 'For private deals',
       href: '/for/p2p',
       items: [
-        { label: 'Telegram and OTC deals', href: '/for/p2p/otc-and-telegram-deals' },
+        { label: 'OTC and Telegram deals', href: '/for/p2p/otc-and-telegram-deals' },
         { label: 'Game accounts', href: '/for/p2p/game-accounts' },
         { label: 'Social media accounts', href: '/for/p2p/social-media-accounts' },
         { label: 'Domains and websites', href: '/for/p2p/domains-and-websites' },
       ],
     },
     {
-      heading: 'Business to business',
+      heading: 'For business',
       href: '/for/b2b',
       items: [
         { label: 'Supplier payments', href: '/for/b2b/supplier-payments' },
@@ -122,7 +127,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ],
     },
     {
-      heading: 'AI agents',
+      heading: 'For AI agents',
       href: '/for/ai-agents',
       items: [
         { label: 'MCP payments', href: '/for/ai-agents/mcp-payments' },
@@ -135,7 +140,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ]),
   columned('Developers', [
     {
-      heading: 'Build',
+      heading: 'For developers',
       href: '/for/developers',
       items: [
         { label: 'Payments API', href: '/for/developers/payments-api' },
@@ -163,10 +168,6 @@ export const NAV_GROUPS: NavGroup[] = [
         { label: 'Buyer protection', href: '/how-it-works/buyer-protection' },
         { label: 'Dispute resolution', href: '/how-it-works/dispute-resolution' },
         { label: 'Pay by email, gasless', href: '/how-it-works/pay-by-email-and-gasless' },
-        { label: 'Security', href: '/security' },
-        { label: 'Dispute policy', href: '/dispute-policy' },
-        { label: 'FAQ', href: '/faq' },
-        { label: 'Demos', href: '/demos' },
       ],
     },
     {
@@ -174,10 +175,10 @@ export const NAV_GROUPS: NavGroup[] = [
       href: '/compare',
       items: [
         { label: 'Escrow.com', href: '/compare/escrow-com' },
-        { label: 'Crypto escrow services', href: '/compare/crypto-escrow' },
+        { label: 'Crypto escrow', href: '/compare/crypto-escrow' },
         { label: 'USDC escrow', href: '/compare/usdc-escrow' },
         { label: 'USDT escrow', href: '/compare/usdt-escrow' },
-        { label: 'Stripe, for high-risk', href: '/compare/stripe-for-high-risk' },
+        { label: 'Stripe for high-risk', href: '/compare/stripe-for-high-risk' },
         { label: 'Direct crypto transfers', href: '/compare/direct-crypto-transfers' },
       ],
     },
@@ -186,11 +187,20 @@ export const NAV_GROUPS: NavGroup[] = [
       href: '/guides',
       items: [
         { label: 'Stablecoin payments', href: '/guides/stablecoin-payments' },
-        { label: 'Can they be reversed?', href: '/guides/can-stablecoin-payments-be-reversed' },
+        { label: 'Can stablecoin payments be reversed?', href: '/guides/can-stablecoin-payments-be-reversed' },
         { label: 'Can you chargeback crypto?', href: '/guides/can-you-chargeback-crypto' },
         { label: 'USDC vs USDT', href: '/guides/usdc-vs-usdt' },
         { label: 'How to send USDC', href: '/guides/how-to-send-usdc' },
         { label: 'Glossary', href: '/guides/glossary' },
+      ],
+    },
+    {
+      heading: 'Help',
+      items: [
+        { label: 'FAQ', href: '/faq' },
+        { label: 'Security', href: '/security' },
+        { label: 'Dispute policy', href: '/dispute-policy' },
+        { label: 'Demos', href: '/demos' },
       ],
     },
   ]),

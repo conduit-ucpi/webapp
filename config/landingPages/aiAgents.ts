@@ -1,7 +1,7 @@
 import type { LandingPage } from './types';
 
 const HOME = { label: 'Home', href: '/' };
-const HUB = { label: 'AI agents', href: '/for/ai-agents' };
+const HUB = { label: 'For AI agents', href: '/for/ai-agents' };
 const UPDATED = '2026-11-30';
 
 /** /for/ai-agents: the hub. Search: "ai agent payments". */

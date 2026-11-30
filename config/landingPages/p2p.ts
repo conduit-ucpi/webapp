@@ -1,7 +1,7 @@
 import type { LandingPage } from './types';
 
 const HOME = { label: 'Home', href: '/' };
-const HUB = { label: 'Private deals', href: '/for/p2p' };
+const HUB = { label: 'For private deals', href: '/for/p2p' };
 const UPDATED = '2026-11-30';
 
 /**
@@ -20,7 +20,7 @@ export const p2pHub: LandingPage = {
     keywords: 'escrow service for selling online, escrow service for online sales, escrow service for facebook marketplace, safe payment for private sale',
   },
   breadcrumbs: [HOME, HUB],
-  eyebrow: 'Private deals',
+  eyebrow: 'For private deals',
   heading: 'An alternative to an escrow service for selling online to someone you have never met',
   lead: 'When two strangers trade online, somebody has to go first, and that person carries all the risk. An escrow service removes the problem by holding the money, for a fee and with a company in the middle. A Stabledrop protected payment removes it without the company. The buyer pays stablecoins into a contract, the seller sends the goods knowing the money is there, and the contract pays the seller on the date they agreed unless the buyer disputes first. It costs 1%.',
   sections: [
@@ -95,7 +95,7 @@ export const telegramDeals: LandingPage = {
     keywords: 'telegram escrow, telegram middleman, crypto middleman, otc crypto escrow, telegram escrow bot, telegram escrow service',
   },
   breadcrumbs: [HOME, HUB, { label: 'OTC and Telegram deals', href: '/for/p2p/otc-and-telegram-deals' }],
-  eyebrow: 'Private deals',
+  eyebrow: 'For private deals',
   heading: 'A Telegram escrow alternative: do the deal without a middleman',
   lead: 'Telegram escrow means sending your coins to a middleman, a group admin or a bot, and trusting them to pass the coins on. Impersonating that middleman is the most common scam in chat-group trading. A Stabledrop protected payment replaces the middleman with a contract: the stablecoins go into it, it pays the other side on an agreed date, and the sender can dispute before then. Nobody in the chat ever holds the funds.',
   sections: [
@@ -160,7 +160,7 @@ export const gameAccounts: LandingPage = {
     keywords: 'game account escrow, gaming account middleman, safe way to buy game account, game account trade protection',
   },
   breadcrumbs: [HOME, HUB, { label: 'Game accounts', href: '/for/p2p/game-accounts' }],
-  eyebrow: 'Private deals',
+  eyebrow: 'For private deals',
   heading: 'A game account escrow alternative: the seller is paid after the handover holds',
   lead: 'The risk in buying a game account is not that the seller fails to hand it over. It is that they take it back a week later through the publisher\'s account recovery. A Stabledrop protected payment is built around that. The buyer pays into a contract, the seller hands over the account, and the money is released only on a payout date set far enough ahead to show the handover has held. The fee is 1%.',
   sections: [
@@ -225,7 +225,7 @@ export const socialAccounts: LandingPage = {
     keywords: 'escrow for social media account, social media account escrow, instagram account escrow, safe way to sell social media account',
   },
   breadcrumbs: [HOME, HUB, { label: 'Social media accounts', href: '/for/p2p/social-media-accounts' }],
-  eyebrow: 'Private deals',
+  eyebrow: 'For private deals',
   heading: 'An alternative to escrow for social media account sales',
   lead: 'Selling a social media account is a handover in several parts: the login, the email address behind it, the phone number, and sometimes a page or channel with its own owners. A buyer who pays before all of them have moved can lose the account. With a Stabledrop protected payment the buyer pays into a contract first, and the seller is paid on a date set after the handover is complete and has had time to hold. It costs 1%.',
   sections: [
@@ -301,7 +301,7 @@ export const domainsAndWebsites: LandingPage = {
     keywords: 'domain escrow, escrow for domain transfer, website escrow, domain escrow fees, sell domain safely',
   },
   breadcrumbs: [HOME, HUB, { label: 'Domains and websites', href: '/for/p2p/domains-and-websites' }],
-  eyebrow: 'Private deals',
+  eyebrow: 'For private deals',
   heading: 'A domain escrow alternative for smaller domain and website sales',
   lead: 'Established domain escrow services are the right choice for a large sale, and they will handle the transfer for you. Their minimum fees make them poor value on a small one. For a domain or a small website sold for a few hundred dollars, a Stabledrop protected payment costs 1%: the buyer pays into a contract, the seller transfers the name, and the seller is paid on a date set after the transfer has gone through.',
   sections: [

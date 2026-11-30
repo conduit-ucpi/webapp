@@ -137,3 +137,36 @@ it('every page has enough of its own to say', () => {
     expect({ page: page.path, enough: words >= 250 }).toEqual({ page: page.path, enough: true });
   });
 });
+
+/**
+ * A page has one name. The menu (components/landing-test/content.ts) calls a landing page what the
+ * page's own breadcrumb trail calls it, and heads a column with the name of the page the column
+ * leads to, so nobody meets "Online stores" in the menu and "For merchants" on the page.
+ */
+describe('the site menu and the pages agree on names', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { NAV_GROUPS } = require('@/components/landing-test/content');
+  const nameOf = new Map(LANDING_PAGES.map((p) => [p.path, p.breadcrumbs[p.breadcrumbs.length - 1].label]));
+  const links: { label: string; href: string }[] = NAV_GROUPS.flatMap((g: { items: { label: string; href: string }[] }) => g.items);
+
+  it('names every landing page in the menu as its breadcrumb does', () => {
+    links.filter((l) => nameOf.has(l.href)).forEach((l) => {
+      expect({ href: l.href, label: l.label }).toEqual({ href: l.href, label: nameOf.get(l.href) });
+    });
+  });
+
+  it('gives every step of every breadcrumb trail the name of the page it leads to', () => {
+    LANDING_PAGES.forEach((page) => {
+      page.breadcrumbs.filter((b) => nameOf.has(b.href)).forEach((b) => {
+        expect({ on: page.path, href: b.href, label: b.label }).toEqual({ on: page.path, href: b.href, label: nameOf.get(b.href) });
+      });
+    });
+  });
+
+  it('names no page twice in one menu', () => {
+    NAV_GROUPS.forEach((g: { label: string; items: { href: string }[] }) => {
+      const hrefs = g.items.map((i) => i.href);
+      expect({ group: g.label, repeats: hrefs.filter((h, i) => hrefs.indexOf(h) !== i) }).toEqual({ group: g.label, repeats: [] });
+    });
+  });
+});

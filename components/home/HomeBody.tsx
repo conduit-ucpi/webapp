@@ -7,8 +7,11 @@ import { HOME_AUDIENCES, HOME_REASONS, MAKE_PAYMENT_HREF } from '@/components/la
 import type { HomeBodyProps } from './HomeFrame';
 
 /*
- * The homepage's body, in four parts: what Stabledrop is (with a payment shown working), who it is
- * for, why it is different, and the price with the two ways in.
+ * The homepage's body, in four parts: what Stabledrop is (with a payment shown working), why it is
+ * different, the price with the two ways in, and last, who it is for.
+ *
+ * "Who it's for" comes last on purpose: the visitor is asked to choose only after the page has
+ * said what the thing is. Someone who already knows goes straight to Solutions in the menu.
  *
  * ⚠️ IT IS SHORT ON PURPOSE. Every subject has a page of its own now (config/landingPages), and the
  *    menu links them all from every page. So the homepage states the thing once and points: the
@@ -38,28 +41,6 @@ export default function HomeBody({ brand }: HomeBodyProps) {
         right={<EscrowTimeline />}
         showDashboard={false}
       />
-
-      <section id="who-its-for" className={`border-t ${lt.border}`} aria-label="Who it is for">
-        <div className={`${section} py-16`}>
-          <Fade>
-            <p className={eyebrow}>Who it&rsquo;s for</p>
-            <h2 className={h2}>Pick the one that sounds like you.</h2>
-          </Fade>
-          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {HOME_AUDIENCES.map((a, i) => (
-              <li key={a.href}>
-                <Fade delay={i * 0.05}>
-                  <Link href={a.href} className={cardLink}>
-                    <span className={`text-lg font-semibold ${lt.fg}`}>{a.label}</span>
-                    <span className={`text-sm leading-relaxed ${lt.muted}`}>{a.text}</span>
-                    <span aria-hidden className={`mt-auto pt-2 ${lt.accentText} transition-transform group-hover:translate-x-1`}>&rarr;</span>
-                  </Link>
-                </Fade>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
 
       <section id="why" className={`border-t ${lt.border}`} aria-label="Why it is different">
         <div className={`${section} py-16`}>
@@ -107,6 +88,28 @@ export default function HomeBody({ brand }: HomeBodyProps) {
           </Fade>
         </div>
       </section>
+      <section id="who-its-for" className={`border-t ${lt.border}`} aria-label="Who it is for">
+        <div className={`${section} py-16`}>
+          <Fade>
+            <p className={eyebrow}>Who it&rsquo;s for</p>
+            <h2 className={h2}>Now pick the one that sounds like you.</h2>
+          </Fade>
+          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {HOME_AUDIENCES.map((a, i) => (
+              <li key={a.href}>
+                <Fade delay={i * 0.05}>
+                  <Link href={a.href} className={cardLink}>
+                    <span className={`text-lg font-semibold ${lt.fg}`}>{a.label}</span>
+                    <span className={`text-sm leading-relaxed ${lt.muted}`}>{a.text}</span>
+                    <span aria-hidden className={`mt-auto pt-2 ${lt.accentText} transition-transform group-hover:translate-x-1`}>&rarr;</span>
+                  </Link>
+                </Fade>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
     </main>
   );
 }

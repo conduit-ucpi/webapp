@@ -156,6 +156,12 @@ describe('homepage', () => {
     expect(within(pricing).getByRole('link', { name: 'Make payment' })).toHaveAttribute('href', MAKE_PAYMENT_HREF);
   });
 
+  it('asks who the visitor is last, after it has said what the thing is', () => {
+    const { container } = render(<Home />);
+    const ids = Array.from(container.querySelectorAll('main > section')).map((el) => el.id || 'hero');
+    expect(ids).toEqual(['hero', 'why', 'pricing', 'who-its-for']);
+  });
+
   it('stays short: a hero and three sections, the rest is a link to its own page', () => {
     // Every subject has a landing page and the menu links them all. A section added here should
     // first be asked whether it is a link to a page that already says it.

@@ -10,8 +10,10 @@ import type { LandingTheme } from '@/components/landing-test/theme';
  */
 export interface Look {
   name: string;
-  /** The look in the landing page's format. */
+  /** The look in the landing page's format, in dark mode. */
   landing: LandingTheme;
+  /** The same in light mode, the default. Omitted, the page wears `landing` in both modes. */
+  landingLight?: LandingTheme;
   /** The look in the SDK brand format the app pages use. Omitted fields fall back to the SDK defaults. */
   app: PartialBrandTheme;
   /**

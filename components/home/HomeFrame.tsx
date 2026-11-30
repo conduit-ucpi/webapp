@@ -54,12 +54,12 @@ export function homePage(Body: ComponentType<HomeBodyProps>) {
             // eslint-disable-next-line @next/next/no-page-custom-font -- this page's own face, not a site-wide font
             <link href={LANDING_PAGE_LOOK.fontsHref} rel="stylesheet" />
           )}
-          <style>{themeCss(ID, LANDING_PAGE_LOOK.landing, LANDING_PAGE_LOOK.landing)}</style>
+          <style>{themeCss(ID, LANDING_PAGE_LOOK.landingLight ?? LANDING_PAGE_LOOK.landing, LANDING_PAGE_LOOK.landing)}</style>
         </Head>
 
         <div id={ID} className={`${lt.bg} ${lt.fg} min-h-screen flex flex-col`} style={{ fontFamily: 'var(--lt-font)' }}>
           <Announcement />
-          <SiteNav forceDark className="sticky top-0 z-40" />
+          <SiteNav className="sticky top-0 z-40" />
 
           <Body brand={siteName} />
 

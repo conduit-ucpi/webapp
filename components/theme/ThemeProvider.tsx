@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
+/** Where a visitor's own choice of theme is kept. The inline script in config/csp.js reads it too. */
+export const THEME_CHOICE_KEY = 'themeChoice';
+
 interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
@@ -20,21 +23,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'light';
   });
 
-  // On mount, sync with localStorage / system preference (the inline script
-  // in _document already applied the class, so this just keeps state in sync).
+  // ⚠️ LIGHT IS THE DEFAULT, ON EVERY PAGE. The site is dark only for a visitor who chose dark
+  //    with the control, and that choice is the one thing stored. The device's dark-mode setting
+  //    is not consulted: it used to be, and then written to storage as if it had been chosen, so
+  //    the old key ('theme') cannot tell a choice from a guess and is no longer read.
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as Theme | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setTheme(systemPrefersDark ? 'dark' : 'light');
-    }
+    setTheme(localStorage.getItem(THEME_CHOICE_KEY) === 'dark' ? 'dark' : 'light');
   }, []);
 
-  // Keep DOM class and localStorage in sync when theme changes
+  // Keep the DOM class in sync when the theme changes.
   useEffect(() => {
-    localStorage.setItem('theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
@@ -43,7 +41,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      localStorage.setItem(THEME_CHOICE_KEY, next);
+      return next;
+    });
   };
 
   return (

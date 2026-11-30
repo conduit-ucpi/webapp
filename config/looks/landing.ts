@@ -22,7 +22,7 @@ const WARM_NEUTRALS = {
 const landing: Look = {
   name: 'landing',
 
-  // What the landing page renders today.
+  // The landing page in dark mode: Bento's own charcoal.
   landing: {
     bg: '#131313',
     fg: '#f5f5f2',
@@ -30,8 +30,30 @@ const landing: Look = {
     card: '#1d1d1b',
     border: '#2c2c29',
     accent: '#c8ff3d',
+    accentText: '#c8ff3d',
     accentFg: '#131313',
     accentSoft: '#26291a',
+    radius: '20px',
+    btnRadius: '12px',
+    font: "'Space Grotesk', Inter, system-ui, sans-serif",
+    fontDisplay: "'Space Grotesk', Inter, system-ui, sans-serif",
+    fontMono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  },
+
+  // The landing page in light mode, the default: the same neutrals read from the other end (white
+  // page, charcoal text), the lime kept for buttons and bars, and a deep lime where the accent is
+  // text, since #c8ff3d on white cannot be read. These are the steps the app pages use in light
+  // mode (secondary 50/200/500/900, primary 700), so the homepage and the rest of the site match.
+  landingLight: {
+    bg: '#ffffff',
+    fg: '#131313',
+    muted: '#6b6b66',
+    card: '#f5f5f2',
+    border: '#e0e0da',
+    accent: '#c8ff3d',
+    accentText: '#597111',
+    accentFg: '#131313',
+    accentSoft: '#f4ffd8',
     radius: '20px',
     btnRadius: '12px',
     font: "'Space Grotesk', Inter, system-ui, sans-serif",

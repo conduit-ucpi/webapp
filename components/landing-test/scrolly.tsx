@@ -159,7 +159,7 @@ export function HoverCard({ label, text, index, onHover, reveal = false, compact
       onFocus={() => { setOpen(true); onHover?.({ label, text }); }}
       onBlur={() => { setOpen(false); onHover?.(null); }}
       onClick={() => setOpen((o) => !o)}
-      className={`group ${card} ${compact ? 'p-4' : 'p-5'} transition-colors hover:border-[color:var(--lt-accent)] focus:border-[color:var(--lt-accent)] focus:outline-none cursor-default ${active ? 'border-[color:var(--lt-accent)]' : ''}`}
+      className={`group ${card} ${compact ? 'p-4' : 'p-5'} transition-colors hover:border-[color:var(--lt-accent-text)] focus:border-[color:var(--lt-accent-text)] focus:outline-none cursor-default ${active ? 'border-[color:var(--lt-accent-text)]' : ''}`}
     >
       <div className="flex items-start gap-3">
         {index !== undefined && (
@@ -178,7 +178,7 @@ export function HoverCard({ label, text, index, onHover, reveal = false, compact
           </p>
         </div>
         {expandable && (
-          <span aria-hidden="true" className={`text-xs ${lt.muted} group-hover:text-[color:var(--lt-accent)] transition-colors`}>
+          <span aria-hidden="true" className={`text-xs ${lt.muted} group-hover:text-[color:var(--lt-accent-text)] transition-colors`}>
             {open ? '−' : '+'}
           </span>
         )}
@@ -288,7 +288,7 @@ export function ScrollLinked({ items, renderActive, label, title, ariaLabel, id,
           key={b.label}
           ref={setRef(i)}
           className={`${card} p-6 min-h-[9rem] flex flex-col justify-center transition-all duration-300 ${
-            i === active ? 'border-[color:var(--lt-accent)] opacity-100' : 'opacity-60'
+            i === active ? 'border-[color:var(--lt-accent-text)] opacity-100' : 'opacity-60'
           }`}
         >
           <div className="flex items-start gap-4">
@@ -329,7 +329,7 @@ export function Term({ word, children }: { word: keyof typeof GLOSSARY | string;
       <span
         tabIndex={0}
         aria-describedby={id}
-        className={`underline decoration-dotted decoration-[color:var(--lt-accent)] underline-offset-4 cursor-help focus:outline-none`}
+        className={`underline decoration-dotted decoration-[color:var(--lt-accent-text)] underline-offset-4 cursor-help focus:outline-none`}
       >
         {children ?? word}
       </span>

@@ -163,9 +163,9 @@ describe('SiteNav', () => {
     expect(screen.getAllByText('API keys').length).toBeGreaterThan(0);
   });
 
-  it('can be forced dark for a page that is dark by design', () => {
-    const { container } = render(<SiteNav forceDark />);
-    expect(container.firstChild).toHaveClass('dark');
+  it('never pins itself dark: every page obeys the light/dark control', () => {
+    const { container } = render(<SiteNav />);
+    expect(container.querySelector('.dark')).toBeNull();
   });
 });
 

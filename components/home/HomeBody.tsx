@@ -34,7 +34,7 @@ import type { HomeBodyProps } from './HomeFrame';
  * the searches the hubs are written for to the hubs: two pages chasing one search compete.
  */
 
-const cardLink = `${card} group flex flex-col gap-2 p-5 h-full hover:border-[color:var(--lt-accent)] transition-colors`;
+const cardLink = `${card} group flex flex-col gap-2 p-5 h-full hover:border-[color:var(--lt-accent-text)] transition-colors`;
 
 export default function HomeBody({ brand }: HomeBodyProps) {
   const [pricing, setPricing] = useState<PricingKey>('card');

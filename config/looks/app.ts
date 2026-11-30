@@ -25,6 +25,7 @@ const app: Look = {
     card: '#ffffff',
     border: 'rgb(226 232 240)',
     accent: 'rgb(16 185 129)',
+    accentText: 'rgb(4 120 87)',
     accentFg: '#ffffff',
     accentSoft: 'rgb(236 253 245)',
     radius: '0.5rem',

@@ -17,11 +17,13 @@ const crypto = require('crypto');
 const CSP_HEADER = 'Content-Security-Policy-Report-Only';
 
 /**
- * Applies the saved theme before React hydrates, to prevent a flash. It lives here because the policy
+ * Applies the visitor's chosen theme before React hydrates, to prevent a flash. Light is the default:
+ * the page is dark only if the visitor chose dark with the control (components/theme/ThemeProvider
+ * records the choice). The device's own dark-mode setting is not consulted. It lives here because the policy
  * allows it by hash, and a static site cannot use nonces: any change to this text changes the hash.
  */
 const THEME_INIT_SCRIPT =
-  "(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||((!t)&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();";
+  "(function(){try{if(localStorage.getItem('themeChoice')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()";
 
 const inlineScriptHash = (source) =>
   `'sha256-${crypto.createHash('sha256').update(source).digest('base64')}'`;

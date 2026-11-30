@@ -21,11 +21,6 @@ const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
 interface Props {
   /** Extra classes on the bar (sticky, translucent…): the page's call. */
   className?: string;
-  /**
-   * Draw the dark variant whatever the visitor's setting. For a page that is dark by design,
-   * such as the homepage in the landing look, so the bar matches the page under it.
-   */
-  forceDark?: boolean;
 }
 
 const itemClass =
@@ -115,7 +110,7 @@ function NavItemLink({ item, onClick }: { item: SiteNavLink; onClick?: () => voi
  *
  * Styled only through theme classes, so it wears whichever look config/looks gives the app pages.
  */
-export default function SiteNav({ className = '', forceDark = false }: Props) {
+export default function SiteNav({ className = '' }: Props) {
   const router = useRouter();
   const t = usePageT();
   const [open, setOpen] = useState<string | null>(null);
@@ -233,7 +228,7 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
   );
 
   return (
-    <div className={`${forceDark ? 'dark ' : ''}${className}`}>
+    <div className={className}>
       <nav
         className="w-full bg-white dark:bg-secondary-900 border-b border-secondary-200 dark:border-secondary-800 transition-colors"
         aria-label={t('nav.primaryAria')}
@@ -346,6 +341,8 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
                   </Link>
                 </>
               )}
+              {/* Signed in, the control is in the account menu. Signed out there is no menu, so it is here. */}
+              {!signedIn && <ThemeToggle className="!h-9 !w-9" />}
               <Link href={MAKE_PAYMENT_HREF} className={`${btnPrimary} !px-4 !py-2 !text-sm`}>
                 {t('nav.pay')}
               </Link>
@@ -395,6 +392,12 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
                 <Link href="/api-keys" className={itemClass} onClick={closeAll}>
                   <span className="block font-medium">{t('nav.apiKeys')}</span>
                 </Link>
+              )}
+              {!signedIn && (
+                <div className="flex items-center justify-between px-3">
+                  <span className="text-sm text-secondary-600 dark:text-secondary-300">{t('nav.darkMode')}</span>
+                  <ThemeToggle />
+                </div>
               )}
               <div className="flex gap-3 pt-2">
                 {!signedIn && (

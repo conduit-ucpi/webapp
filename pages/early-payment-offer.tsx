@@ -17,22 +17,35 @@ import SEO from "@/components/SEO";
       in steady state you collect one residual per job.
    ================================================================== */
 
+/*
+ * The page's colours, as CSS variables, so it obeys the site's light/dark control like every other
+ * page (light is the default). The values are set, once for each mode, in the <style> at the top of
+ * the page (PALETTE_CSS); everything else on the page reads them through C and never names a colour.
+ */
 const C = {
-  bg: "#000000",
-  panel: "#0a0c0a",
-  panel2: "#0e120e",
-  line: "#1b211b",
-  lineB: "#2c352c",
-  text: "#e6efe6",
-  dim: "#75836f",
-  dimmer: "#4a544a",
-  green: "#00ff88",
-  greenInk: "#08301e",
-  red: "#ff4d4d",
-  redInk: "#330e0e",
-  amber: "#ffc043",
-  amberInk: "#332608",
+  bg: "var(--epo-bg)",
+  panel: "var(--epo-panel)",
+  panel2: "var(--epo-panel2)",
+  line: "var(--epo-line)",
+  lineB: "var(--epo-line-b)",
+  text: "var(--epo-text)",
+  dim: "var(--epo-dim)",
+  dimmer: "var(--epo-dimmer)",
+  green: "var(--epo-green)",
+  greenInk: "var(--epo-green-ink)",
+  /** The green as a glow around a slider's thumb, and as a faint halo around a highlighted panel. */
+  greenGlow: "var(--epo-green-glow)",
+  greenHalo: "var(--epo-green-halo)",
+  red: "var(--epo-red)",
+  redInk: "var(--epo-red-ink)",
+  amber: "var(--epo-amber)",
+  amberInk: "var(--epo-amber-ink)",
 };
+
+const PALETTE_CSS = `
+  .sd-epo{--epo-bg:#ffffff;--epo-panel:#f5f7f5;--epo-panel2:#eef2ee;--epo-line:#dfe5df;--epo-line-b:#c4cdc4;--epo-text:#101510;--epo-dim:#5b6657;--epo-dimmer:#8a9486;--epo-green:#00834a;--epo-green-ink:#d9f7e8;--epo-green-glow:rgba(0,131,74,.33);--epo-green-halo:rgba(0,131,74,.08);--epo-red:#d92d2d;--epo-red-ink:#fde4e4;--epo-amber:#a86a12;--epo-amber-ink:#fcefd2}
+  .dark .sd-epo{--epo-bg:#000000;--epo-panel:#0a0c0a;--epo-panel2:#0e120e;--epo-line:#1b211b;--epo-line-b:#2c352c;--epo-text:#e6efe6;--epo-dim:#75836f;--epo-dimmer:#4a544a;--epo-green:#00ff88;--epo-green-ink:#08301e;--epo-green-glow:rgba(0,255,136,.33);--epo-green-halo:rgba(0,255,136,.07);--epo-red:#ff4d4d;--epo-red-ink:#330e0e;--epo-amber:#ffc043;--epo-amber-ink:#332608}
+`;
 
 const RISK_FREE = 3.65; // SOFR, 28 Jul 2026. Use SONIA for sterling.
 const FEE_RATE = 1.0; // Stabledrop, flat, taken at funding
@@ -397,7 +410,7 @@ function Panel({ children, glow }: { children: ReactNode; glow?: boolean }) {
         border: `1px solid ${glow ? C.lineB : C.line}`,
         borderRadius: 4,
         padding: "18px 18px 6px",
-        boxShadow: glow ? `0 0 40px ${C.green}12` : "none",
+        boxShadow: glow ? `0 0 40px ${C.greenHalo}` : "none",
       }}
     >
       {children}
@@ -598,6 +611,7 @@ ${signOff || "[your name]"}`;
         description="Get paid on day one instead of waiting 60 days, and the same working capital turns three times as often. Your customer pays up front into a protected payment, you sell a senior claim on it for cash today — no borrowing, no personal guarantee. Model the discount, the funder's cap and rate, and the revenue impact."
       />
       <div
+        className="sd-epo"
         style={{
           background: C.bg,
           color: C.text,
@@ -608,13 +622,14 @@ ${signOff || "[your name]"}`;
       >
         <style>{`
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+        ${PALETTE_CSS}
         .sd-range{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:24px;margin:0;cursor:pointer;position:relative;z-index:2}
         .sd-range:focus{outline:none}
         .sd-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px ${C.greenInk},0 0 0 4px ${C.green}}
         .sd-range::-webkit-slider-runnable-track{height:6px;background:transparent}
-        .sd-range::-webkit-slider-thumb{-webkit-appearance:none;height:17px;width:17px;border-radius:50%;background:${C.green};border:3px solid ${C.bg};margin-top:-6px;box-shadow:0 0 9px ${C.green}55}
+        .sd-range::-webkit-slider-thumb{-webkit-appearance:none;height:17px;width:17px;border-radius:50%;background:${C.green};border:3px solid ${C.bg};margin-top:-6px;box-shadow:0 0 9px ${C.greenGlow}}
         .sd-range::-moz-range-track{height:6px;background:transparent}
-        .sd-range::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:${C.green};border:3px solid ${C.bg};box-shadow:0 0 9px ${C.green}55}
+        .sd-range::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:${C.green};border:3px solid ${C.bg};box-shadow:0 0 9px ${C.greenGlow}}
         .sd-wrap{max-width:780px;margin:0 auto}
         .sd-2{display:grid;gap:16px}
         @media(min-width:700px){.sd-2{grid-template-columns:1fr 1fr}}

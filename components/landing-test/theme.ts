@@ -5,6 +5,9 @@
  * about Stripe green or Wise green: they read `var(--lt-*)` and the page sets the values.
  * That is what lets five pages share one estimator and still look nothing alike. Dark mode
  * is a second set of the same variables, applied under the app's `.dark` class.
+ *
+ * ⚠️ EVERY PAGE OBEYS THE LIGHT/DARK CONTROL, AND LIGHT IS THE DEFAULT. A page gives themeCss a
+ *    light theme and a dark one; it never passes the same theme twice to pin itself to one mode.
  */
 export interface LandingTheme {
   /** Page background. */
@@ -19,6 +22,11 @@ export interface LandingTheme {
   border: string;
   /** The one accent: primary buttons, highlights. */
   accent: string;
+  /**
+   * The accent as a text and line colour. On a dark page it is the accent itself; on a light one
+   * a lime or a mint is unreadable as text, so it is a deeper shade of the same hue.
+   */
+  accentText: string;
   /** Text on the accent. */
   accentFg: string;
   /** A soft tint of the accent, for chips and hover. */
@@ -42,6 +50,7 @@ const KEYS: Record<keyof LandingTheme, string> = {
   card: '--lt-card',
   border: '--lt-border',
   accent: '--lt-accent',
+  accentText: '--lt-accent-text',
   accentFg: '--lt-accent-fg',
   accentSoft: '--lt-accent-soft',
   radius: '--lt-radius',
@@ -73,7 +82,7 @@ export const lt = {
   muted: 'text-[color:var(--lt-muted)]',
   card: 'bg-[color:var(--lt-card)]',
   border: 'border-[color:var(--lt-border)]',
-  accentText: 'text-[color:var(--lt-accent)]',
+  accentText: 'text-[color:var(--lt-accent-text)]',
   accentBg: 'bg-[color:var(--lt-accent)]',
   accentSoft: 'bg-[color:var(--lt-accent-soft)]',
   radius: 'rounded-[var(--lt-radius)]',
@@ -83,7 +92,7 @@ export const lt = {
     'inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap rounded-[var(--lt-btn-radius)] bg-[color:var(--lt-accent)] text-[color:var(--lt-accent-fg)] shadow-sm transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--lt-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--lt-bg)]',
   /** The other action. Same size and shape as the primary, outlined instead of filled. */
   btnSecondary:
-    'inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap rounded-[var(--lt-btn-radius)] border-2 border-[color:var(--lt-border)] text-[color:var(--lt-fg)] bg-transparent transition-colors hover:border-[color:var(--lt-accent)] hover:bg-[color:var(--lt-accent-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--lt-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--lt-bg)]',
+    'inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap rounded-[var(--lt-btn-radius)] border-2 border-[color:var(--lt-border)] text-[color:var(--lt-fg)] bg-transparent transition-colors hover:border-[color:var(--lt-accent-text)] hover:bg-[color:var(--lt-accent-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--lt-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--lt-bg)]',
   /** Compact variant for tight spots (nav, cards). Append after btnPrimary/btnSecondary. */
   btnSm: '!px-4 !py-2 !text-sm',
   /** @deprecated alias kept for 01–05; new pages use btnSecondary. */

@@ -6,6 +6,12 @@
  */
 export const HOME_VARIANT_PATHS = ['/a', '/b'];
 
+/**
+ * The share of visitors given variant B: 0 sends everyone to A, 0.5 splits them evenly.
+ * public/_worker.js applies the same figure on Cloudflare (SHARE_B) and must be changed with it.
+ */
+export const HOME_VARIANT_B_SHARE = 0;
+
 /** The homepage or one of its variants: pages that carry their own header and footer. */
 export function isHomePath(pathname: string): boolean {
   return pathname === '/' || HOME_VARIANT_PATHS.includes(pathname);
@@ -18,7 +24,7 @@ export function isHomePath(pathname: string): boolean {
  * address this browser tab was loaded at.
  *
  * - Loaded at a variant: back to that variant, so the visitor keeps the version they were given.
- * - Loaded at any other page: a variant at random, as the split would have chosen.
+ * - Loaded at any other page: a variant at random, in the split's own proportions.
  * - Loaded at / itself: null, stay. Only a build with no split in front of it serves / at all
  *   (local development, the box).
  */
@@ -28,5 +34,5 @@ export function variantForInAppArrival(): string | null {
   const loadedAt = new URL(entry.name).pathname.replace(/\/$/, '') || '/';
   if (loadedAt === '/') return null;
   if (HOME_VARIANT_PATHS.includes(loadedAt)) return loadedAt;
-  return HOME_VARIANT_PATHS[Math.floor(Math.random() * HOME_VARIANT_PATHS.length)];
+  return Math.random() < HOME_VARIANT_B_SHARE ? '/b' : '/a';
 }

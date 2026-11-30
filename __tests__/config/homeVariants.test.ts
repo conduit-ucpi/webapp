@@ -1,4 +1,6 @@
-import { isHomePath, variantForInAppArrival } from '@/config/homeVariants';
+import fs from 'fs';
+import path from 'path';
+import { HOME_VARIANT_B_SHARE, isHomePath, variantForInAppArrival } from '@/config/homeVariants';
 
 // jsdom's performance has no navigation entries, so the test supplies the tab's address.
 function loadedAt(url: string | null) {
@@ -21,12 +23,20 @@ describe('homepage variants', () => {
     expect(variantForInAppArrival()).toBe('/b');
   });
 
-  it('picks a variant at random for a visitor who arrived on another page', () => {
+  it('picks a variant for a visitor who arrived on another page, in the split\'s proportions', () => {
     loadedAt('https://stabledrop.me/faq/');
-    jest.spyOn(Math, 'random').mockReturnValue(0.1);
+    // Just under B's share is B; at or over it is A. With a share of 0, nobody gets B.
+    jest.spyOn(Math, 'random').mockReturnValue(HOME_VARIANT_B_SHARE);
     expect(variantForInAppArrival()).toBe('/a');
-    jest.spyOn(Math, 'random').mockReturnValue(0.9);
-    expect(variantForInAppArrival()).toBe('/b');
+    if (HOME_VARIANT_B_SHARE > 0) {
+      jest.spyOn(Math, 'random').mockReturnValue(HOME_VARIANT_B_SHARE / 2);
+      expect(variantForInAppArrival()).toBe('/b');
+    }
+  });
+
+  it('gives the Cloudflare split the same share', () => {
+    const worker = fs.readFileSync(path.join(__dirname, '..', '..', 'public', '_worker.js'), 'utf8');
+    expect(Number(/const SHARE_B = ([\d.]+);/.exec(worker)?.[1])).toBe(HOME_VARIANT_B_SHARE);
   });
 
   it('leaves alone a page loaded at / itself, and a browser that cannot say', () => {

@@ -109,7 +109,7 @@ export default function HomeSections() {
         fallback="No wallet to set up, no gas to buy, no network to choose. Sign in with Google or email and pay."
         items={BUYER_POINTS}
         titlesOnly
-        actions={<Link href="/p2p" className={lt.btnSecondary}>Buying from a stranger?</Link>}
+        actions={<Link href="/for/p2p" className={lt.btnSecondary}>Buying from a stranger?</Link>}
       />
 
       <HoverChapter

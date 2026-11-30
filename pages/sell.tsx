@@ -90,7 +90,7 @@ export default function Sell() {
 
               <motion.div variants={heroChild} className="mt-8 pt-8 border-t border-secondary-200 dark:border-secondary-700 max-w-md">
                 <Link
-                  href="/merchant"
+                  href="/for/merchants"
                   className="text-sm text-secondary-500 dark:text-secondary-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
                 >
                   Looking to add crypto checkout to your store? See merchant integrations &rarr;

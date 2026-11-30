@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Head from 'next/head';
 
 export default function ShopifyIndex() {
-  const pageTitle = "USDC Payments for Shopify | Cryptocurrency Checkout Integration";
+  const pageTitle = "Shopify Crypto Checkout: Accept USDC on Shopify | Stabledrop";
   const pageDescription = "Accept USDC cryptocurrency payments on your Shopify store with built-in smart contract payment protection. Free to install, only 1% fee, 14-day buyer protection, no monthly fees.";
   const pageUrl = "https://stabledrop.me/shopify/";
   const imageUrl = "https://stabledrop.me/preview.png";

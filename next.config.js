@@ -73,7 +73,12 @@ const serverOnlyConfig = {
         source: '/arbitration-policy',
         destination: '/dispute-policy',
         permanent: true,
-      }
+      },
+      // The audience pages moved under /for/ (config/landingPages). As above, the static export
+      // cannot redirect: pages/merchant.tsx, p2p.tsx and b2b.tsx cover it there.
+      { source: '/merchant', destination: '/for/merchants', permanent: true },
+      { source: '/p2p', destination: '/for/p2p', permanent: true },
+      { source: '/b2b', destination: '/for/b2b', permanent: true },
     ]
   },
 

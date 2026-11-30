@@ -104,7 +104,7 @@ export const milestonePayments: LandingPage = {
     {
       id: 'how-to-set-them-up',
       heading: 'Setting up milestones',
-      body: 'Create one payment request per stage. You do not need to create them all at once.\n\n1. **Agree the stages in writing first:** what is delivered in each, the price, and the date.\n2. **Request the first milestone.** Name the deliverable in the description, and set the payout date a few days after its due date, so the client has time to review.\n3. **Start that stage once it is funded.**\n4. **Request the next milestone** when you deliver the current one, so the next stage is funded before you begin it.\n\nFor work shared among several people, the [Projects](/projects) area lets one funded pot pay out to more than one recipient in agreed shares.',
+      body: 'Create one payment request per stage. You do not need to create them all at once.\n\n1. **Agree the stages in writing first:** what is delivered in each, the price, and the date.\n2. **Request the first milestone.** Name the deliverable in the description, and set the payout date a few days after its due date, so the client has time to review.\n3. **Start that stage once it is funded.**\n4. **Request the next milestone** when you deliver the current one, so the next stage is funded before you begin it.',
     },
     {
       id: 'a-sensible-structure',
@@ -399,12 +399,12 @@ export const paymentsApi: LandingPage = {
     {
       id: 'what-you-can-build',
       heading: 'What you can build with it',
-      body: '- **Payment links from your own system.** Create a payment when an order or invoice is raised, and send the link by email or message.\n- **Deposits and staged payments.** One payment per stage, each with its own payout date.\n- **Pay-on-delivery flows.** Set the payout date after expected delivery so the buyer can dispute if nothing arrives.\n- **Payouts to people who have no wallet.** Name the payee by email address.',
+      body: '- **Payment links from your own system.** Create one when an order or invoice is raised, and send it by email or message.\n- **Deposits and staged payments.** One link per stage, each with its own date.\n- **Pay-on-delivery flows.** Close the dispute window after expected delivery, so the buyer can object if nothing arrives.\n- **Payments between two other parties.** The settlement API names a seller and a buyer, by wallet or by email address, for platforms and agents.',
     },
     {
       id: 'the-shape-of-an-integration',
       heading: 'The shape of an integration',
-      body: '1. **Get an API key** on the [API keys](/api-keys) page. Keep it on your server: anyone holding it can create payment requests in your name.\n2. **Create a payment** with the amount, token, seller, buyer and payout date. You get back a link for the payer.\n3. **Send the payer the link.** They sign in, see the terms and pay.\n4. **Receive a webhook** when something happens, then confirm it against the results endpoint before acting.\n5. **Do nothing at the payout date.** The contract pays the seller itself.',
+      body: '1. **Get an API key** on the [API keys](/api-keys) page. A key belongs to your account: payments requested with it are paid into your wallet. Keep it on your server, because anyone holding it can create payment requests in your name.\n2. **Request a payment link.** Your server sends the amount, a description and the time the dispute window closes. The answer contains a link to pay.\n3. **Send your customer the link.** They sign in, see the terms and pay.\n4. **Confirm before you act.** Ask the public results endpoint what was really paid, and to whom, before you ship anything.\n5. **Do nothing at the end of the window.** The contract pays you itself.\n\nThe API keys page shows a working request you can copy once you have a key. To set up a payment between two other parties, use the settlement API: its [reference](https://api.stabledrop.me/api/ap2/settle/doc) describes each call.',
     },
     {
       id: 'how-release-works',
@@ -414,7 +414,7 @@ export const paymentsApi: LandingPage = {
     {
       id: 'pricing-and-limits',
       heading: 'Pricing and limits',
-      body: 'Every payment costs 1% with a $0.30 minimum, taken when the payment is created. There is no monthly fee and no charge per API call. Network fees are covered.\n\nPayments are in USDC or USDT on Base. Parties are screened against sanctions lists, and the [terms of service](/terms-of-service) apply to payments created by API as they do to those made on the site.',
+      body: 'Every payment costs 1% with a $0.30 minimum, taken when the payment is created. There is no monthly fee and no charge per API call. Network fees are covered.\n\nPayments are in stablecoins on Base. Parties are screened against sanctions lists, and the [terms of service](/terms-of-service) apply to payments created by API as they do to those made on the site.',
     },
   ],
   faq: [
@@ -431,7 +431,7 @@ export const paymentsApi: LandingPage = {
     {
       id: 'where-is-the-reference',
       q: 'Where is the API reference?',
-      a: 'It is linked from [the integration guide](/integrate), with an OpenAPI description of each endpoint.',
+      a: 'The [API keys](/api-keys) page shows a working example, and the [settlement API reference](https://api.stabledrop.me/api/ap2/settle/doc) describes every call.',
     },
     {
       id: 'is-there-a-per-call-charge',
@@ -469,7 +469,7 @@ export const marketplacePayments: LandingPage = {
     {
       id: 'how-an-order-flows',
       heading: 'How an order flows',
-      body: '1. A buyer places an order on your marketplace.\n2. Your server creates a payment naming the seller, the buyer, the amount and a payout date after expected delivery.\n3. The buyer pays from the link or an embedded checkout. The funds are now in a contract.\n4. Your server confirms the payment and tells the seller to ship.\n5. On the payout date the contract pays the seller directly.\n\nThe seller is identified by wallet or by email address, so onboarding a seller can be as light as collecting an email.',
+      body: '1. A buyer places an order on your marketplace.\n2. Your site opens the checkout for that order with the seller\'s wallet as the one to be paid, or your server prepares the payment through the settlement API, naming the seller and the buyer. Either way the payout date falls after expected delivery.\n3. The buyer pays. The funds are now in a contract.\n4. Your server confirms the payment and tells the seller to ship.\n5. On the payout date the contract pays the seller directly.\n\nThe seller is identified by wallet or by email address, so onboarding a seller can be as light as collecting an email.',
     },
     {
       id: 'disputes-on-a-marketplace',

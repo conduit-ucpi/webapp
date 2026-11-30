@@ -166,7 +166,7 @@ export default function WhiteLabelGuide() {
   return (
     <>
       <SEO
-        title="White-label Integration Guide"
+        title="White-Label Escrow Service Alternative: Partner Guide | Stabledrop"
         description="How a white-label partner runs payment requests and protected checkout under their own brand: who does what, the pages to host, and how merchants take payments."
         canonical="/white-label"
       />

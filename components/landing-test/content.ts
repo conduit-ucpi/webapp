@@ -57,10 +57,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Solutions',
     items: [
-      { label: 'Online stores', href: '/merchant', description: 'WordPress, Shopify or any site' },
-      { label: 'Person to person', href: '/p2p', description: 'Sell to a stranger without the risk' },
-      { label: 'B2B invoices', href: '/b2b', description: 'Get paid on day one' },
-      { label: 'AI agents', href: '/plugins#mcp', description: 'Let an agent pay with a human veto' },
+      { label: 'Online stores', href: '/for/merchants', description: 'WordPress, Shopify or any site' },
+      { label: 'Person to person', href: '/for/p2p', description: 'Sell to a stranger without the risk' },
+      { label: 'B2B invoices', href: '/for/b2b', description: 'Get paid on day one' },
+      { label: 'AI agents', href: '/for/ai-agents', description: 'Let an agent pay with a human veto' },
       { label: 'Whitelabel', href: '/white-label', description: 'Run payments under your own brand' },
     ],
   },

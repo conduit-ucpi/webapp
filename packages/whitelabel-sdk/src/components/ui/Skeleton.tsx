@@ -11,7 +11,7 @@ export default function Skeleton({
   height, 
   variant = 'rectangular' 
 }: SkeletonProps) {
-  const baseClasses = 'animate-pulse bg-secondary-200';
+  const baseClasses = 'animate-pulse bg-secondary-200 dark:bg-secondary-700';
   
   const variantClasses = {
     text: 'rounded',
@@ -49,7 +49,7 @@ export function SkeletonText({ lines = 1, className = '' }: { lines?: number; cl
 
 export function SkeletonCard({ className = '' }: { className?: string }) {
   return (
-    <div className={`bg-white border border-secondary-200 rounded-lg p-6 ${className}`}>
+    <div className={`bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-6 ${className}`}>
       <div className="flex justify-between items-start mb-4">
         <div className="flex-1">
           <Skeleton className="h-6 w-48 mb-2" />

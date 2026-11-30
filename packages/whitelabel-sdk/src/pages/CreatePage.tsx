@@ -34,7 +34,7 @@ export default function CreatePage() {
             <Skeleton className="h-4 w-96 mx-auto" />
           </div>
           <div className="flex justify-center">
-            <div className="bg-white rounded-lg border border-secondary-200 p-8 w-full max-w-2xl">
+            <div className="bg-white dark:bg-secondary-800 rounded-lg border border-secondary-200 dark:border-secondary-700 p-8 w-full max-w-2xl">
               <div className="space-y-6">
                 <Skeleton className="h-20 w-full" />
                 <Skeleton className="h-20 w-full" />

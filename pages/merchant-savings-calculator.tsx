@@ -430,22 +430,26 @@ export default function MerchantSavingsCalculator() {
         }}
       />
 
-      <div style={{
+      <div className="sd-msc" style={{
         minHeight: '100vh',
-        background: '#0a0a0a',
-        color: '#e8e8e8',
+        background: 'var(--msc-bg)',
+        color: 'var(--msc-text)',
         fontFamily: "'IBM Plex Mono', monospace",
         padding: '20px 20px',
         margin: '0 auto'
       }}>
         <style>{`
+          /* The page's colours, once for each mode: it obeys the site's light/dark control like
+             every other page, and light is the default. Everything below reads these. */
+          .sd-msc{--msc-bg:#ffffff;--msc-text:#151515;--msc-panel:#f5f6f5;--msc-panel2:#eceeec;--msc-line:#e1e4e1;--msc-line-b:#c9cdc9;--msc-muted:#666666;--msc-dim:#777777;--msc-dim2:#888888;--msc-dimmer:#9a9a9a;--msc-green:#00834a;--msc-green-2:#006e3e;--msc-green-ink:#d9f7e8;--msc-green-deep:#eafaf2;--msc-red:#d92d2d;--msc-green-a5:rgba(0,131,74,.5);--msc-green-a3:rgba(0,131,74,.3);--msc-green-a1:rgba(0,131,74,.1);--msc-red-a05:rgba(217,45,45,.05);--msc-red-a03:rgba(217,45,45,.03)}
+          .dark .sd-msc{--msc-bg:#0a0a0a;--msc-text:#e8e8e8;--msc-panel:#111111;--msc-panel2:#1a1a1a;--msc-line:#222222;--msc-line-b:#333333;--msc-muted:#888888;--msc-dim:#666666;--msc-dim2:#555555;--msc-dimmer:#444444;--msc-green:#00ff88;--msc-green-2:#00cc6a;--msc-green-ink:#1a3d2a;--msc-green-deep:#001a0d;--msc-red:#ff4444;--msc-green-a5:rgba(0,255,136,.5);--msc-green-a3:rgba(0,255,136,.3);--msc-green-a1:rgba(0,255,136,.1);--msc-red-a05:rgba(255,68,68,.05);--msc-red-a03:rgba(255,68,68,.03)}
           @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap');
 
           input[type="range"] {
             -webkit-appearance: none;
             width: 100%;
             height: 4px;
-            background: #333;
+            background: var(--msc-line-b);
             border-radius: 2px;
             outline: none;
           }
@@ -454,20 +458,20 @@ export default function MerchantSavingsCalculator() {
             -webkit-appearance: none;
             width: 20px;
             height: 20px;
-            background: #00ff88;
+            background: var(--msc-green);
             border-radius: 50%;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 20px var(--msc-green-a5);
           }
 
           input[type="range"]::-moz-range-thumb {
             width: 20px;
             height: 20px;
-            background: #00ff88;
+            background: var(--msc-green);
             border-radius: 50%;
             cursor: pointer;
             border: none;
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 20px var(--msc-green-a5);
           }
 
           .calculator-grid {
@@ -546,10 +550,10 @@ export default function MerchantSavingsCalculator() {
               display: block !important;
               text-align: center;
               padding: 8px;
-              background: #1a1a1a;
-              color: #666;
+              background: var(--msc-panel2);
+              color: var(--msc-dim);
               font-size: 0.7rem;
-              border-bottom: 1px solid #222;
+              border-bottom: 1px solid var(--msc-line);
             }
 
             /* Hide desktop table on mobile */
@@ -581,7 +585,7 @@ export default function MerchantSavingsCalculator() {
               Checkout Cost Calculator
             </h1>
             <p style={{
-              color: '#666',
+              color: 'var(--msc-dim)',
               fontSize: '0.8rem',
               marginTop: '6px'
             }}>
@@ -596,16 +600,16 @@ export default function MerchantSavingsCalculator() {
             {/* Left: Inputs */}
             <div style={{
               padding: '20px',
-              background: '#111',
+              background: 'var(--msc-panel)',
               borderRadius: '12px',
-              border: '1px solid #222',
+              border: '1px solid var(--msc-line)',
               display: 'flex',
               flexDirection: 'column',
               gap: '15px'
             }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
-                  <span style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Monthly Card Volume
                   </span>
                 </label>
@@ -624,16 +628,16 @@ export default function MerchantSavingsCalculator() {
                     padding: '8px 12px',
                     fontSize: '1.1rem',
                     fontWeight: 600,
-                    color: '#00ff88',
-                    background: '#0a0a0a',
-                    border: '1px solid #333',
+                    color: 'var(--msc-green)',
+                    background: 'var(--msc-bg)',
+                    border: '1px solid var(--msc-line-b)',
                     borderRadius: '8px',
                     outline: 'none',
                     fontFamily: "'IBM Plex Mono', monospace",
                     marginBottom: '6px'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#00ff88'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
+                  onFocus={(e) => e.target.style.borderColor = 'var(--msc-green)'}
+                  onBlur={(e) => e.target.style.borderColor = 'var(--msc-line-b)'}
                 />
                 <input
                   type="range"
@@ -643,14 +647,14 @@ export default function MerchantSavingsCalculator() {
                   value={Math.min(monthlyVolume, 50000000)}
                   onChange={(e) => setMonthlyVolume(Number(e.target.value))}
                 />
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
                   Slider: $1k - $50M (type for higher amounts)
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
-                  <span style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Average Transaction
                   </span>
                 </label>
@@ -669,16 +673,16 @@ export default function MerchantSavingsCalculator() {
                     padding: '8px 12px',
                     fontSize: '1.1rem',
                     fontWeight: 600,
-                    color: '#00ff88',
-                    background: '#0a0a0a',
-                    border: '1px solid #333',
+                    color: 'var(--msc-green)',
+                    background: 'var(--msc-bg)',
+                    border: '1px solid var(--msc-line-b)',
                     borderRadius: '8px',
                     outline: 'none',
                     fontFamily: "'IBM Plex Mono', monospace",
                     marginBottom: '6px'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#00ff88'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
+                  onFocus={(e) => e.target.style.borderColor = 'var(--msc-green)'}
+                  onBlur={(e) => e.target.style.borderColor = 'var(--msc-line-b)'}
                 />
                 <input
                   type="range"
@@ -688,14 +692,14 @@ export default function MerchantSavingsCalculator() {
                   value={Math.min(avgTransaction, 5000)}
                   onChange={(e) => setAvgTransaction(Number(e.target.value))}
                 />
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
                   Slider: $10 - $5k (type for higher amounts)
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
-                  <span style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Chargeback Rate
                   </span>
                 </label>
@@ -714,16 +718,16 @@ export default function MerchantSavingsCalculator() {
                     padding: '8px 12px',
                     fontSize: '1.1rem',
                     fontWeight: 600,
-                    color: '#00ff88',
-                    background: '#0a0a0a',
-                    border: '1px solid #333',
+                    color: 'var(--msc-green)',
+                    background: 'var(--msc-bg)',
+                    border: '1px solid var(--msc-line-b)',
                     borderRadius: '8px',
                     outline: 'none',
                     fontFamily: "'IBM Plex Mono', monospace",
                     marginBottom: '6px'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#00ff88'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
+                  onFocus={(e) => e.target.style.borderColor = 'var(--msc-green)'}
+                  onBlur={(e) => e.target.style.borderColor = 'var(--msc-line-b)'}
                 />
                 <input
                   type="range"
@@ -733,14 +737,14 @@ export default function MerchantSavingsCalculator() {
                   value={Math.min(chargebackRate, 5)}
                   onChange={(e) => setChargebackRate(Number(e.target.value))}
                 />
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
                   Slider: 0% - 5% (type for higher rates)
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
-                  <span style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Current Profit Margin
                   </span>
                 </label>
@@ -759,16 +763,16 @@ export default function MerchantSavingsCalculator() {
                     padding: '8px 12px',
                     fontSize: '1.1rem',
                     fontWeight: 600,
-                    color: profitMargin ? '#00ff88' : '#666',
-                    background: '#0a0a0a',
-                    border: '1px solid #333',
+                    color: profitMargin ? 'var(--msc-green)' : 'var(--msc-dim)',
+                    background: 'var(--msc-bg)',
+                    border: '1px solid var(--msc-line-b)',
                     borderRadius: '8px',
                     outline: 'none',
                     fontFamily: "'IBM Plex Mono', monospace",
                     marginBottom: '6px'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#00ff88'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
+                  onFocus={(e) => e.target.style.borderColor = 'var(--msc-green)'}
+                  onBlur={(e) => e.target.style.borderColor = 'var(--msc-line-b)'}
                 />
                 <input
                   type="range"
@@ -781,7 +785,7 @@ export default function MerchantSavingsCalculator() {
                     setProfitMargin(val === 0 ? null : val);
                   }}
                 />
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
                   Slider: 0% - 50% (type for higher margins)
                 </div>
               </div>
@@ -795,19 +799,19 @@ export default function MerchantSavingsCalculator() {
             }}>
               {/* Annual Savings */}
               <div className="result-box" style={{
-                background: 'linear-gradient(135deg, #001a0d 0%, #0a0a0a 100%)',
+                background: 'linear-gradient(135deg, var(--msc-green-deep) 0%, var(--msc-bg) 100%)',
                 borderRadius: '12px',
-                border: '2px solid #00ff88',
+                border: '2px solid var(--msc-green)',
                 padding: '20px',
                 textAlign: 'center',
-                boxShadow: '0 0 60px rgba(0, 255, 136, 0.1)',
+                boxShadow: '0 0 60px var(--msc-green-a1)',
                 flex: 1,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center'
               }}>
                 <div style={{
-                  color: '#00ff88',
+                  color: 'var(--msc-green)',
                   fontSize: '0.65rem',
                   textTransform: 'uppercase',
                   letterSpacing: '2px',
@@ -819,14 +823,14 @@ export default function MerchantSavingsCalculator() {
                   fontFamily: "'Space Grotesk', sans-serif",
                   fontSize: '2.25rem',
                   fontWeight: 700,
-                  color: '#00ff88',
-                  textShadow: '0 0 40px rgba(0, 255, 136, 0.5)',
+                  color: 'var(--msc-green)',
+                  textShadow: '0 0 40px var(--msc-green-a5)',
                   marginBottom: '4px'
                 }}>
                   {formatCurrency(calculations.annualSavings)}
                 </div>
                 <div style={{
-                  color: '#888',
+                  color: 'var(--msc-muted)',
                   fontSize: '0.8rem'
                 }}>
                   {formatPercent(calculations.savingsPercent)} less than cards
@@ -836,7 +840,7 @@ export default function MerchantSavingsCalculator() {
                   <div style={{
                     marginTop: '15px',
                     paddingTop: '15px',
-                    borderTop: '1px solid #1a3d2a'
+                    borderTop: '1px solid var(--msc-green-ink)'
                   }}>
                     <div style={{
                       display: 'grid',
@@ -845,27 +849,27 @@ export default function MerchantSavingsCalculator() {
                       textAlign: 'center'
                     }}>
                       <div>
-                        <div style={{ color: '#666', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
+                        <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
                           Current Profit
                         </div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#888' }}>
+                        <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--msc-muted)' }}>
                           {formatCurrency(calculations.currentProfit)}
                         </div>
                       </div>
                       <div>
-                        <div style={{ color: '#666', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
+                        <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
                           New Profit
                         </div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#00ff88' }}>
+                        <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                           {formatCurrency(calculations.newProfit!)}
                         </div>
                       </div>
                     </div>
                     <div style={{ marginTop: '8px' }}>
-                      <div style={{ color: '#666', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
+                      <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
                         Profit Increase
                       </div>
-                      <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#00ff88' }}>
+                      <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                         +{formatPercent(calculations.profitIncrease!)}
                       </div>
                     </div>
@@ -875,33 +879,33 @@ export default function MerchantSavingsCalculator() {
 
               {/* Quick Stats */}
               <div style={{
-                background: '#111',
+                background: 'var(--msc-panel)',
                 borderRadius: '12px',
-                border: '1px solid #222',
+                border: '1px solid var(--msc-line)',
                 padding: '15px',
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: '15px'
               }}>
                 <div>
-                  <div style={{ color: '#666', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
+                  <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
                     Card Processing
                   </div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#ff4444' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-red)' }}>
                     {formatCurrency(calculations.traditionalTotal)}
                   </div>
-                  <div style={{ fontSize: '0.65rem', color: '#888', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
                     {formatPercent(calculations.traditionalPercent)} of volume
                   </div>
                 </div>
                 <div>
-                  <div style={{ color: '#666', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
+                  <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
                     Stablecoin
                   </div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#00ff88' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                     {formatCurrency(calculations.stablecoinTotal)}
                   </div>
-                  <div style={{ fontSize: '0.65rem', color: '#888', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
                     {formatPercent(calculations.stablecoinPercent)} of volume
                   </div>
                 </div>
@@ -909,16 +913,16 @@ export default function MerchantSavingsCalculator() {
 
               {/* Partial Adoption */}
               <div style={{
-                background: '#111',
+                background: 'var(--msc-panel)',
                 borderRadius: '12px',
-                border: '1px solid #222',
+                border: '1px solid var(--msc-line)',
                 padding: '12px 15px',
                 textAlign: 'center'
               }}>
-                <div style={{ fontSize: '0.7rem', color: '#888', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginBottom: '4px' }}>
                   Even with just 5% adoption
                 </div>
-                <div style={{ fontSize: '1rem', fontWeight: 600, color: '#00ff88' }}>
+                <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                   {formatCurrency(calculations.annualSavings * 0.05)}/year saved
                 </div>
               </div>
@@ -930,8 +934,8 @@ export default function MerchantSavingsCalculator() {
                   style={{
                     flex: 1,
                     display: 'block',
-                    background: 'linear-gradient(135deg, #00ff88 0%, #00cc6a 100%)',
-                    color: '#0a0a0a',
+                    background: 'linear-gradient(135deg, var(--msc-green) 0%, var(--msc-green-2) 100%)',
+                    color: 'var(--msc-bg)',
                     textDecoration: 'none',
                     padding: '14px 24px',
                     borderRadius: '12px',
@@ -941,18 +945,18 @@ export default function MerchantSavingsCalculator() {
                     fontFamily: "'Space Grotesk', sans-serif",
                     textTransform: 'uppercase',
                     letterSpacing: '1px',
-                    boxShadow: '0 0 30px rgba(0, 255, 136, 0.3)',
+                    boxShadow: '0 0 30px var(--msc-green-a3)',
                     transition: 'all 0.3s ease',
                     border: 'none',
                     cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 5px 40px rgba(0, 255, 136, 0.5)';
+                    e.currentTarget.style.boxShadow = '0 5px 40px var(--msc-green-a5)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 0 30px rgba(0, 255, 136, 0.3)';
+                    e.currentTarget.style.boxShadow = '0 0 30px var(--msc-green-a3)';
                   }}
                 >
                   Find out more
@@ -960,11 +964,11 @@ export default function MerchantSavingsCalculator() {
                 <button
                   onClick={exportSpreadsheet}
                   style={{
-                    background: '#1a1a1a',
-                    color: '#e8e8e8',
+                    background: 'var(--msc-panel2)',
+                    color: 'var(--msc-text)',
                     padding: '14px 16px',
                     borderRadius: '12px',
-                    border: '1px solid #333',
+                    border: '1px solid var(--msc-line-b)',
                     cursor: 'pointer',
                     fontFamily: "'Space Grotesk', sans-serif",
                     fontSize: '0.75rem',
@@ -975,12 +979,12 @@ export default function MerchantSavingsCalculator() {
                     whiteSpace: 'nowrap'
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#00ff88';
-                    e.currentTarget.style.color = '#00ff88';
+                    e.currentTarget.style.borderColor = 'var(--msc-green)';
+                    e.currentTarget.style.color = 'var(--msc-green)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#333';
-                    e.currentTarget.style.color = '#e8e8e8';
+                    e.currentTarget.style.borderColor = 'var(--msc-line-b)';
+                    e.currentTarget.style.color = 'var(--msc-text)';
                   }}
                   title="Download as spreadsheet"
                 >
@@ -992,9 +996,9 @@ export default function MerchantSavingsCalculator() {
 
           {/* Desktop comparison table */}
           <div className="desktop-comparison" style={{
-            background: '#111',
+            background: 'var(--msc-panel)',
             borderRadius: '12px',
-            border: '1px solid #222',
+            border: '1px solid var(--msc-line)',
             overflow: 'hidden',
             marginBottom: '40px'
           }}>
@@ -1003,12 +1007,12 @@ export default function MerchantSavingsCalculator() {
             <div style={{
               display: 'grid',
               gridTemplateColumns: '2fr 1fr 1fr',
-              background: '#1a1a1a',
-              borderBottom: '1px solid #333'
+              background: 'var(--msc-panel2)',
+              borderBottom: '1px solid var(--msc-line-b)'
             }}>
               <div className="table-header-padding" style={{ padding: '15px 20px' }}>
                 <span style={{
-                  color: '#666',
+                  color: 'var(--msc-dim)',
                   fontSize: '0.7rem',
                   textTransform: 'uppercase',
                   letterSpacing: '1px'
@@ -1019,10 +1023,10 @@ export default function MerchantSavingsCalculator() {
               <div className="table-header-padding" style={{
                 padding: '15px 20px',
                 textAlign: 'right',
-                borderLeft: '1px solid #333'
+                borderLeft: '1px solid var(--msc-line-b)'
               }}>
                 <span style={{
-                  color: '#ff4444',
+                  color: 'var(--msc-red)',
                   fontSize: '0.75rem',
                   textTransform: 'uppercase',
                   letterSpacing: '1px',
@@ -1034,10 +1038,10 @@ export default function MerchantSavingsCalculator() {
               <div className="table-header-padding" style={{
                 padding: '15px 20px',
                 textAlign: 'right',
-                borderLeft: '1px solid #333'
+                borderLeft: '1px solid var(--msc-line-b)'
               }}>
                 <span style={{
-                  color: '#00ff88',
+                  color: 'var(--msc-green)',
                   fontSize: '0.75rem',
                   textTransform: 'uppercase',
                   letterSpacing: '1px',
@@ -1055,8 +1059,8 @@ export default function MerchantSavingsCalculator() {
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '2fr 1fr 1fr',
-                  borderBottom: i < calculations.rows.length - 1 ? '1px solid #222' : 'none',
-                  background: row.highlight && row.traditional > 0 ? 'rgba(255, 68, 68, 0.03)' : 'transparent'
+                  borderBottom: i < calculations.rows.length - 1 ? '1px solid var(--msc-line)' : 'none',
+                  background: row.highlight && row.traditional > 0 ? 'var(--msc-red-a03)' : 'transparent'
                 }}
               >
                 <div className="table-cell-padding" style={{ padding: '12px 20px' }}>
@@ -1065,30 +1069,30 @@ export default function MerchantSavingsCalculator() {
                 <div className="table-cell-padding" style={{
                   padding: '12px 20px',
                   textAlign: 'right',
-                  borderLeft: '1px solid #222'
+                  borderLeft: '1px solid var(--msc-line)'
                 }}>
                   <div style={{
                     fontWeight: 600,
-                    color: row.traditional > 0 ? '#ff4444' : '#444'
+                    color: row.traditional > 0 ? 'var(--msc-red)' : 'var(--msc-dimmer)'
                   }}>
                     {formatCurrency(row.traditional)}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '2px' }}>
                     {row.traditionalNote}
                   </div>
                 </div>
                 <div className="table-cell-padding" style={{
                   padding: '12px 20px',
                   textAlign: 'right',
-                  borderLeft: '1px solid #222'
+                  borderLeft: '1px solid var(--msc-line)'
                 }}>
                   <div style={{
                     fontWeight: 600,
-                    color: row.stablecoin > 0 ? '#e8e8e8' : '#00ff88'
+                    color: row.stablecoin > 0 ? 'var(--msc-text)' : 'var(--msc-green)'
                   }}>
                     {formatCurrency(row.stablecoin)}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '2px' }}>
                     {row.stablecoinNote}
                   </div>
                 </div>
@@ -1099,8 +1103,8 @@ export default function MerchantSavingsCalculator() {
             <div style={{
               display: 'grid',
               gridTemplateColumns: '2fr 1fr 1fr',
-              background: '#1a1a1a',
-              borderTop: '2px solid #333'
+              background: 'var(--msc-panel2)',
+              borderTop: '2px solid var(--msc-line-b)'
             }}>
               <div className="table-total-padding" style={{ padding: '20px' }}>
                 <span style={{
@@ -1109,39 +1113,39 @@ export default function MerchantSavingsCalculator() {
                 }}>
                   Annual Total
                 </span>
-                <div style={{ fontSize: '0.75rem', color: '#666', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--msc-dim)', marginTop: '2px' }}>
                   on {formatCurrency(calculations.yearlyVolume)} volume
                 </div>
               </div>
               <div className="table-total-padding" style={{
                 padding: '20px',
                 textAlign: 'right',
-                borderLeft: '1px solid #333'
+                borderLeft: '1px solid var(--msc-line-b)'
               }}>
                 <div style={{
                   fontSize: '1.5rem',
                   fontWeight: 700,
-                  color: '#ff4444'
+                  color: 'var(--msc-red)'
                 }}>
                   {formatCurrency(calculations.traditionalTotal)}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#888' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--msc-muted)' }}>
                   {formatPercent(calculations.traditionalPercent)} of volume
                 </div>
               </div>
               <div className="table-total-padding" style={{
                 padding: '20px',
                 textAlign: 'right',
-                borderLeft: '1px solid #333'
+                borderLeft: '1px solid var(--msc-line-b)'
               }}>
                 <div style={{
                   fontSize: '1.5rem',
                   fontWeight: 700,
-                  color: '#00ff88'
+                  color: 'var(--msc-green)'
                 }}>
                   {formatCurrency(calculations.stablecoinTotal)}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#888' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--msc-muted)' }}>
                   {formatPercent(calculations.stablecoinPercent)} of volume
                 </div>
               </div>
@@ -1153,9 +1157,9 @@ export default function MerchantSavingsCalculator() {
           <div className="mobile-comparison" style={{ marginBottom: '40px' }}>
             {/* Header Summary */}
             <div style={{
-              background: '#1a1a1a',
+              background: 'var(--msc-panel2)',
               borderRadius: '12px 12px 0 0',
-              border: '1px solid #222',
+              border: '1px solid var(--msc-line)',
               padding: '15px 20px',
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
@@ -1164,7 +1168,7 @@ export default function MerchantSavingsCalculator() {
             }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{
-                  color: '#ff4444',
+                  color: 'var(--msc-red)',
                   fontSize: '0.65rem',
                   textTransform: 'uppercase',
                   letterSpacing: '1px',
@@ -1173,16 +1177,16 @@ export default function MerchantSavingsCalculator() {
                 }}>
                   Card Payment
                 </div>
-                <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#ff4444' }}>
+                <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--msc-red)' }}>
                   {formatCurrency(calculations.traditionalTotal)}
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#888', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
                   {formatPercent(calculations.traditionalPercent)} of volume
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{
-                  color: '#00ff88',
+                  color: 'var(--msc-green)',
                   fontSize: '0.65rem',
                   textTransform: 'uppercase',
                   letterSpacing: '1px',
@@ -1191,10 +1195,10 @@ export default function MerchantSavingsCalculator() {
                 }}>
                   Stablecoin
                 </div>
-                <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#00ff88' }}>
+                <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--msc-green)' }}>
                   {formatCurrency(calculations.stablecoinTotal)}
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#888', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
                   {formatPercent(calculations.stablecoinPercent)} of volume
                 </div>
               </div>
@@ -1206,8 +1210,8 @@ export default function MerchantSavingsCalculator() {
                 <div
                   key={row.label}
                   style={{
-                    background: row.highlight && row.traditional > 0 ? 'rgba(255, 68, 68, 0.05)' : '#111',
-                    border: '1px solid #222',
+                    background: row.highlight && row.traditional > 0 ? 'var(--msc-red-a05)' : 'var(--msc-panel)',
+                    border: '1px solid var(--msc-line)',
                     borderRadius: i === 0 ? '0' : i === calculations.rows.length - 1 ? '0 0 12px 12px' : '0',
                     padding: '15px 20px'
                   }}
@@ -1217,7 +1221,7 @@ export default function MerchantSavingsCalculator() {
                     fontWeight: 600,
                     marginBottom: '12px',
                     fontSize: '0.9rem',
-                    color: '#e8e8e8'
+                    color: 'var(--msc-text)'
                   }}>
                     {row.label}
                   </div>
@@ -1232,7 +1236,7 @@ export default function MerchantSavingsCalculator() {
                     <div>
                       <div style={{
                         fontSize: '0.65rem',
-                        color: '#ff4444',
+                        color: 'var(--msc-red)',
                         textTransform: 'uppercase',
                         letterSpacing: '1px',
                         marginBottom: '5px'
@@ -1242,14 +1246,14 @@ export default function MerchantSavingsCalculator() {
                       <div style={{
                         fontSize: '1.1rem',
                         fontWeight: 600,
-                        color: row.traditional > 0 ? '#ff4444' : '#444',
+                        color: row.traditional > 0 ? 'var(--msc-red)' : 'var(--msc-dimmer)',
                         marginBottom: '4px'
                       }}>
                         {formatCurrency(row.traditional)}
                       </div>
                       <div style={{
                         fontSize: '0.7rem',
-                        color: '#666',
+                        color: 'var(--msc-dim)',
                         lineHeight: 1.4
                       }}>
                         {row.traditionalNote}
@@ -1260,7 +1264,7 @@ export default function MerchantSavingsCalculator() {
                     <div>
                       <div style={{
                         fontSize: '0.65rem',
-                        color: '#00ff88',
+                        color: 'var(--msc-green)',
                         textTransform: 'uppercase',
                         letterSpacing: '1px',
                         marginBottom: '5px'
@@ -1270,14 +1274,14 @@ export default function MerchantSavingsCalculator() {
                       <div style={{
                         fontSize: '1.1rem',
                         fontWeight: 600,
-                        color: row.stablecoin > 0 ? '#e8e8e8' : '#00ff88',
+                        color: row.stablecoin > 0 ? 'var(--msc-text)' : 'var(--msc-green)',
                         marginBottom: '4px'
                       }}>
                         {formatCurrency(row.stablecoin)}
                       </div>
                       <div style={{
                         fontSize: '0.7rem',
-                        color: '#666',
+                        color: 'var(--msc-dim)',
                         lineHeight: 1.4
                       }}>
                         {row.stablecoinNote}
@@ -1290,10 +1294,10 @@ export default function MerchantSavingsCalculator() {
 
             {/* Totals footer */}
             <div style={{
-              background: '#1a1a1a',
+              background: 'var(--msc-panel2)',
               borderRadius: '0 0 12px 12px',
-              border: '1px solid #222',
-              borderTop: '2px solid #333',
+              border: '1px solid var(--msc-line)',
+              borderTop: '2px solid var(--msc-line-b)',
               padding: '20px',
               marginTop: '2px'
             }}>
@@ -1302,7 +1306,7 @@ export default function MerchantSavingsCalculator() {
                 fontWeight: 600,
                 marginBottom: '15px',
                 textAlign: 'center',
-                color: '#888'
+                color: 'var(--msc-muted)'
               }}>
                 Annual Total on {formatCurrency(calculations.yearlyVolume)} volume
               </div>
@@ -1312,24 +1316,24 @@ export default function MerchantSavingsCalculator() {
                 gap: '15px'
               }}>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#666', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--msc-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Card Total
                   </div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#ff4444' }}>
+                  <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--msc-red)' }}>
                     {formatCurrency(calculations.traditionalTotal)}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#888', marginTop: '4px' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '4px' }}>
                     {formatPercent(calculations.traditionalPercent)}
                   </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#666', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--msc-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
                     Stablecoin Total
                   </div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#00ff88' }}>
+                  <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--msc-green)' }}>
                     {formatCurrency(calculations.stablecoinTotal)}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#888', marginTop: '4px' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '4px' }}>
                     {formatPercent(calculations.stablecoinPercent)}
                   </div>
                 </div>
@@ -1340,8 +1344,8 @@ export default function MerchantSavingsCalculator() {
           <footer className="mobile-footer" style={{
             marginTop: '50px',
             padding: '20px',
-            borderTop: '1px solid #222',
-            color: '#555',
+            borderTop: '1px solid var(--msc-line)',
+            color: 'var(--msc-dim2)',
             fontSize: '0.7rem',
             lineHeight: 1.6
           }}>

@@ -52,6 +52,16 @@ export const pricing: LandingPage = {
       table: comparison('Traditional escrow', ESCROW_COMPARISON),
     },
     {
+      id: 'on-a-real-sale',
+      heading: 'What that means on a real sale',
+      body: 'Take a $250 online sale. A card processor charging between 1.5% and 3.5% plus $0.30 takes between $4.05 and $9.05, and the seller usually waits two or three days for the money. If the buyer later disputes the charge with their bank, the seller pays a chargeback fee of $15 to $25 on top, win or lose.\n\nThe same sale through Stabledrop costs $2.50. The seller is paid on the payout date both sides agreed, and a dispute can only happen before that date, so a payment that has been released cannot be clawed back.\n\nThe saving grows with the size of the payment, because nothing is added per transaction. It shrinks on very small payments, where the $0.30 minimum applies: on a $10 sale the fee is 3%. Stabledrop is built for payments worth protecting, not for a cup of coffee.',
+    },
+    {
+      id: 'who-it-suits',
+      heading: 'Who this pricing suits',
+      body: '- **Sellers who lose money to chargebacks or reserves.** The fee replaces the processing charge, the chargeback fees and the cash held back.\n- **Businesses that card processors turn away.** There is no application, so there is no approval to lose.\n- **People paying or being paid across borders.** The fee is the same for any two countries.\n- **Buyers and sellers who have never dealt with each other.** 1% buys a payout date and the right to dispute before it.\n\nIf your customers do not hold stablecoins and will not get them, the price is beside the point: this will not suit you yet.',
+    },
+    {
       id: 'costs-outside-our-fee',
       heading: 'Costs that are not ours',
       body: 'Two costs sit outside the 1% and depend on your own choices.\n\n- **Getting stablecoins.** A buyer who has none buys them from an exchange or an on-ramp, which sets its own price.\n- **Turning stablecoins into bank money.** A seller who wants dollars in a bank account uses an exchange to convert. [The FAQ](/faq#how-do-i-turn-stablecoins) explains the usual routes and what they cost.\n\nNeither is charged by Stabledrop, and a seller who keeps stablecoins pays neither.',

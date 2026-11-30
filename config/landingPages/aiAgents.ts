@@ -139,6 +139,11 @@ export const mcpPayments: LandingPage = {
       body: 'The server speaks streamable HTTP at `https://api.stabledrop.me/api/ap2/mcp`. Add that address to your client as a remote MCP server or custom connector. [MCP setup](/plugins#mcp) has the exact configuration for Claude Code, Cursor, Claude.ai and ChatGPT.\n\nThe first time your agent calls a tool, the server tells it how its person gets a free access code, which takes about a minute. Using the server means accepting the [terms of service](/terms-of-service).\n\nAgents that do not use MCP can call the same operations over plain HTTP: see the [API reference](https://api.stabledrop.me/api/ap2/settle/doc).',
     },
     {
+      id: 'an-example',
+      heading: 'A payment from start to finish',
+      body: 'Suppose you ask your agent to pay a designer $800 for a logo, and you want two weeks to check the work.\n\n1. **You ask.** "Pay sam@example.com $800 for the logo, and give me 14 days to object."\n2. **The agent prepares the payment.** It calls the prepare tool with the amount, the designer\'s email as the seller, your email as the buyer and a payout date 14 days away. The server answers with the payment address, the fee ($8) and what the designer will receive ($792).\n3. **You fund it.** The agent shows you a QR code or a link, and you approve the payment from your own wallet. Your agent never held your money.\n4. **The agent settles and reports.** It gets a signed receipt and tells you the payment is in place. The designer can see that $792 is committed to them.\n5. **Two weeks pass.** If the logo is fine, you do nothing and the designer is paid on the date. If it never arrives, you raise a dispute from your dashboard and the money is frozen.\n\nThe agent did the tedious part. The decision that matters, whether the work was delivered, stayed with you.',
+    },
+    {
       id: 'when-to-use',
       heading: 'When this is the right payment tool',
       body: 'Use it when an agent pays on behalf of a real person and the amount is large enough that somebody would want to check it: a supplier invoice, a freelancer, a booking, a purchase from a seller the person has never dealt with.\n\nIt is the wrong tool for fractions of a cent paid per request between machines. Those payments should be instant, and a waiting period would only get in the way. [x402 refunds](/for/ai-agents/x402-refunds) explains the difference.',
@@ -221,6 +226,11 @@ export const x402Refunds: LandingPage = {
       id: 'a-payment-that-waits',
       heading: 'The alternative: a payment that waits',
       body: 'People searching for x402 escrow want the same thing escrow gives a person: the seller can see the money, and the buyer can stop it if the goods never come. Stabledrop does that with a contract in place of a company holding the funds.\n\n- The agent pays into a payment contract on Base. The seller can see the funds are committed.\n- The contract releases to the seller on the payout date the two sides agreed.\n- Until then the named buyer can dispute, which freezes the funds.\n- A frozen payment is released when any two of the buyer, the seller and the Third Voter enter the same split.\n\nStabledrop never holds the money, and the contract can pay only the buyer or the seller. The fee is 1%, with a $0.30 minimum.',
+    },
+    {
+      id: 'before-an-agent-pays',
+      heading: 'Questions to settle before an agent pays',
+      body: 'Whichever way your agent pays, four questions decide whether a final payment is acceptable.\n\n- **Could you shrug off the loss?** If a wrong payment would not be worth five minutes of your time, pay instantly.\n- **Has delivery already happened?** Paying for a response you have just received is different from paying for goods that will arrive next week.\n- **Do you know the seller?** A first purchase from a stranger is where most payment fraud happens, for people and for agents alike.\n- **Will a person read the report?** If somebody is going to check what the agent bought, give them a window in which checking can still change something.\n\nWhen the answers point to caution, the cost of waiting is small. A protected payment still commits the money at once, so the seller can start work or ship. Only the release is delayed.',
     },
     {
       id: 'use-both',
@@ -307,6 +317,11 @@ export const x402VsAp2: LandingPage = {
       id: 'what-neither-defines',
       heading: 'What neither defines: recourse',
       body: 'Both protocols end at settlement. x402 has paid the seller. AP2 has recorded who authorised what. If the agent bought the wrong thing, or the seller never delivers, neither gives the person a window to reconsider.\n\nCard payments solve this with chargebacks, at a cost to sellers. A stablecoin payment has no chargeback. The alternative is to make the payment wait: put the funds in a contract that pays the seller on an agreed date unless the buyer disputes first.\n\nThat is what Stabledrop adds. It takes a payment, holds it in a non-custodial payment contract on Base for a stated period, and signs a statement of what happened in the AP2 receipt format, so an AP2 verifier can read the result unchanged. A dispute freezes the funds, and they are released when any two of the buyer, the seller and the Third Voter agree on a split.',
+    },
+    {
+      id: 'a-worked-example',
+      heading: 'A worked example',
+      body: 'A research agent is asked to commission a market report from a freelance analyst for $600.\n\n- **Along the way it pays for data.** It queries three paid APIs at a cent or two per call. x402 suits this: the amounts are trivial and each response is delivered as it is paid for.\n- **It carries proof of its instructions.** The mandates say the person asked for a report on this subject, up to this budget. That is AP2\'s job, and it lets the analyst trust that the agent is acting for somebody.\n- **It pays the analyst.** This is the payment that could go wrong: $600, a stranger, and delivery a week away. Sent directly, the money is gone whether or not the report arrives. Sent as a protected payment, it is committed to the analyst today and released on the payout date, unless the person disputes first.\n\nThree different jobs, and no single protocol does all of them.',
     },
     {
       id: 'which-to-use',

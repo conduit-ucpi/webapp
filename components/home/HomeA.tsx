@@ -27,7 +27,8 @@ const CHOICES = [
   { href: '/landing_simple/send-money', label: 'I want to send money to another person' },
   { href: '/landing_simple/payment-requests', label: 'I want to auto-generate payment requests' },
   { href: '/landing_simple/partner', label: 'I want to partner with Stabledrop' },
-  { href: '/landing_simple/ai-agent', label: "I want a veto over my AI agent's payments" },
+  // The agent choice has its own search landing page now (config/landingPages), not a copy of the old homepage.
+  { href: '/for/ai-agents', label: "I want a veto over my AI agent's payments" },
   { href: '/landing_simple/help', label: "I'm not any of these things, help me anyway" },
 ];
 

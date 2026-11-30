@@ -6,18 +6,13 @@ import LandingOld from '../../pages/landing_old';
 import ChooserCheckout from '../../pages/landing_simple/checkout';
 import ChooserAgent from '../../pages/landing_simple/ai-agent';
 import {
-  ESCROW_COMPARISON,
-  FAQ_SHORT,
   HOME_AUDIENCES,
   HOME_REASONS,
-  HOW_IT_WORKS,
   MAKE_PAYMENT_HREF,
   API_PLACEHOLDER,
   NAV_GROUPS,
-  PRICING_ROWS,
   PROOF_POINTS,
   SOURCE_URL,
-  VIDEO_ID,
 } from '@/components/landing-test/content';
 import { LANDING_PAGES } from '@/config/landingPages';
 
@@ -110,7 +105,7 @@ describe('homepage', () => {
     const h1 = screen.getAllByRole('heading', { level: 1 });
     expect(h1).toHaveLength(1);
     expect(h1[0]).toHaveTextContent('Stablecoin payments, held until the date you agree');
-    expect(screen.getByText(/The buyer pays into a contract, not to the seller/)).toBeInTheDocument();
+    expect(screen.getByText(/The buyer pays into a contract, and the seller is paid on the date you both agreed/)).toBeInTheDocument();
     expect(screen.queryByText('What brings you here?')).toBeNull();
     expect(screen.queryByText(/Learn more about Stabledrop/)).toBeNull();
   });
@@ -125,15 +120,6 @@ describe('homepage', () => {
     expect(links).toContain(SOURCE_URL);
     expect(links).toContain(MAKE_PAYMENT_HREF);
     for (const p of PROOF_POINTS) expect(screen.getAllByText(new RegExp(p)).length).toBeGreaterThan(0);
-  });
-
-  it('shows the three steps on the page, with nothing to hover or open', () => {
-    render(<Home />);
-    for (const s of HOW_IT_WORKS) {
-      expect(screen.getAllByText(s.title).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(s.desc).length).toBeGreaterThan(0);
-    }
-    expect(screen.getByRole('link', { name: 'Watch a payment happen' })).toHaveAttribute('href', '/how-it-works');
   });
 
   it('sends each kind of visitor to their hub, by the hub\'s own name', () => {
@@ -158,78 +144,26 @@ describe('homepage', () => {
     }
   });
 
-  it('the estimator computes fee, net and the early-sale figure from its inputs', () => {
-    render(<Home />);
-    const est = screen.getByTestId('escrow-estimator');
-    // Default $2,500, and the factory's fee on it, → $2,475.00 to the seller.
-    expect(within(est).getByTestId('estimator-net')).toHaveTextContent('2,475.00');
-    fireEvent.change(within(est).getByLabelText('Amount the buyer pays'), { target: { value: '100' } });
-    expect(within(est).getByTestId('estimator-net')).toHaveTextContent('99.00');
-    // Whatever the factory says on a small amount is what is shown — its minimum included.
-    fireEvent.change(within(est).getByLabelText('Amount the buyer pays'), { target: { value: '10' } });
-    expect(within(est).getByTestId('estimator-net')).toHaveTextContent('9.70');
-    expect(within(est).getByText(/0\.30 USDC/)).toBeInTheDocument();
-    expect(within(est).getByTestId('estimator-saving')).toBeInTheDocument();
-    expect(within(est).getByTestId('estimator-early')).toBeInTheDocument();
-    fireEvent.change(within(est).getByLabelText('Days until payout'), { target: { value: '30' } });
-    expect(within(est).getByText(/30 days after funding/)).toBeInTheDocument();
-    expect(within(est).getByRole('link')).toHaveAttribute('href', '/create');
-  });
-
-  it('the live demo opens the demo shop and offers the video and the calculator', () => {
-    render(<Home />);
-    fireEvent.click(screen.getByRole('button', { name: 'See what your customers see' }));
-    expect(openSpy).toHaveBeenCalledTimes(1);
-    expect(openSpy.mock.calls[0][0]).toBe('/checkout-example.html');
-    expect(openSpy.mock.calls[0][1]).toBe('_blank');
-    expect(openSpy.mock.calls[0][2]).toBe('noopener');
-    // The video plays in place: the thumbnail swaps for the embedded player on click.
-    fireEvent.click(screen.getByRole('button', { name: 'Play the walkthrough video' }));
-    expect(screen.getByTitle('Walkthrough video')).toHaveAttribute('src', expect.stringContaining(`/embed/${VIDEO_ID}`));
-    expect(hrefs()).toContain('/merchant-savings-calculator');
-    expect(screen.getByText(/Pay \$0\.001 USDC/)).toBeInTheDocument();
-  });
-
-  it('pricing is anchored, says 1%, lists every "None" and leads to the pricing page', () => {
+  it('states the price once and points to the pages that carry the detail', () => {
     const { container } = render(<Home />);
     const pricing = container.querySelector('#pricing') as HTMLElement;
-    expect(pricing).not.toBeNull();
-    for (const [k] of PRICING_ROWS) {
-      expect(within(pricing).getByText(k)).toBeInTheDocument();
-    }
+    expect(within(pricing).getByText('1%')).toBeInTheDocument();
+    expect(within(pricing).getByText(/\$0\.30 minimum/)).toBeInTheDocument();
     expect(within(pricing).getByRole('link', { name: 'See the full pricing' })).toHaveAttribute('href', '/pricing');
-    expect(within(pricing).getByText('Card payments vs. Stabledrop.')).toBeInTheDocument();
-    // The pill switches the table, and the heading beside it, to traditional escrow.
-    const tabs = within(pricing).getByTestId('pricing-tabs');
-    expect(within(tabs).getByRole('link')).toHaveAttribute('href', '/merchant-savings-calculator');
-    fireEvent.click(within(tabs).getByRole('tab', { name: 'Traditional escrow' }));
-    for (const r of ESCROW_COMPARISON) {
-      expect(within(tabs).getByText(r.item)).toBeInTheDocument();
-      expect(within(tabs).getByText(r.traditional)).toBeInTheDocument();
-    }
-    expect(within(pricing).getByText('Traditional escrow vs. Stabledrop.')).toBeInTheDocument();
-    // The calculator compares against card processors only, so it goes with that tab.
-    expect(within(tabs).queryByRole('link')).toBeNull();
-    fireEvent.click(within(tabs).getByRole('tab', { name: 'Card payments' }));
-    expect(within(tabs).getByText('Processing fee')).toBeInTheDocument();
+    expect(within(pricing).getByRole('link', { name: 'Try the checkout' })).toHaveAttribute('href', '/demos');
+    expect(within(pricing).getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/faq');
+    expect(within(pricing).getByRole('link', { name: 'Request payment' })).toHaveAttribute('href', '/create');
+    expect(within(pricing).getByRole('link', { name: 'Make payment' })).toHaveAttribute('href', MAKE_PAYMENT_HREF);
   });
 
-  it('meets people looking for escrow without claiming to be it', () => {
-    render(<Home />);
-    expect(screen.getByRole('heading', { name: 'Looking for an escrow service?' })).toBeInTheDocument();
-    expect(screen.getByText(/is not an escrow company and never holds your money/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Compare with escrow' })).toHaveAttribute('href', '/compare');
-  });
-
-  it('answers the first questions in the page itself, open or not', () => {
+  it('stays short: a hero and three sections, the rest is a link to its own page', () => {
+    // Every subject has a landing page and the menu links them all. A section added here should
+    // first be asked whether it is a link to a page that already says it.
     const { container } = render(<Home />);
-    const questions = container.querySelector('#questions') as HTMLElement;
-    for (const item of FAQ_SHORT) {
-      expect(within(questions).getByText(item.q)).toBeInTheDocument();
-      // textContent, not visibility: a shut <details> still carries its answer in the markup.
-      expect(questions.textContent).toContain(item.a);
-    }
-    expect(within(questions).getByRole('link', { name: 'All the questions' })).toHaveAttribute('href', '/faq');
+    expect(container.querySelectorAll('main > section')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'See how it works' })).toHaveAttribute('href', '/how-it-works');
+    expect(screen.queryByTestId('escrow-estimator')).toBeNull();
+    expect(screen.queryByTestId('pricing-tabs')).toBeNull();
   });
 
   it('keeps nothing in the body behind a click', () => {

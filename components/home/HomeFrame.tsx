@@ -8,15 +8,24 @@ import LandingFooter from '@/components/landing-test/LandingFooter';
 import { lt, themeCss } from '@/components/landing-test/theme';
 import { LANDING_PAGE_LOOK } from '@/config/looks';
 import { Announcement } from '@/components/landing-test/scrolly';
-import { SEO_DESCRIPTION_GETPAID, SEO_KEYWORDS } from '@/components/landing-test/content';
+import { FAQ_SHORT, SEO_KEYWORDS } from '@/components/landing-test/content';
 
 /*
  * Everything on the homepage that is not its body: the search-engine tags, the look, the
- * announcement, the site header and the footer. A variant of the homepage is a body component
- * (HomeA, HomeB) rendered between the header and the footer; it owns everything in between.
- *
- * Every variant's canonical address is /, so search engines treat them as the one homepage.
+ * announcement, the site header and the footer. The body (components/home/HomeBody) is rendered
+ * between the header and the footer and owns everything in between.
  */
+
+/** The questions the homepage answers, as search engines read them: the same words as the page. */
+const homeFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_SHORT.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 
 const ID = 'home';
 
@@ -34,11 +43,11 @@ export function homePage(Body: ComponentType<HomeBodyProps>) {
     return (
       <>
         <SEO
-          title="Protected Payments for everyone, for 1%"
-          description={SEO_DESCRIPTION_GETPAID}
+          title="Stabledrop: Stablecoin Payments With Buyer Protection, 1%"
+          description="Pay or get paid in stablecoins, with the money held in a contract until the date you agree. The buyer can dispute before it; no chargebacks after. 1% fee."
           keywords={SEO_KEYWORDS}
           canonical="/"
-          structuredData={[financialServiceSchema, articleSchema]}
+          structuredData={[financialServiceSchema, articleSchema, homeFaqSchema]}
         />
         <Head>
           {LANDING_PAGE_LOOK.fontsHref && (

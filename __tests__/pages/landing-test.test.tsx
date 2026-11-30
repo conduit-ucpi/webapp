@@ -1,31 +1,33 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import Home from '../../pages/index';
-import LandingOld from '../../pages/landing_old';
+import VariantA from '../../pages/a';
 import VariantB from '../../pages/b';
+import LandingOld from '../../pages/landing_old';
+import ChooserCheckout from '../../pages/landing_simple/checkout';
+import ChooserAgent from '../../pages/landing_simple/ai-agent';
 import {
-  AGENT_POINTS,
-  BENEFITS,
-  BUYER_POINTS,
   ESCROW_COMPARISON,
+  FAQ_SHORT,
+  HOME_AUDIENCES,
+  HOME_REASONS,
   HOW_IT_WORKS,
   MAKE_PAYMENT_HREF,
-  MCP_PATH,
   API_PLACEHOLDER,
-  MERCHANT_POINTS,
   NAV_GROUPS,
   PRICING_ROWS,
   PROOF_POINTS,
   SOURCE_URL,
   VIDEO_ID,
 } from '@/components/landing-test/content';
+import { LANDING_PAGES } from '@/config/landingPages';
 
 /*
- * The previous homepage's functional inventory, held on both pages that carry it: /landing_old,
- * and the homepage with its "Learn more" section open (opened the way a /#pricing link opens
- * it, by the address's anchor). The homepage's own chooser is tested at the end.
+ * The homepage (components/home/HomeBody): what it has to say and every button it has to carry.
  *
- * Originally: the homepage's functional inventory, drawn from the content module it renders. It was
- * chosen from the landing experiments; this holds it to every button they all had to carry.
+ * It replaced a "what brings you here?" chooser on 30 Nov 2026. The chooser's seven choices each
+ * led to a copy of the page before it, and everything else sat behind "Learn more"; the choosing
+ * is the menu's and the hubs' job now. The addresses that went with it (/a, /b, /landing_old,
+ * /landing_simple/...) are held, at the end, to leading somewhere real.
  */
 
 // The homepage carries the site-wide nav, which reads the router, auth and config.
@@ -73,63 +75,91 @@ function hrefs(): string[] {
   return screen.getAllByRole('link').map((a) => a.getAttribute('href') || '');
 }
 
-describe.each([
-  ['homepage, Learn more open', Home, '#learn-more'],
-  ['landing_old', LandingOld, ''],
-  ['homepage variant B', VariantB, ''],
-])('%s', (_name, Page, hash) => {
+describe('homepage', () => {
   let openSpy: jest.SpyInstance;
 
   beforeEach(() => {
     openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
-    window.location.hash = hash;
   });
   afterEach(() => {
     openSpy.mockRestore();
-    window.location.hash = '';
   });
 
-  it('F1: has the Stripe-style top bar with every group, pricing, sign-in and a request CTA', () => {
-    render(<Page />);
+  it('has the top bar with every group, pricing, sign-in and a request button', () => {
+    render(<Home />);
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     for (const g of NAV_GROUPS) {
       const btn = within(nav).getByRole('button', { name: g.label });
       fireEvent.click(btn);
       for (const item of g.items) {
         // Name and target together: "Request payment" is also the bar's own button.
-        const matches = within(nav).getAllByRole('link', { name: new RegExp(item.label) });
+        const matches = within(nav).getAllByRole('link', { name: new RegExp(item.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
         // The API reference's host is this environment's, filled in at render.
         const href = item.href.split(API_PLACEHOLDER).join(window.location.origin);
         expect(matches.some((a) => a.getAttribute('href') === href)).toBe(true);
       }
       fireEvent.click(btn);
     }
-    // Pricing has a page of its own now (config/landingPages/pricing), on the homepage too.
     expect(within(nav).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
-    // "Sign in" or "My dashboard": the label varies, the target does not.
     expect(within(nav).getAllByRole('link').some((a) => a.getAttribute('href') === '/dashboard')).toBe(true);
-    const primary = within(nav).getAllByRole('link').filter((a) => a.getAttribute('href') === '/create');
-    expect(primary.length).toBeGreaterThan(0);
-    // Mobile menu opens and lists the same groups.
-    fireEvent.click(within(nav).getByRole('button', { name: 'Open menu' }));
-    expect(within(nav).getByRole('button', { name: 'Close menu' })).toBeInTheDocument();
+    expect(within(nav).getAllByRole('link').some((a) => a.getAttribute('href') === '/create')).toBe(true);
   });
 
-  it('F2: hero links to create and to the dashboard, and cites the proof points', () => {
-    render(<Page />);
+  it('says what it is in the one h1, before it asks anything', () => {
+    render(<Home />);
+    const h1 = screen.getAllByRole('heading', { level: 1 });
+    expect(h1).toHaveLength(1);
+    expect(h1[0]).toHaveTextContent('Stablecoin payments, held until the date you agree');
+    expect(screen.getByText(/The buyer pays into a contract, not to the seller/)).toBeInTheDocument();
+    expect(screen.queryByText('What brings you here?')).toBeNull();
+    expect(screen.queryByText(/Learn more about Stabledrop/)).toBeNull();
+  });
+
+  it('offers both ways in, the dashboard, the source and the proof points', () => {
+    render(<Home />);
     // The Products menu holds the make-payment entry; open it so its links count.
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'Products' }));
     const links = hrefs();
     expect(links).toContain('/create');
     expect(links).toContain('/dashboard');
     expect(links).toContain(SOURCE_URL);
-    // "Make payment" is offered at least in the nav.
     expect(links).toContain(MAKE_PAYMENT_HREF);
     for (const p of PROOF_POINTS) expect(screen.getAllByText(new RegExp(p)).length).toBeGreaterThan(0);
   });
 
-  it('F3: the estimator computes fee, net and the early-sale figure from its inputs', () => {
-    render(<Page />);
+  it('shows the three steps on the page, with nothing to hover or open', () => {
+    render(<Home />);
+    for (const s of HOW_IT_WORKS) {
+      expect(screen.getAllByText(s.title).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(s.desc).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByRole('link', { name: 'Watch a payment happen' })).toHaveAttribute('href', '/how-it-works');
+  });
+
+  it('sends each kind of visitor to their hub, by the hub\'s own name', () => {
+    const { container } = render(<Home />);
+    const who = container.querySelector('#who-its-for') as HTMLElement;
+    const nameOf = new Map(LANDING_PAGES.map((p) => [p.path, p.breadcrumbs[p.breadcrumbs.length - 1].label]));
+    expect(HOME_AUDIENCES).toHaveLength(6);
+    for (const a of HOME_AUDIENCES) {
+      expect(within(who).getByRole('link', { name: new RegExp(a.label) })).toHaveAttribute('href', a.href);
+      // One name per page: the card, the menu and the hub's breadcrumb agree.
+      expect({ href: a.href, label: a.label }).toEqual({ href: a.href, label: nameOf.get(a.href) });
+    }
+  });
+
+  it('gives four reasons, each linked to the page that backs it up', () => {
+    render(<Home />);
+    const paths = new Set(LANDING_PAGES.map((p) => p.path));
+    for (const r of HOME_REASONS) {
+      expect(screen.getByText(r.title)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: r.link })).toHaveAttribute('href', r.href);
+      expect({ href: r.href, exists: paths.has(r.href) }).toEqual({ href: r.href, exists: true });
+    }
+  });
+
+  it('the estimator computes fee, net and the early-sale figure from its inputs', () => {
+    render(<Home />);
     const est = screen.getByTestId('escrow-estimator');
     // Default $2,500, and the factory's fee on it, → $2,475.00 to the seller.
     expect(within(est).getByTestId('estimator-net')).toHaveTextContent('2,475.00');
@@ -139,7 +169,6 @@ describe.each([
     fireEvent.change(within(est).getByLabelText('Amount the buyer pays'), { target: { value: '10' } });
     expect(within(est).getByTestId('estimator-net')).toHaveTextContent('9.70');
     expect(within(est).getByText(/0\.30 USDC/)).toBeInTheDocument();
-    // Card comparison and early sale are present and the CTA goes to /create.
     expect(within(est).getByTestId('estimator-saving')).toBeInTheDocument();
     expect(within(est).getByTestId('estimator-early')).toBeInTheDocument();
     fireEvent.change(within(est).getByLabelText('Days until payout'), { target: { value: '30' } });
@@ -147,28 +176,8 @@ describe.each([
     expect(within(est).getByRole('link')).toHaveAttribute('href', '/create');
   });
 
-  it('F4: the Personal / Business / Platform switch changes the use cases', () => {
-    render(<Page />);
-    const tabs = screen.getByTestId('audience-tabs');
-    expect(within(tabs).getByText('Online stores')).toBeInTheDocument();
-    fireEvent.click(within(tabs).getByRole('tab', { name: 'Personal' }));
-    expect(within(tabs).getByText('Friends and family across borders')).toBeInTheDocument();
-    fireEvent.click(within(tabs).getByRole('tab', { name: 'Platform' }));
-    expect(within(tabs).getByText('AI agents')).toBeInTheDocument();
-    expect(within(tabs).getByText(/Countries where the local currency/)).toBeInTheDocument();
-  });
-
-  it('F5: explains create, fund, release', () => {
-    render(<Page />);
-    for (const s of HOW_IT_WORKS) {
-      expect(screen.getAllByText(s.title).length).toBeGreaterThan(0);
-      // At least once: a titles-only chapter also shows the active block's text on the left.
-      expect(screen.getAllByText(s.desc).length).toBeGreaterThan(0);
-    }
-  });
-
-  it('F6: the live demo opens the demo shop and offers the video and the calculator', () => {
-    render(<Page />);
+  it('the live demo opens the demo shop and offers the video and the calculator', () => {
+    render(<Home />);
     fireEvent.click(screen.getByRole('button', { name: 'See what your customers see' }));
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(openSpy.mock.calls[0][0]).toBe('/checkout-example.html');
@@ -181,57 +190,56 @@ describe.each([
     expect(screen.getByText(/Pay \$0\.001 USDC/)).toBeInTheDocument();
   });
 
-  it('F7–F9: merchant, buyer and agent points, each with its actions', () => {
-    render(<Page />);
-    for (const p of [...MERCHANT_POINTS, ...BUYER_POINTS, ...AGENT_POINTS]) {
-      expect(screen.getAllByText(p.text).length).toBeGreaterThan(0);
-    }
-    expect(screen.getByRole('link', { name: 'View integrations' })).toHaveAttribute('href', '/plugins');
-    expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/plugins#mcp');
-    expect(screen.getByRole('link', { name: 'API reference' })).toHaveAttribute('href', `${window.location.origin}/api/ap2/settle/doc`);
-  });
-
-  it('F10: embed examples switch between surfaces and carry this environment\'s MCP URL', () => {
-    render(<Page />);
-    const embed = screen.getByTestId('embed-examples');
-    expect(within(embed).getByText(/ConduitCheckout.init/)).toBeInTheDocument();
-    fireEvent.click(within(embed).getByRole('tab', { name: 'AI agents (MCP)' }));
-    const mcpUrl = `${window.location.origin}${MCP_PATH}`;
-    expect(within(embed).getByText(new RegExp(mcpUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))).toBeInTheDocument();
-    expect(within(embed).queryByText(/\{api\}/)).not.toBeInTheDocument();
-    fireEvent.click(within(embed).getByRole('tab', { name: 'WordPress' }));
-    expect(within(embed).getByRole('link', { name: /Get the plugin/ })).toHaveAttribute('href', expect.stringContaining('wordpress.org'));
-  });
-
-  it('F11: pricing is anchored, says 1% and lists every "None"', () => {
-    const { container } = render(<Page />);
-    const pricing = container.querySelector('#pricing');
+  it('pricing is anchored, says 1%, lists every "None" and leads to the pricing page', () => {
+    const { container } = render(<Home />);
+    const pricing = container.querySelector('#pricing') as HTMLElement;
     expect(pricing).not.toBeNull();
     for (const [k] of PRICING_ROWS) {
-      expect(within(pricing as HTMLElement).getByText(k)).toBeInTheDocument();
+      expect(within(pricing).getByText(k)).toBeInTheDocument();
     }
-    expect(within(pricing as HTMLElement).getByRole('link')).toHaveAttribute('href', '/merchant-savings-calculator');
-    expect(within(pricing as HTMLElement).getByText('Card payments vs. Stabledrop.')).toBeInTheDocument();
+    expect(within(pricing).getByRole('link', { name: 'See the full pricing' })).toHaveAttribute('href', '/pricing');
+    expect(within(pricing).getByText('Card payments vs. Stabledrop.')).toBeInTheDocument();
     // The pill switches the table, and the heading beside it, to traditional escrow.
-    const tabs = within(pricing as HTMLElement).getByTestId('pricing-tabs');
+    const tabs = within(pricing).getByTestId('pricing-tabs');
+    expect(within(tabs).getByRole('link')).toHaveAttribute('href', '/merchant-savings-calculator');
     fireEvent.click(within(tabs).getByRole('tab', { name: 'Traditional escrow' }));
     for (const r of ESCROW_COMPARISON) {
       expect(within(tabs).getByText(r.item)).toBeInTheDocument();
       expect(within(tabs).getByText(r.traditional)).toBeInTheDocument();
     }
-    expect(within(pricing as HTMLElement).getByText('Traditional escrow vs. Stabledrop.')).toBeInTheDocument();
+    expect(within(pricing).getByText('Traditional escrow vs. Stabledrop.')).toBeInTheDocument();
     // The calculator compares against card processors only, so it goes with that tab.
     expect(within(tabs).queryByRole('link')).toBeNull();
     fireEvent.click(within(tabs).getByRole('tab', { name: 'Card payments' }));
     expect(within(tabs).getByText('Processing fee')).toBeInTheDocument();
   });
 
-  it('F12–F13: benefit quotes, the plugins CTA and the footer links', () => {
-    render(<Page />);
-    for (const b of BENEFITS) {
-      expect(screen.getByText(new RegExp(b.title))).toBeInTheDocument();
+  it('meets people looking for escrow without claiming to be it', () => {
+    render(<Home />);
+    expect(screen.getByRole('heading', { name: 'Looking for an escrow service?' })).toBeInTheDocument();
+    expect(screen.getByText(/is not an escrow company and never holds your money/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Compare with escrow' })).toHaveAttribute('href', '/compare');
+  });
+
+  it('answers the first questions in the page itself, open or not', () => {
+    const { container } = render(<Home />);
+    const questions = container.querySelector('#questions') as HTMLElement;
+    for (const item of FAQ_SHORT) {
+      expect(within(questions).getByText(item.q)).toBeInTheDocument();
+      // textContent, not visibility: a shut <details> still carries its answer in the markup.
+      expect(questions.textContent).toContain(item.a);
     }
-    expect(screen.getByRole('link', { name: /Explore plugins/i })).toHaveAttribute('href', '/plugins');
+    expect(within(questions).getByRole('link', { name: 'All the questions' })).toHaveAttribute('href', '/faq');
+  });
+
+  it('keeps nothing in the body behind a click', () => {
+    const { container } = render(<Home />);
+    expect(container.querySelector('main [hidden]')).toBeNull();
+  });
+
+  it('ends with both ways in, and the footer links', () => {
+    render(<Home />);
+    expect(screen.getByRole('heading', { name: 'Make your first protected payment.' })).toBeInTheDocument();
     const links = hrefs();
     for (const h of ['/how-it-works', '/faq', '/plugins', '/plugins#mcp', '/terms-of-service', '/privacy-policy', 'mailto:info@stabledrop.me', SOURCE_URL]) {
       expect(links).toContain(h);
@@ -239,72 +247,16 @@ describe.each([
   });
 });
 
-describe('homepage chooser', () => {
-  afterEach(() => {
-    window.location.hash = '';
-  });
-
-  const CHOICES: [string, string][] = [
-    ['I want to put a checkout on my site', '/landing_simple/checkout'],
-    ['I am a business billing/paying another business', '/landing_simple/business'],
-    ['I want to send money to another person', '/landing_simple/send-money'],
-    ['I want to auto-generate payment requests', '/landing_simple/payment-requests'],
-    ['I want to partner with Stabledrop', '/landing_simple/partner'],
-    ["I want a veto over my AI agent's payments", '/for/ai-agents'],
-    ["I'm not any of these things, help me anyway", '/landing_simple/help'],
-  ];
-
-  it('has the one heading and links each choice to its page', () => {
-    render(<Home />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Protected Payments for everyone, for 1%');
-    for (const [label, href] of CHOICES) {
-      expect(screen.getByRole('link', { name: new RegExp(label.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')) })).toHaveAttribute('href', href);
-    }
-  });
-
-  it('carries the previous homepage collapsed, and Learn more opens and closes it', () => {
-    const { container } = render(<Home />);
-    const more = container.querySelector('#learn-more') as HTMLElement;
-    // In the HTML, but hidden until asked for.
-    expect(more).toHaveAttribute('hidden');
-    expect(within(more).getByText('Card payments vs. Stabledrop.')).toBeInTheDocument();
-    const toggle = screen.getByRole('button', { name: 'Learn more about Stabledrop' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
-    expect(more).not.toHaveAttribute('hidden');
-    fireEvent.click(screen.getByRole('button', { name: 'Show less' }));
-    expect(more).toHaveAttribute('hidden');
-  });
-
-  it('opens the section when the address points inside it (the nav\'s /#pricing)', () => {
-    window.location.hash = '#pricing';
-    const { container } = render(<Home />);
-    expect(container.querySelector('#learn-more')).not.toHaveAttribute('hidden');
-  });
-});
-
-describe('homepage variants', () => {
+describe('the addresses the old homepage used', () => {
   it.each([
-    ['/a', require('../../pages/a').default],
-    ['/b', require('../../pages/b').default],
-  ])('%s is the site header and footer around its own body', (_path, Variant) => {
-    render(<Variant />);
-    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-  });
-});
-
-describe('homepage reached from a link inside the site', () => {
-  afterEach(() => {
-    delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
-  });
-
-  it('shows the header and footer but no variant\'s content while the visitor is sent on', () => {
-    // The tab was loaded at /b, so / is on its way back there.
-    (performance as { getEntriesByType?: unknown }).getEntriesByType = () => [{ name: 'https://stabledrop.me/b/' }];
-    render(<Home />);
-    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    ['/a', VariantA, '/'],
+    ['/b', VariantB, '/'],
+    ['/landing_old', LandingOld, '/'],
+    ['/landing_simple/checkout', ChooserCheckout, '/for/merchants'],
+    ['/landing_simple/ai-agent', ChooserAgent, '/for/ai-agents'],
+  ])('%s leads to a page that exists', (_from, Page, to) => {
+    render(<Page />);
+    expect(screen.getByText(/This page has moved to/)).toBeInTheDocument();
+    expect(screen.getByRole('link')).toHaveAttribute('href', to);
   });
 });

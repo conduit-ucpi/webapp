@@ -462,6 +462,27 @@ export const WHY_STABLECOINS = [
   { title: 'You can program it', text: 'Which is the whole point: money that can wait for a date, and only go to one of two people.' },
 ];
 
+/**
+ * "Who it's for" on the homepage: one card per hub (config/landingPages), named as the menu and
+ * the hub's own breadcrumb name it. A test holds the names together.
+ */
+export const HOME_AUDIENCES: ReadonlyArray<{ label: string; href: string; text: string }> = [
+  { label: 'For merchants', href: '/for/merchants', text: 'Take stablecoin payments on your store. No application, no reserve, no chargebacks.' },
+  { label: 'For freelancers', href: '/for/freelancers', text: "See the client's money committed before you start, and get paid on the agreed date." },
+  { label: 'For private deals', href: '/for/p2p', text: 'Buy from or sell to someone you have never met, without either of you going first.' },
+  { label: 'For business', href: '/for/b2b', text: 'Pay a supplier or bill a customer across borders, with the payment held until the date.' },
+  { label: 'For AI agents', href: '/for/ai-agents', text: 'Let an agent pay for you, and keep the right to dispute what it bought.' },
+  { label: 'For developers', href: '/for/developers', text: 'A checkout script, a payments API and an MCP server. Your product never holds the funds.' },
+];
+
+/** "Why it's different" on the homepage: four facts, each with the page that backs it up. */
+export const HOME_REASONS: ReadonlyArray<{ title: string; text: string; href: string; link: string }> = [
+  { title: 'Nobody holds the money', text: 'Funds sit in a public contract on Base that can pay the buyer or the seller and no one else.', href: '/security', link: 'How it is secured' },
+  { title: 'The buyer is protected', text: 'Until the payout date the buyer can dispute, which freezes the funds where they are.', href: '/how-it-works/buyer-protection', link: 'How buyer protection works' },
+  { title: 'The seller cannot be charged back', text: 'Once the payout date passes, the payment is final. There is no chargeback and no fee for a dispute.', href: '/for/merchants/stop-chargebacks', link: 'Payments with no chargebacks' },
+  { title: 'No single person decides', text: 'A frozen payment moves when any two of the buyer, the seller and the Third Voter agree a split.', href: '/how-it-works/dispute-resolution', link: 'How disputes are resolved' },
+];
+
 export const FAQ_SHORT = [
   { q: 'Do I need a wallet or any crypto?', a: 'No. Sign in with Google or email and a wallet is created for you. Gas is covered, so you never need ETH.' },
   { q: 'Can a buyer just take the money back?', a: 'No. A dispute freezes the funds; it never moves them. Release needs the payout date or an agreed number.' },

@@ -6,6 +6,7 @@ import { parseBlocks } from '@/components/dispute-rules/RulesMarkdown';
 import { answerText, renderWithLinks } from '@/components/faq/FaqAnswer';
 import { EYEBROW, FAQItem } from '@/components/faq/FaqSections';
 import { LANDING_PAGES } from '@/config/landingPages';
+import { btnPrimary } from '@/utils/landingStyles';
 import type { LandingPage, LandingTable } from '@/config/landingPages/types';
 
 /**
@@ -153,9 +154,7 @@ export default function LandingPageView({ page }: { page: LandingPage }) {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className={i === 0
-                    ? 'inline-flex items-center rounded-md bg-primary-600 hover:bg-primary-700 px-5 py-2.5 text-sm font-medium text-white transition-colors'
-                    : `text-sm ${LINK}`}
+                  className={i === 0 ? btnPrimary : `text-sm ${LINK}`}
                 >
                   {action.label}
                 </Link>

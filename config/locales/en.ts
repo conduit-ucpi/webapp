@@ -465,6 +465,8 @@ export const pagesEn = {
   'footer.pricing': 'Pricing',
   'footer.security': 'Security',
   'footer.aiAgents': 'AI agents',
+  'footer.merchants': 'For merchants',
+  'footer.compare': 'Compare',
   'footer.terms': 'Terms of Service',
   'footer.privacy': 'Privacy Policy',
   'footer.cookieSettings': 'Cookie settings',

@@ -39,6 +39,12 @@ export default function Footer() {
             <Link href="/for/ai-agents" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.aiAgents')}
             </Link>
+            <Link href="/for/merchants" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.merchants')}
+            </Link>
+            <Link href="/compare" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
+              {t('footer.compare')}
+            </Link>
             <Link href="/terms-of-service" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.terms')}
             </Link>

@@ -90,6 +90,6 @@ export const security: LandingPage = {
     { label: 'See a protected payment step by step', href: '/how-it-works' },
     { label: 'Read the dispute rules', href: '/dispute-policy' },
   ],
-  related: ['/pricing', '/for/ai-agents'],
+  related: ['/how-it-works/buyer-protection', '/compare/crypto-escrow', '/pricing', '/for/ai-agents'],
   updated: '2026-11-30',
 };

@@ -316,6 +316,8 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: 'Pricing', href: '/pricing' },
   { label: 'Security', href: '/security' },
   { label: 'AI agents', href: '/for/ai-agents' },
+  { label: 'For merchants', href: '/for/merchants' },
+  { label: 'Compare', href: '/compare' },
   { label: 'Integrations', href: '/plugins' },
   { label: 'API & MCP', href: '/plugins#mcp' },
   { label: 'Terms of Service', href: '/terms-of-service' },

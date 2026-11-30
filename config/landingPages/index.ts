@@ -1,4 +1,7 @@
 import { aiAgentPayments, mcpPayments, x402Refunds, x402VsAp2 } from './aiAgents';
+import { buyerProtection } from './buyerProtection';
+import { compareHub, cryptoEscrow, escrowCom, usdcEscrow, usdtEscrow } from './compare';
+import { merchantsHub, stablecoinCheckout, usdcCheckout } from './merchants';
 import { pricing } from './pricing';
 import { security } from './security';
 import type { LandingPage } from './types';
@@ -15,6 +18,19 @@ export const LANDING_PAGES: LandingPage[] = [
   x402VsAp2,
   pricing,
   security,
+  compareHub,
+  escrowCom,
+  cryptoEscrow,
+  usdcEscrow,
+  usdtEscrow,
+  merchantsHub,
+  stablecoinCheckout,
+  usdcCheckout,
+  buyerProtection,
 ];
 
-export { aiAgentPayments, mcpPayments, x402Refunds, x402VsAp2, pricing, security };
+export {
+  aiAgentPayments, mcpPayments, x402Refunds, x402VsAp2, pricing, security,
+  compareHub, escrowCom, cryptoEscrow, usdcEscrow, usdtEscrow,
+  merchantsHub, stablecoinCheckout, usdcCheckout, buyerProtection,
+};

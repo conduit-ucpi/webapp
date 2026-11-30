@@ -463,6 +463,8 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'footer.pricing': 'Precios',
   'footer.security': 'Seguridad',
   'footer.aiAgents': 'Agentes de IA',
+  'footer.merchants': 'Para comercios',
+  'footer.compare': 'Comparar',
   'footer.terms': 'Términos del servicio',
   'footer.privacy': 'Política de privacidad',
   'footer.cookieSettings': 'Configuración de cookies',

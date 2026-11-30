@@ -48,7 +48,7 @@ export const pricing: LandingPage = {
     {
       id: 'compared-with-escrow',
       heading: 'Compared with a traditional escrow service',
-      body: 'An escrow company holds the money itself, which is why it needs a licence, staff to approve each release, and fees to match. Stabledrop is not an escrow company and never holds the funds: a contract does, and it can pay only the buyer or the seller.',
+      body: 'An escrow company holds the money itself, which is why it needs a licence, staff to approve each release, and fees to match. Stabledrop is not an escrow company and never holds the funds: a contract does, and it can pay only the buyer or the seller. [Escrow.com alternatives](/compare/escrow-com) puts real fees side by side.',
       table: comparison('Traditional escrow', ESCROW_COMPARISON),
     },
     {
@@ -103,6 +103,6 @@ export const pricing: LandingPage = {
     { label: 'Request a payment', href: '/create' },
     { label: 'Work out your saving', href: '/merchant-savings-calculator' },
   ],
-  related: ['/security', '/for/ai-agents'],
+  related: ['/compare/escrow-com', '/for/merchants', '/security', '/for/ai-agents'],
   updated: '2026-11-30',
 };

@@ -10,7 +10,7 @@ import { getSiteNameFromDomain } from '@/utils/siteName';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import WalletRegistrationPrereq from '@/components/ui/WalletRegistrationPrereq';
 import { API_DOCS_PATH } from '@/lib/apiDocs';
-import { useApiOrigin } from '@/lib/useApiOrigin';
+import { useApiOrigin, useSiteOrigin } from '@/lib/useApiOrigin';
 import { useOptionalBrand, usePartnerBrand, withNodes } from '@conduit-ucpi/whitelabel-sdk';
 import { usePageT } from '@/config/locales';
 
@@ -73,7 +73,10 @@ export default function IntegratePage() {
   // hostname only when there is no brand at all.
   const brand = useOptionalBrand();
   const siteName = brand?.name ?? getSiteNameFromDomain();
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.instantescrow.nz';
+  // Where this page was loaded from, for the code a merchant copies. Known only once mounted
+  // (useSiteOrigin), so the first render matches the server's: reading window during render made
+  // the two disagree, and React threw the page away over a code sample. Never a host written here.
+  const origin = useSiteOrigin();
   /*
    * ⚠️ THE API HOST, NOT THE APP HOST. `/api/results` on the app origin is the Next proxy, and
    *    that one calls requireAuth — a merchant's server has no session and gets 401. Caddy routes

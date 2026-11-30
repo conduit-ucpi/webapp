@@ -1,3 +1,4 @@
+import { useSiteOrigin } from '@/lib/useApiOrigin';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
@@ -70,7 +71,10 @@ export default function InstallButton() {
   const [shopDomain, setShopDomain] = useState('');
   const [isConfigured, setIsConfigured] = useState(false);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.instantescrow.nz';
+  // Where this page was loaded from, for the code a merchant copies. Known only once mounted
+  // (useSiteOrigin), so the first render matches the server's: reading window during render made
+  // the two disagree, and React threw the page away over a code sample. Never a host written here.
+  const origin = useSiteOrigin();
 
   useEffect(() => {
     if (configured === 'true' && shop) {

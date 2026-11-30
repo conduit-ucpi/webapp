@@ -11,11 +11,10 @@ import { CLIENT_GIT_TAG, CLIENT_GIT_SHA, formatVersion } from '@/lib/buildVersio
 import { btnPrimary } from '@/utils/landingStyles';
 import { getSiteNameFromDomain } from '@/utils/siteName';
 import { useBarFit } from './useBarFit';
-import { accountLinks, siteNavGroups, SITE_NAV_PRICING, SiteNavLink } from './siteNavLinks';
+import { accountLinks, siteNavGroups, SITE_NAV_PRICING, SiteNavColumn, SiteNavLink } from './siteNavLinks';
 import { useApiOrigin } from '@/lib/useApiOrigin';
 import { usePageT } from '@/config/locales';
 import { MAKE_PAYMENT_HREF } from '@/components/landing-test/content';
-import { isHomePath } from '@/config/homeVariants';
 
 const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
 
@@ -36,11 +35,58 @@ const panelClass =
 const barItemClass =
   'inline-flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-secondary-900 dark:text-white hover:bg-secondary-100 dark:hover:bg-secondary-800 transition-colors';
 
+/** Columns in a wide panel, by how many it has. Spelled out so the build keeps the classes. */
+const COLUMN_GRID: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+};
+
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10">
       <path d={open ? 'M1 7l4-4 4 4' : 'M1 3l4 4 4-4'} fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
+  );
+}
+
+const columnHeadingClass =
+  'block px-3 py-2 rounded-lg text-sm font-semibold text-secondary-900 dark:text-white hover:bg-secondary-100 dark:hover:bg-secondary-800 transition-colors';
+const columnLabelClass =
+  'block px-3 py-2 text-xs uppercase tracking-wider text-secondary-500 dark:text-secondary-400';
+const compactItemClass =
+  'block px-3 py-1.5 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-800 hover:text-secondary-900 dark:hover:text-white transition-colors';
+
+/** A link in a wide panel's column: one line, no description. */
+function CompactLink({ item, onClick, className = compactItemClass }: { item: SiteNavLink; onClick?: () => void; className?: string }) {
+  if (item.external) {
+    return <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>{item.label}</a>;
+  }
+  if (item.isStatic) {
+    return <a href={item.href} className={className} onClick={onClick}>{item.label}</a>;
+  }
+  return <Link href={item.href} className={className} onClick={onClick}>{item.label}</Link>;
+}
+
+/** A group's columns, headed by each section's own page: the wide panel, and the narrow menu's list. */
+function NavColumns({ columns, onClick, className }: { columns: SiteNavColumn[]; onClick?: () => void; className: string }) {
+  return (
+    <div className={className}>
+      {columns.map((col) => (
+        <div key={col.heading} className="min-w-0">
+          {col.href
+            ? <CompactLink item={{ label: col.heading, href: col.href }} onClick={onClick} className={columnHeadingClass} />
+            : <p className={columnLabelClass}>{col.heading}</p>}
+          <ul>
+            {col.items.map((item) => (
+              <li key={item.href + item.label}><CompactLink item={item} onClick={onClick} /></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -106,9 +152,7 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
   const clientVersion = formatVersion(CLIENT_GIT_TAG, CLIENT_GIT_SHA);
   const apiVersion = formatVersion(config?.gitTag, config?.gitSha);
 
-  // Pricing is a section of the homepage: an in-page anchor there (and on its variants, so the
-  // visitor stays on the variant they were given), a link to it from elsewhere.
-  const pricingHref = isHomePath(router.pathname) ? SITE_NAV_PRICING.href.slice(1) : SITE_NAV_PRICING.href;
+  const pricingHref = SITE_NAV_PRICING.href;
   // StableDrop's own marketing (products, solutions, resources, pricing) isn't a partner's product:
   // their bar is their brand, the app's actions and the account menu. Their home is the dashboard.
   const marketing = !partnerBrand;
@@ -224,7 +268,8 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
                 {groups.map((group) => {
                   const isOpen = open === group.label;
                   return (
-                    <li key={group.label} className="relative">
+                    // A wide panel spans the bar, so its <li> is not the positioning parent: the row is.
+                    <li key={group.label} className={group.columns ? '' : 'relative'}>
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -235,8 +280,24 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
                         {group.label}
                         <Chevron open={isOpen} />
                       </button>
-                      {isOpen && (
-                        <div role="menu" className={`${panelClass} left-0 w-80`}>
+                      {/*
+                        ⚠️ THE PANEL IS ALWAYS IN THE PAGE, OPEN OR NOT. It used to be rendered only
+                           once its button had been clicked, so the HTML we publish carried four
+                           menu buttons and none of the links under them: a search engine or an
+                           assistant reading a page found no way from it to the rest of the site.
+                           `hidden` shuts it for people and for screen readers and leaves the
+                           links in the markup. (The same lesson as the FAQ's answers.)
+                      */}
+                      {group.columns ? (
+                        <div role="menu" hidden={!isOpen} className={`${panelClass} left-0 right-0 !mt-0 p-4 whitespace-normal`}>
+                          <NavColumns
+                            columns={group.columns}
+                            onClick={() => setOpen(null)}
+                            className={`grid gap-x-4 gap-y-6 ${COLUMN_GRID[Math.min(group.columns.length, 5)]}`}
+                          />
+                        </div>
+                      ) : (
+                        <div role="menu" hidden={!isOpen} className={`${panelClass} left-0 w-80 whitespace-normal`}>
                           {group.items.map((item) => (
                             <NavItemLink key={item.href + item.label} item={item} onClick={() => setOpen(null)} />
                           ))}
@@ -247,7 +308,7 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
                 })}
                 {marketing && (
                   <li>
-                    <a href={pricingHref} className={barItemClass}>{SITE_NAV_PRICING.label}</a>
+                    <Link href={pricingHref} className={barItemClass}>{SITE_NAV_PRICING.label}</Link>
                   </li>
                 )}
               </ul>
@@ -320,12 +381,16 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
               {groups.map((group) => (
                 <div key={group.label}>
                   <p className="px-3 text-xs uppercase tracking-wider mb-2 text-secondary-500 dark:text-secondary-400">{group.label}</p>
-                  {group.items.map((item) => (
-                    <NavItemLink key={item.href + item.label} item={item} onClick={closeAll} />
-                  ))}
+                  {group.columns ? (
+                    <NavColumns columns={group.columns} onClick={closeAll} className="grid gap-y-4 sm:grid-cols-2" />
+                  ) : (
+                    group.items.map((item) => (
+                      <NavItemLink key={item.href + item.label} item={item} onClick={closeAll} />
+                    ))
+                  )}
                 </div>
               ))}
-              {marketing && <a href={pricingHref} className={itemClass} onClick={closeAll}>{SITE_NAV_PRICING.label}</a>}
+              {marketing && <Link href={pricingHref} className={itemClass} onClick={closeAll}>{SITE_NAV_PRICING.label}</Link>}
               {!signedIn && (
                 <Link href="/api-keys" className={itemClass} onClick={closeAll}>
                   <span className="block font-medium">{t('nav.apiKeys')}</span>

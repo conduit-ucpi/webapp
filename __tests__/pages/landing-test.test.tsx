@@ -104,7 +104,8 @@ describe.each([
       }
       fireEvent.click(btn);
     }
-    expect(within(nav).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '#pricing');
+    // Pricing has a page of its own now (config/landingPages/pricing), on the homepage too.
+    expect(within(nav).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
     // "Sign in" or "My dashboard": the label varies, the target does not.
     expect(within(nav).getAllByRole('link').some((a) => a.getAttribute('href') === '/dashboard')).toBe(true);
     const primary = within(nav).getAllByRole('link').filter((a) => a.getAttribute('href') === '/create');

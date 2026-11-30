@@ -52,7 +52,7 @@ describe('SiteNav', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resources' }));
     const menu = screen.getByRole('menu');
     expect(within(menu).getByText('How a payment works').closest('a')).toHaveAttribute('href', '/stabledrop-payment-flow.html');
-    expect(screen.getAllByRole('link', { name: 'Pricing' })[0]).toHaveAttribute('href', '/#pricing');
+    expect(screen.getAllByRole('link', { name: 'Pricing' })[0]).toHaveAttribute('href', '/pricing');
   });
 
   it('hides Projects until the flag is on', () => {
@@ -166,5 +166,31 @@ describe('SiteNav', () => {
   it('can be forced dark for a page that is dark by design', () => {
     const { container } = render(<SiteNav forceDark />);
     expect(container.firstChild).toHaveClass('dark');
+  });
+});
+
+/**
+ * The menu is how every page links to the landing pages, so its links have to be in the HTML we
+ * publish, with every panel shut: a search engine does not click.
+ */
+describe('SiteNav, as served', () => {
+  it('carries every menu link in the markup while every panel is shut', () => {
+    const { container } = render(<SiteNav />);
+    expect(screen.queryByRole('menu')).toBeNull(); // nothing is open
+    const hrefs = Array.from(container.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
+    for (const group of NAV_GROUPS) {
+      for (const item of group.items) {
+        if (item.href === '/projects') continue; // behind its release flag
+        if (item.external) continue; // its host is filled in per environment
+        expect({ href: item.href, served: hrefs.includes(item.href) }).toEqual({ href: item.href, served: true });
+      }
+    }
+  });
+
+  it('links every landing-page hub and section from the menu', () => {
+    const menu = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href)));
+    for (const href of ['/for/merchants', '/for/freelancers', '/for/p2p', '/for/b2b', '/for/ai-agents', '/for/developers', '/compare', '/guides', '/security', '/how-it-works/buyer-protection']) {
+      expect({ href, inMenu: menu.has(href) }).toEqual({ href, inMenu: true });
+    }
   });
 });

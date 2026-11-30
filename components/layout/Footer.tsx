@@ -29,37 +29,6 @@ export default function Footer() {
             })}
           </p>
           <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-secondary-400 dark:text-secondary-500">
-            {/* The search landing pages (config/landingPages): linked from every page so they are found. */}
-            <Link href="/pricing" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.pricing')}
-            </Link>
-            <Link href="/security" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.security')}
-            </Link>
-            <Link href="/for/ai-agents" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.aiAgents')}
-            </Link>
-            <Link href="/for/merchants" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.merchants')}
-            </Link>
-            <Link href="/compare" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.compare')}
-            </Link>
-            <Link href="/for/freelancers" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.freelancers')}
-            </Link>
-            <Link href="/for/p2p" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.p2p')}
-            </Link>
-            <Link href="/for/developers" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.developers')}
-            </Link>
-            <Link href="/for/b2b" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.b2b')}
-            </Link>
-            <Link href="/guides" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-              {t('footer.guides')}
-            </Link>
             <Link href="/terms-of-service" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
               {t('footer.terms')}
             </Link>

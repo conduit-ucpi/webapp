@@ -36,12 +36,40 @@ export interface NavLink {
   external?: boolean;
 }
 
-export interface NavGroup {
-  label: string;
+/** One headed column of a wide menu panel. The heading links to the section's own page. */
+export interface NavColumn {
+  heading: string;
+  href?: string;
   items: NavLink[];
 }
 
-/** Stripe/Mercury-style top bar: Products / Solutions / Developers / Resources + Pricing. */
+export interface NavGroup {
+  label: string;
+  /** Every link in the group, in order: what the tests walk, and what a plain dropdown lists. */
+  items: NavLink[];
+  /** Set for a group drawn as a wide panel of headed columns; `items` is then those, flattened. */
+  columns?: NavColumn[];
+}
+
+/** A group drawn as columns: its flat list is each column's own page followed by its links. */
+function columned(label: string, columns: NavColumn[]): NavGroup {
+  return {
+    label,
+    columns,
+    items: columns.flatMap((col) => [...(col.href ? [{ label: col.heading, href: col.href }] : []), ...col.items]),
+  };
+}
+
+/**
+ * The top bar: Products / Solutions / Developers / Resources + Pricing.
+ *
+ * ⚠️ THIS MENU IS HOW EVERY PAGE LINKS TO THE LANDING PAGES (config/landingPages). Solutions,
+ *    Developers and Resources are wide panels of columns, one column per section of the site, and
+ *    SiteNav keeps their links in the HTML even while the panel is shut, so a search engine reading
+ *    any page finds every section from it. A landing page left out of here is reachable only from
+ *    its hub. Trade pages and glossary terms are left to their hubs on purpose: the panel is for
+ *    sections, not for every page.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Products',
@@ -54,40 +82,122 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Projects', href: '/projects', description: 'Protected milestone payments for multi-party work' },
     ],
   },
-  {
-    label: 'Solutions',
-    items: [
-      { label: 'Online stores', href: '/for/merchants', description: 'WordPress, Shopify or any site' },
-      { label: 'Person to person', href: '/for/p2p', description: 'Sell to a stranger without the risk' },
-      { label: 'B2B invoices', href: '/for/b2b', description: 'Get paid on day one' },
-      { label: 'AI agents', href: '/for/ai-agents', description: 'Let an agent pay with a human veto' },
-      { label: 'Whitelabel', href: '/white-label', description: 'Run payments under your own brand' },
-    ],
-  },
-  {
-    label: 'Developers',
-    items: [
-      { label: 'Integrations', href: '/plugins', description: 'Plugins and the one-line SDK' },
-      { label: 'JavaScript SDK', href: '/integrate', description: 'No backend required' },
-      { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
-      { label: 'Shopify', href: '/shopify/install-button' },
-      { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
-      { label: 'Whitelabel', href: '/white-label', description: 'Embed our pages under your brand' },
-      { label: 'Open source', href: SOURCE_URL, external: true },
-    ],
-  },
-  {
-    label: 'Resources',
-    items: [
-      { label: 'How it works', href: '/how-it-works' },
-      { label: 'FAQ', href: '/faq' },
-      { label: 'Dispute policy', href: '/dispute-policy' },
-      { label: 'Demos', href: '/demos' },
-    ],
-  },
+  columned('Solutions', [
+    {
+      heading: 'Online stores',
+      href: '/for/merchants',
+      items: [
+        { label: 'Stablecoin checkout', href: '/for/merchants/stablecoin-checkout' },
+        { label: 'USDC checkout', href: '/for/merchants/usdc-checkout' },
+        { label: 'Stop chargebacks', href: '/for/merchants/stop-chargebacks' },
+        { label: 'No account freezes', href: '/for/merchants/no-account-freezes' },
+        { label: 'High-risk payments', href: '/for/merchants/high-risk-payments' },
+      ],
+    },
+    {
+      heading: 'Freelancers',
+      href: '/for/freelancers',
+      items: [
+        { label: 'Milestone payments', href: '/for/freelancers/milestone-payments' },
+        { label: 'International payouts', href: '/for/freelancers/international-payouts' },
+        { label: 'Crypto invoices', href: '/for/freelancers/crypto-invoice' },
+      ],
+    },
+    {
+      heading: 'Person to person',
+      href: '/for/p2p',
+      items: [
+        { label: 'Telegram and OTC deals', href: '/for/p2p/otc-and-telegram-deals' },
+        { label: 'Game accounts', href: '/for/p2p/game-accounts' },
+        { label: 'Social media accounts', href: '/for/p2p/social-media-accounts' },
+        { label: 'Domains and websites', href: '/for/p2p/domains-and-websites' },
+      ],
+    },
+    {
+      heading: 'Business to business',
+      href: '/for/b2b',
+      items: [
+        { label: 'Supplier payments', href: '/for/b2b/supplier-payments' },
+        { label: 'Early invoice settlement', href: '/for/b2b/early-invoice-settlement' },
+      ],
+    },
+    {
+      heading: 'AI agents',
+      href: '/for/ai-agents',
+      items: [
+        { label: 'MCP payments', href: '/for/ai-agents/mcp-payments' },
+        { label: 'x402 refunds', href: '/for/ai-agents/x402-refunds' },
+        { label: 'x402 vs AP2', href: '/for/ai-agents/x402-vs-ap2' },
+        { label: 'AP2 protocol', href: '/for/ai-agents/ap2-protocol' },
+        { label: 'Agent payment disputes', href: '/for/ai-agents/agent-payment-disputes' },
+      ],
+    },
+  ]),
+  columned('Developers', [
+    {
+      heading: 'Build',
+      href: '/for/developers',
+      items: [
+        { label: 'Payments API', href: '/for/developers/payments-api' },
+        { label: 'Marketplace payments', href: '/for/developers/marketplace-payments' },
+        { label: 'JavaScript SDK', href: '/integrate' },
+        { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
+        { label: 'Open source', href: SOURCE_URL, external: true },
+      ],
+    },
+    {
+      heading: 'Integrations',
+      href: '/plugins',
+      items: [
+        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
+        { label: 'Shopify', href: '/shopify/install-button' },
+        { label: 'Whitelabel', href: '/white-label' },
+      ],
+    },
+  ]),
+  columned('Resources', [
+    {
+      heading: 'How it works',
+      href: '/how-it-works',
+      items: [
+        { label: 'Buyer protection', href: '/how-it-works/buyer-protection' },
+        { label: 'Dispute resolution', href: '/how-it-works/dispute-resolution' },
+        { label: 'Pay by email, gasless', href: '/how-it-works/pay-by-email-and-gasless' },
+        { label: 'Security', href: '/security' },
+        { label: 'Dispute policy', href: '/dispute-policy' },
+        { label: 'FAQ', href: '/faq' },
+        { label: 'Demos', href: '/demos' },
+      ],
+    },
+    {
+      heading: 'Compare',
+      href: '/compare',
+      items: [
+        { label: 'Escrow.com', href: '/compare/escrow-com' },
+        { label: 'Crypto escrow services', href: '/compare/crypto-escrow' },
+        { label: 'USDC escrow', href: '/compare/usdc-escrow' },
+        { label: 'USDT escrow', href: '/compare/usdt-escrow' },
+        { label: 'Stripe, for high-risk', href: '/compare/stripe-for-high-risk' },
+        { label: 'Direct crypto transfers', href: '/compare/direct-crypto-transfers' },
+      ],
+    },
+    {
+      heading: 'Guides',
+      href: '/guides',
+      items: [
+        { label: 'Stablecoin payments', href: '/guides/stablecoin-payments' },
+        { label: 'Can they be reversed?', href: '/guides/can-stablecoin-payments-be-reversed' },
+        { label: 'Can you chargeback crypto?', href: '/guides/can-you-chargeback-crypto' },
+        { label: 'USDC vs USDT', href: '/guides/usdc-vs-usdt' },
+        { label: 'How to send USDC', href: '/guides/how-to-send-usdc' },
+        { label: 'Glossary', href: '/guides/glossary' },
+      ],
+    },
+  ]),
 ];
 
-export const NAV_PRICING: NavLink = { label: 'Pricing', href: '#pricing' };
+/** The pricing page (config/landingPages/pricing). It used to be a section of the homepage. */
+export const NAV_PRICING: NavLink = { label: 'Pricing', href: '/pricing' };
 
 export const PROOF_POINTS = ['1% flat fee', 'No vetting', 'Put a checkout on your site in 10 minutes'] as const;
 
@@ -313,16 +423,6 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: 'Open source', href: SOURCE_URL, external: true },
   { label: 'How it works', href: '/how-it-works' },
   { label: 'FAQ', href: '/faq' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Security', href: '/security' },
-  { label: 'AI agents', href: '/for/ai-agents' },
-  { label: 'For merchants', href: '/for/merchants' },
-  { label: 'Compare', href: '/compare' },
-  { label: 'For freelancers', href: '/for/freelancers' },
-  { label: 'Private deals', href: '/for/p2p' },
-  { label: 'For developers', href: '/for/developers' },
-  { label: 'For business', href: '/for/b2b' },
-  { label: 'Guides', href: '/guides' },
   { label: 'Integrations', href: '/plugins' },
   { label: 'API & MCP', href: '/plugins#mcp' },
   { label: 'Terms of Service', href: '/terms-of-service' },

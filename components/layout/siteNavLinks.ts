@@ -1,4 +1,4 @@
-import { API_PLACEHOLDER, NAV_GROUPS, NAV_PRICING, NavGroup, NavLink } from '@/components/landing-test/content';
+import { API_PLACEHOLDER, NAV_GROUPS, NAV_PRICING, NavColumn, NavGroup, NavLink } from '@/components/landing-test/content';
 
 /**
  * Every link the site navigation shows, in one place.
@@ -13,9 +13,17 @@ export interface SiteNavLink extends NavLink {
   isStatic?: boolean;
 }
 
+export interface SiteNavColumn {
+  heading: string;
+  href?: string;
+  items: SiteNavLink[];
+}
+
 export interface SiteNavGroup {
   label: string;
   items: SiteNavLink[];
+  /** Present when the group is drawn as a wide panel of headed columns. */
+  columns?: SiteNavColumn[];
 }
 
 /** Resources the old app drawer carried that the landing list did not. */
@@ -35,16 +43,21 @@ export interface SiteNavOptions {
 }
 
 export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): SiteNavGroup[] {
+  const here = (i: NavLink): SiteNavLink => ({ ...i, href: i.href.split(API_PLACEHOLDER).join(apiOrigin) });
   return NAV_GROUPS.map((group: NavGroup) => {
-    let items: SiteNavLink[] = group.items.map((i) => ({ ...i, href: i.href.split(API_PLACEHOLDER).join(apiOrigin) }));
+    let items: SiteNavLink[] = group.items.map(here);
+    let columns: SiteNavColumn[] | undefined = group.columns?.map((col: NavColumn) => ({ ...col, items: col.items.map(here) }));
     if (group.label === 'Products' && !projectsLive) items = items.filter((i) => i.href !== '/projects');
-    if (group.label === 'Resources') items = [...items, ...EXTRA_RESOURCES];
-    return { label: group.label, items };
+    if (group.label === 'Resources') {
+      items = [...items, ...EXTRA_RESOURCES];
+      columns = columns && [...columns, { heading: 'More', items: EXTRA_RESOURCES }];
+    }
+    return { label: group.label, items, columns };
   });
 }
 
-/** Pricing lives on the homepage; from any other page it is an anchor there. */
-export const SITE_NAV_PRICING: SiteNavLink = { ...NAV_PRICING, href: `/${NAV_PRICING.href}` };
+/** Pricing has a page of its own. */
+export const SITE_NAV_PRICING: SiteNavLink = NAV_PRICING;
 
 export interface AccountLink {
   label: string;

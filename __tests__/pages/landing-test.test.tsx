@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import Home from '../../pages/index';
 import LandingOld from '../../pages/landing_old';
+import VariantB from '../../pages/b';
 import {
   AGENT_POINTS,
   BENEFITS,
@@ -29,7 +30,7 @@ import {
 
 // The homepage carries the site-wide nav, which reads the router, auth and config.
 jest.mock('next/router', () => ({
-  useRouter: () => ({ pathname: '/', push: jest.fn(), events: { on: jest.fn(), off: jest.fn() } }),
+  useRouter: () => ({ pathname: '/', push: jest.fn(), replace: jest.fn(), events: { on: jest.fn(), off: jest.fn() } }),
 }));
 jest.mock('@/components/auth', () => ({
   useAuth: () => ({ user: null, isConnected: false, disconnect: jest.fn(), switchWallet: jest.fn(), state: {} }),
@@ -75,6 +76,7 @@ function hrefs(): string[] {
 describe.each([
   ['homepage, Learn more open', Home, '#learn-more'],
   ['landing_old', LandingOld, ''],
+  ['homepage variant B', VariantB, ''],
 ])('%s', (_name, Page, hash) => {
   let openSpy: jest.SpyInstance;
 
@@ -277,5 +279,31 @@ describe('homepage chooser', () => {
     window.location.hash = '#pricing';
     const { container } = render(<Home />);
     expect(container.querySelector('#learn-more')).not.toHaveAttribute('hidden');
+  });
+});
+
+describe('homepage variants', () => {
+  it.each([
+    ['/a', require('../../pages/a').default],
+    ['/b', require('../../pages/b').default],
+  ])('%s is the site header and footer around its own body', (_path, Variant) => {
+    render(<Variant />);
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  });
+});
+
+describe('homepage reached from a link inside the site', () => {
+  afterEach(() => {
+    delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
+  });
+
+  it('shows the header and footer but no variant\'s content while the visitor is sent on', () => {
+    // The tab was loaded at /b, so / is on its way back there.
+    (performance as { getEntriesByType?: unknown }).getEntriesByType = () => [{ name: 'https://stabledrop.me/b/' }];
+    render(<Home />);
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 });

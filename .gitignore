@@ -52,3 +52,6 @@ certificates
 # Generated at build time from the running ap2service, never committed: one source of truth for
 # the MCP server card, so the published copy cannot drift from the one sent to the registry.
 public/.well-known/mcp.json
+
+# Cloudflare wrangler local state
+/.wrangler/

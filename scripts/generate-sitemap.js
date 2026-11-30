@@ -30,6 +30,7 @@ const PRIVATE = new Set([
   '/b2b', '/p2p', // the /sell page under other names
   '/projects', '/projects/create',
   '/landing_simple', // the homepage under its working name
+  '/a', '/b', // the homepage's variants (config/homeVariants.ts); their canonical is /
   '/shopify/embedded', '/shopify/install-button', '/shopify/merchant-settings', '/shopify/setup-required',
 ]);
 

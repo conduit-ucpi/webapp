@@ -15,6 +15,7 @@ import { accountLinks, siteNavGroups, SITE_NAV_PRICING, SiteNavLink } from './si
 import { useApiOrigin } from '@/lib/useApiOrigin';
 import { usePageT } from '@/config/locales';
 import { MAKE_PAYMENT_HREF } from '@/components/landing-test/content';
+import { isHomePath } from '@/config/homeVariants';
 
 const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
 
@@ -105,8 +106,9 @@ export default function SiteNav({ className = '', forceDark = false }: Props) {
   const clientVersion = formatVersion(CLIENT_GIT_TAG, CLIENT_GIT_SHA);
   const apiVersion = formatVersion(config?.gitTag, config?.gitSha);
 
-  // Pricing is a section of the homepage: an in-page anchor there, a link to it from elsewhere.
-  const pricingHref = router.pathname === '/' ? SITE_NAV_PRICING.href.slice(1) : SITE_NAV_PRICING.href;
+  // Pricing is a section of the homepage: an in-page anchor there (and on its variants, so the
+  // visitor stays on the variant they were given), a link to it from elsewhere.
+  const pricingHref = isHomePath(router.pathname) ? SITE_NAV_PRICING.href.slice(1) : SITE_NAV_PRICING.href;
   // StableDrop's own marketing (products, solutions, resources, pricing) isn't a partner's product:
   // their bar is their brand, the app's actions and the account menu. Their home is the dashboard.
   const marketing = !partnerBrand;

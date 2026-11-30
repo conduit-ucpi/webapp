@@ -4,6 +4,7 @@ import Footer from './Footer';
 import EmailPromptManager from '@/components/auth/EmailPromptManager';
 import { WHITE_LABEL_ROUTES } from '@/config/brands';
 import { RECORDER_WINDOW_PATH } from '@/lib/problemReport';
+import { isHomePath } from '@/config/homeVariants';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,9 +28,9 @@ export default function Layout({ children }: LayoutProps) {
     );
   }
 
-  // The homepage and the landing experiments carry their own top bar and footer; the site
+  // The homepage, its variants and the landing experiments carry their own top bar and footer; the site
   // header on top of that would be two navs. They keep the email prompt like any page.
-  if (router.pathname === '/' || router.pathname.startsWith('/landing-test-') || router.pathname.startsWith('/landing_simple') || router.pathname === '/landing_old') {
+  if (isHomePath(router.pathname) || router.pathname.startsWith('/landing-test-') || router.pathname.startsWith('/landing_simple') || router.pathname === '/landing_old') {
     return (
       <div className="min-h-screen">
         <EmailPromptManager children={children} />

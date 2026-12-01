@@ -35,7 +35,7 @@ export default function HomeBody({ brand }: HomeBodyProps) {
       <ScrollyHero
         brand={brand}
         headline={<>Stablecoin payments, <span className={lt.accentText}>held until the date you agree</span></>}
-        sub="The buyer pays into a contract, and the seller is paid on the date you both agreed. Until then the buyer can dispute. After it, there are no chargebacks."
+        sub="Designed to be fair for both buyer and seller to deal safely, no trust required. The money is held until a date you both agree: the seller knows it is committed, and the buyer has time to check what they paid for."
         primary={{ href: '/create', label: 'Request payment' }}
         secondary={{ href: '/how-it-works', label: 'See how it works' }}
         right={<EscrowTimeline />}

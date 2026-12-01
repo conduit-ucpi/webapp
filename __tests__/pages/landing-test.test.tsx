@@ -105,7 +105,7 @@ describe('homepage', () => {
     const h1 = screen.getAllByRole('heading', { level: 1 });
     expect(h1).toHaveLength(1);
     expect(h1[0]).toHaveTextContent('Stablecoin payments, held until the date you agree');
-    expect(screen.getByText(/The buyer pays into a contract, and the seller is paid on the date you both agreed/)).toBeInTheDocument();
+    expect(screen.getByText(/Designed to be fair for both buyer and seller to deal safely, no trust required/)).toBeInTheDocument();
     expect(screen.queryByText('What brings you here?')).toBeNull();
     expect(screen.queryByText(/Learn more about Stabledrop/)).toBeNull();
   });

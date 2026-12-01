@@ -54,7 +54,10 @@ export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): Site
   return NAV_GROUPS.map((group: NavGroup) => {
     let items: SiteNavLink[] = group.items.map(here);
     let columns: SiteNavColumn[] | undefined = group.columns?.map((col: NavColumn) => ({ ...col, items: col.items.map(here) }));
-    if (group.label === 'Products' && !projectsLive) items = items.filter((i) => i.href !== '/projects');
+    if (group.label === 'Products' && !projectsLive) {
+      items = items.filter((i) => i.href !== '/projects');
+      columns = columns?.map((col) => ({ ...col, items: col.items.filter((i) => i.href !== '/projects') }));
+    }
     if (group.label === 'Resources') {
       items = [...items, ...Object.values(EXTRA_RESOURCES).flat()];
       columns = columns?.map((col) => ({ ...col, items: [...col.items, ...(EXTRA_RESOURCES[col.heading] ?? [])] }));

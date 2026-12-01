@@ -64,7 +64,7 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
  * The top bar: Products / Solutions / Developers / Resources + Pricing.
  *
  * ⚠️ THIS MENU IS HOW EVERY PAGE LINKS TO THE LANDING PAGES (config/landingPages). Solutions,
- *    Developers and Resources are wide panels of columns, one column per section of the site, and
+ *    Developers and Resources (and Products) are wide panels of columns, one column per section of the site, and
  *    SiteNav keeps their links in the HTML even while the panel is shut, so a search engine reading
  *    any page finds every section from it. A landing page left out of here is reachable only from
  *    its hub. Trade pages and glossary terms are left to their hubs on purpose: the panel is for
@@ -76,17 +76,41 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
  *    ("Integrations" has one, "Help" does not) is a plain label. __tests__ holds both.
  */
 export const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Products',
-    items: [
-      { label: 'Request payment', href: '/create', description: 'Ask to be paid, protected until the payout date' },
-      { label: 'Make payment', href: MAKE_PAYMENT_HREF, description: 'Pay someone, by email, with the right to dispute' },
-      { label: 'Dashboard', href: '/dashboard', description: 'Every payment you have sent or requested' },
-      { label: 'Liquidity marketplace', href: '/liquidity', description: 'Buy locked payments early, at a discount' },
-      { label: 'Early payment', href: '/early-payment-offer', description: 'Sell a protected invoice for cash today' },
-      { label: 'Projects', href: '/projects', description: 'Protected milestone payments for multi-party work' },
-    ],
-  },
+  columned('Products', [
+    {
+      heading: 'Pay and get paid',
+      items: [
+        { label: 'Request payment', href: '/create', description: 'Ask to be paid, protected until the payout date' },
+        { label: 'Make payment', href: MAKE_PAYMENT_HREF, description: 'Pay someone, by email, with the right to dispute' },
+        { label: 'Sell an item', href: '/sell', description: 'A link a buyer can pay, protected for both of you' },
+        { label: 'Projects', href: '/projects', description: 'Protected milestone payments for multi-party work' },
+      ],
+    },
+    {
+      heading: 'Sell on your site',
+      href: '/plugins',
+      items: [
+        { label: 'Checkout button', href: '/integrate' },
+        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
+        { label: 'Shopify', href: '/shopify/install-button' },
+        { label: 'Whitelabel', href: '/white-label' },
+      ],
+    },
+    {
+      heading: 'For apps and agents',
+      items: [
+        { label: 'Payments API', href: '/for/developers/payments-api' },
+        { label: 'MCP payments', href: '/for/ai-agents/mcp-payments' },
+      ],
+    },
+    {
+      heading: 'Liquidity',
+      items: [
+        { label: 'Liquidity marketplace', href: '/liquidity', description: 'Buy locked payments early, at a discount' },
+        { label: 'Early payment', href: '/early-payment-offer', description: 'Sell a protected invoice for cash today' },
+      ],
+    },
+  ]),
   columned('Solutions', [
     {
       heading: 'For merchants',
@@ -145,18 +169,14 @@ export const NAV_GROUPS: NavGroup[] = [
       items: [
         { label: 'Payments API', href: '/for/developers/payments-api' },
         { label: 'Marketplace payments', href: '/for/developers/marketplace-payments' },
-        { label: 'JavaScript SDK', href: '/integrate' },
-        { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
-        { label: 'Open source', href: SOURCE_URL, external: true },
       ],
     },
     {
-      heading: 'Integrations',
-      href: '/plugins',
+      heading: 'Reference',
       items: [
-        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
-        { label: 'Shopify', href: '/shopify/install-button' },
-        { label: 'Whitelabel', href: '/white-label' },
+        { label: 'JavaScript SDK', href: '/integrate' },
+        { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
+        { label: 'Open source', href: SOURCE_URL, external: true },
       ],
     },
   ]),

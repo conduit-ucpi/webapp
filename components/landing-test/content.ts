@@ -172,9 +172,17 @@ export const NAV_GROUPS: NavGroup[] = [
       ],
     },
     {
+      heading: 'Integrations',
+      href: '/plugins',
+      items: [
+        { label: 'Any website (JavaScript)', href: '/integrate' },
+        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
+        { label: 'Shopify', href: '/shopify/install-button' },
+      ],
+    },
+    {
       heading: 'Reference',
       items: [
-        { label: 'JavaScript SDK', href: '/integrate' },
         { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
         { label: 'Open source', href: SOURCE_URL, external: true },
       ],

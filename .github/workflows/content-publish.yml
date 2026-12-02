@@ -17,9 +17,9 @@ run-name: >-
 #    repository that people outside engineering can write to. Do not give it an environment: the
 #    release environments carry production secrets.
 #
-# ⚠️ THE PUBLISH JOB WAITS FOR APPROVAL, the same one a Cloudflare release waits for (the
-#    github-pages environment), and is the only job that sees the Cloudflare token. It runs no
-#    code from either repository's content: it uploads the files the build job stored.
+# ⚠️ THE PUBLISH JOB is the only job that sees the Cloudflare token. It runs no code from either
+#    repository's content: it uploads the files the build job stored. Whether it waits for
+#    approval is decided at its `environment:` below.
 #
 # Each build is stored as ghcr.io/<repo>-static:content-<app sha>-<content sha>, so an earlier
 # one can be published again: run this by hand with that content commit and "allow_older".
@@ -176,8 +176,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
-      # The Cloudflare release's environment: its approval gate, its Cloudflare token.
-      name: github-pages
+      # ⚠️ WHO HAS TO APPROVE. A publish the watcher started (content-watch.yml) for the latest
+      #    pages goes out with no approval here: its gate was the pull request on the content
+      #    repository (decided 2 Dec 2026). It uses content-publish, an environment with no
+      #    reviewer, open to the main branch only, holding its own copy of the Cloudflare token.
+      #    Everything else waits for the Cloudflare release's approval (github-pages): a run
+      #    somebody started or re-ran by hand, and any rollback (allow_older).
+      #    The repository variable CONTENT_AUTO_PUBLISH is the switch: anything but "on" and
+      #    every publish waits for approval again.
+      name: >-
+        ${{ vars.CONTENT_AUTO_PUBLISH == 'on'
+            && github.triggering_actor == 'github-actions[bot]'
+            && !inputs.allow_older
+            && 'content-publish' || 'github-pages' }}
       url: https://stabledrop.me
     permissions:
       contents: read

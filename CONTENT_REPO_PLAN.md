@@ -138,8 +138,8 @@ A merged content change goes live without an app release, a server build or anyt
 2. Within about ten minutes `content-watch.yml` here notices that the pages on `stabledrop.me`
    are not the pages on the content repo's main branch, and starts `content-publish.yml`.
 3. Its build job rebuilds the static site and stores it. No approval, no secrets.
-4. Its publish job waits for the owner's approval, the same gate a Cloudflare release has (the
-   `github-pages` environment), then uploads the stored site to Cloudflare Pages.
+4. Its publish job uploads the stored site to Cloudflare Pages, with no further approval (see
+   Approval below).
 
 **What is built: the app commit that is live, plus the content.** Never `main`: a wording fix
 must not ship unreleased app code.
@@ -156,8 +156,19 @@ must not ship unreleased app code.
 token that can act on this repo, in a repo people outside engineering can write to. So it holds
 nothing, and a watcher here polls two public things every ten minutes.
 
-**Approval.** The owner approves every content publish (decided 2 Dec 2026). To let staff
-release on their own later, give the publish job an environment of its own with other reviewers.
+**Approval.** A publish the watcher starts for the latest pages goes out with no approval in
+this repo (decided 2 Dec 2026): the gate is the pull request on the content repo. So what the
+content repo's branch rules allow onto its main branch is what reaches the site.
+
+- Today that repo's only named reviewer is the owner, and admins can merge without review.
+  Tighten that (more reviewers in CODEOWNERS, rules applied to admins) before giving more people
+  merge rights.
+- A publish started or re-run by hand, and any rollback, still waits for the same approval as a
+  Cloudflare release.
+- The switch is the repository variable `CONTENT_AUTO_PUBLISH`. Set it to anything but `on` and
+  every publish waits for approval again.
+- The unapproved path uses the `content-publish` environment: no reviewer, main branch only, its
+  own copy of the Cloudflare token.
 
 **Details that matter**
 

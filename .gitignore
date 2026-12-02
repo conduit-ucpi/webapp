@@ -14,6 +14,8 @@
 
 # the landing pages: a checkout of conduit-ucpi/site-content (npm run content), never committed here
 /content/
+# the settings a static build was given, stored with its image (scripts/static-site-image.sh)
+/static-build.env
 
 # the local production-layout stack (npm run local:up)
 /.local-stack/

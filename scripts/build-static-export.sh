@@ -17,7 +17,9 @@ curl -sf --max-time 30 https://api.stabledrop.me/.well-known/mcp.json -o public/
 python3 -c "import json;d=json.load(open('public/.well-known/mcp.json'));print('card:',d['name'],d['version'])"
 
 # Stamp this bundle with its own version; the API reports its own via /api/config.
-export NEXT_PUBLIC_GIT_TAG="$(git describe --tags --abbrev=0 2>/dev/null || echo '')"
+# A content publish (.github/workflows/content-publish.yml) rebuilds a released commit and hands
+# in the tag that release was stamped with, so the client still names the release it belongs to.
+export NEXT_PUBLIC_GIT_TAG="${NEXT_PUBLIC_GIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo '')}"
 export NEXT_PUBLIC_GIT_SHA="$(git rev-parse --short HEAD)"
 echo "Building client version: ${NEXT_PUBLIC_GIT_TAG:-<no tag>} ${NEXT_PUBLIC_GIT_SHA}"
 
@@ -57,3 +59,23 @@ npm run build:static
 # Client-side routing fallback: Pages serves 404.html for any path it has no file for, so the
 # app shell there lets the router resolve dynamic routes such as /projects/<groupId>.
 cp out/index.html out/404.html
+
+# What this site was built from, published with it at /version.json. The content lane reads the
+# live one to learn which app commit and which content commit are on stabledrop.me.
+content_dir="${CONTENT_DIR:-content}"
+if [ -e "$content_dir/.git" ]; then
+  content_sha="$(git -C "$content_dir" rev-parse HEAD)"
+  # The pages themselves, apart from the rest of that repository: a change to its README is a new
+  # commit with the same pages, and is not something to publish.
+  pages_tree="$(git -C "$content_dir" rev-parse HEAD:pages)"
+else
+  content_sha="unknown"
+  pages_tree="unknown"
+fi
+printf '{"app":"%s","tag":"%s","content":"%s","pages":"%s"}\n' "$(git rev-parse HEAD)" "$NEXT_PUBLIC_GIT_TAG" "$content_sha" "$pages_tree" > out/version.json
+cat out/version.json
+
+# The settings this build was given, stored beside the site (scripts/static-site-image.sh) and
+# NOT published as a file. A content publish rebuilds this commit with exactly these, so it needs
+# no access to the release environment. Every value is already in the bundle: NEXT_PUBLIC_* only.
+env | grep '^NEXT_PUBLIC_' | sort > static-build.env

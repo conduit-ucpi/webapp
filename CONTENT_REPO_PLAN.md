@@ -11,7 +11,7 @@ anything a user is asked to sign.
 | 1. A page is a file, not code | Released: cherry-v39.03.4 / cloudflareRelease-v39.03.4 |
 | 1a. Separate the builds | Released: cherry-v39.03.5 / cloudflareRelease-v39.03.5 |
 | 2. Move the files to their own repo | Done in both repos; takes effect at the next cherry release |
-| 3. Content gets its own publish lane | Not started |
+| 3. Content gets its own publish lane | Built; starts working at the next cherry + Cloudflare release |
 | 4. The editing screen | Not started |
 | 5. Widen it | Not started |
 
@@ -120,27 +120,62 @@ checkout of that one.
   (CODEOWNERS). Admins can still push directly.
 - Images, when they arrive: PNG, JPEG or WebP only (an SVG can carry script).
 
-Not changed by this step, and the reason step 3 exists:
+Not changed by this step (step 3 deals with the first):
 
-- A content change still reaches the site only through a cherry release and a Cloudflare release.
+- A content change reaches the site only through a release.
 - A cherry release whose commit already has a stored static site does not rebuild it, so
-  re-running a release does not pick up newer content. Content needs a new commit here until the
-  content lane exists.
-- The content check runs against this repo's `main`, not the commit that is live.
+  re-running a release does not pick up newer content.
+- The content repo's pull-request check runs against this repo's `main`, not the commit that is
+  live. The content lane's own check runs against the live commit.
 
 ## Step 3: content gets its own publish lane
 
-- Today a static publish needs a `cherry` release with required reviewers. A typo fix should not.
-- The stored static site is named by app commit alone (`cherry-<sha>`). The content lane has to
-  name its builds by app commit and content commit, or it would overwrite what a rollback needs.
-- New workflow: a merge to the content repo's main branch rebuilds the static site from the
-  **app commit that is live** plus the new content and publishes it to Cloudflare Pages. Never
-  the latest `main`: a wording fix must not ship unreleased app code.
-- It uses production's public settings and the Cloudflare publish token, and nothing else.
-- The approval gate for content becomes pull-request review on the content repo, so that staff
-  can release without the owner approving each publish. The Cloudflare publish sits behind an
-  approval today (`github-pages` environment); the content lane needs its own rule.
-- No server image is built and nothing on the box changes.
+A merged content change goes live without an app release, a server build or anything on the box.
+
+**How a change travels**
+
+1. An editor's pull request on the content repo passes its check and is approved and merged.
+2. Within about ten minutes `content-watch.yml` here notices that the pages on `stabledrop.me`
+   are not the pages on the content repo's main branch, and starts `content-publish.yml`.
+3. Its build job rebuilds the static site and stores it. No approval, no secrets.
+4. Its publish job waits for the owner's approval, the same gate a Cloudflare release has (the
+   `github-pages` environment), then uploads the stored site to Cloudflare Pages.
+
+**What is built: the app commit that is live, plus the content.** Never `main`: a wording fix
+must not ship unreleased app code.
+
+- Every static build now publishes `/version.json` (app commit, release tag, content commit, and
+  the id of the pages folder). The lane reads the live one to learn what is on the site.
+- The app code is checked out at that commit and built with the settings its own cherry release
+  used. Those settings are stored beside the site in its image (`static-build.env`, never
+  published as a file; `NEXT_PUBLIC_*` only, so all already public). The build job therefore
+  needs no release environment and holds no production secret.
+- The content checks run again against that app commit and fail the publish.
+
+**Why the content repo does not trigger it.** To start a workflow here it would have to hold a
+token that can act on this repo, in a repo people outside engineering can write to. So it holds
+nothing, and a watcher here polls two public things every ten minutes.
+
+**Approval.** The owner approves every content publish (decided 2 Dec 2026). To let staff
+release on their own later, give the publish job an environment of its own with other reviewers.
+
+**Details that matter**
+
+- A change to the content repo's README or workflow alone is not published: the watcher compares
+  the pages folder, not the commit.
+- A publish that was refused or failed is not asked for again. Start one by hand: Actions →
+  Content publish → Run workflow.
+- An approval given late does not take the site backwards: the publish job stops if its content
+  is no longer the latest.
+- **Rollback:** each build is stored as `webapp-static:content-<app sha>-<content sha>`. Run
+  Content publish by hand with the older content commit and `allow_older`. The watcher will not
+  undo it.
+- An app release carries the content it was built with at cherry time. If that is older than
+  what the content lane last published, the watcher asks for a fresh content publish on the new
+  app commit.
+- Content publishes and Cloudflare releases share one queue, so two never overlap.
+- The lane works only for app commits released after it was added (they have `/version.json`
+  and stored settings). Before that the watcher does nothing.
 
 ## Step 4: the editing screen
 

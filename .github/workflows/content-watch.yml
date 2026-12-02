@@ -1,0 +1,82 @@
+name: Content watch
+
+# Notices a change to the landing pages (conduit-ucpi/site-content) and starts a content publish
+# for it (content-publish.yml), which then waits for approval.
+#
+# ⚠️ WHY THIS POLLS. The content repository is open to people outside engineering. For it to
+#    start a workflow here it would have to hold a token that can act on this repository, and a
+#    token made by the owner is also a required reviewer's token. So that repository holds
+#    nothing, and this one looks at it. Both things it reads are public.
+#
+# It starts a publish when the pages on stabledrop.me are not the pages on the content
+# repository's main branch (a change to that repository's README alone is not one), unless a publish for exactly that content on exactly the live app commit was already
+# asked for. A publish that was refused or that failed is therefore not asked for again: start
+# one by hand (Actions → Content publish → Run workflow).
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To start content-publish.yml and to read its past runs. Nothing else.
+  actions: write
+
+concurrency:
+  group: content-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Is the live content the latest content?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SITE: https://stabledrop.me
+          CONTENT_REPO: https://github.com/conduit-ucpi/site-content.git
+        run: |
+          set -euo pipefail
+          sha='^[0-9a-f]{40}$'
+
+          # What is live: /version.json, written by scripts/build-static-export.sh.
+          if ! live=$(curl -fsS --max-time 30 "$SITE/version.json?t=$(date +%s)"); then
+            echo "The live site has no /version.json: it was released before the content lane. Nothing to do until the next app release."
+            exit 0
+          fi
+          app=$(jq -r '.app // ""' <<<"$live")
+          live_pages=$(jq -r '.pages // ""' <<<"$live")
+          [[ "$app" =~ $sha ]] || { echo "/version.json names no app commit: $live" >&2; exit 1; }
+
+          git clone --quiet --depth 1 "$CONTENT_REPO" content
+          head=$(git -C content rev-parse HEAD)
+          pages=$(git -C content rev-parse HEAD:pages)
+          [[ "$head" =~ $sha && "$pages" =~ $sha ]] || { echo "Could not read the content repository's main branch." >&2; exit 1; }
+
+          echo "Live: app ${app:0:8}, pages ${live_pages:0:8}. Content main: ${head:0:8}, pages ${pages:0:8}."
+          if [ "$pages" = "$live_pages" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+
+          # Already asked for? The publish names itself after both commits (its run-name).
+          title="Publish content $head on app $app"
+          previous=$(gh run list --workflow content-publish.yml --limit 100 --json displayTitle,status,conclusion,updatedAt \
+            | jq --arg t "$title" '[.[] | select(.displayTitle == $t)] | first // empty')
+          if [ -n "$previous" ]; then
+            status=$(jq -r .status <<<"$previous"); conclusion=$(jq -r .conclusion <<<"$previous")
+            age=$(( $(date +%s) - $(date -d "$(jq -r .updatedAt <<<"$previous")" +%s) ))
+            # A publish that succeeded a while ago and is no longer what is live was overwritten
+            # (an app release carries the content it was built with): ask again. Anything else,
+            # waiting, running, refused or failed, is left alone.
+            if [ "$status" != completed ] || [ "$conclusion" != success ] || [ "$age" -lt 1800 ]; then
+              echo "Already asked for ($status ${conclusion:-}). Not asking again."
+              exit 0
+            fi
+          fi
+
+          gh workflow run content-publish.yml --ref main -f content_sha="$head" -f app_sha="$app"
+          echo "Started: $title"

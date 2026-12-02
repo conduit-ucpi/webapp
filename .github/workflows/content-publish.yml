@@ -1,0 +1,243 @@
+name: Content publish
+run-name: >-
+  ${{ inputs.content_sha && inputs.app_sha
+      && format('Publish content {0} on app {1}', inputs.content_sha, inputs.app_sha)
+      || format('Publish content {0} (by hand)', inputs.content_sha || 'main') }}
+
+# Publishes the landing pages (conduit-ucpi/site-content) to stabledrop.me without an app
+# release: CONTENT_REPO_PLAN.md, step 3. Started by content-watch.yml when the content changes,
+# or by hand.
+#
+# What it builds is the APP COMMIT THAT IS LIVE plus the content. Never main: a wording fix must
+# not ship app code nobody released. The live commit is read from stabledrop.me/version.json,
+# its code is checked out at that commit, and its build settings are read back from the static
+# site its cherry release stored (scripts/static-site-image.sh settings).
+#
+# ⚠️ THE BUILD JOB HAS NO ENVIRONMENT AND NAMES NO SECRET but the registry login. It reads a
+#    repository that people outside engineering can write to. Do not give it an environment: the
+#    release environments carry production secrets.
+#
+# ⚠️ THE PUBLISH JOB WAITS FOR APPROVAL, the same one a Cloudflare release waits for (the
+#    github-pages environment), and is the only job that sees the Cloudflare token. It runs no
+#    code from either repository's content: it uploads the files the build job stored.
+#
+# Each build is stored as ghcr.io/<repo>-static:content-<app sha>-<content sha>, so an earlier
+# one can be published again: run this by hand with that content commit and "allow_older".
+
+on:
+  workflow_dispatch:
+    inputs:
+      content_sha:
+        description: Content commit to publish (40 characters). Empty means the latest on main.
+        required: false
+        default: ''
+      app_sha:
+        description: Leave empty. The watcher fills it in; the run stops if it is not the live app commit.
+        required: false
+        default: ''
+      allow_older:
+        description: Publish this content even if it is not the latest (a rollback).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.plan.outputs.image_tag }}
+      content_sha: ${{ steps.plan.outputs.content_sha }}
+    steps:
+      - name: Which app commit is live, and which content is wanted
+        id: plan
+        env:
+          WANTED_CONTENT: ${{ inputs.content_sha }}
+          EXPECTED_APP: ${{ inputs.app_sha }}
+          SITE: https://stabledrop.me
+          CONTENT_REPO: https://github.com/conduit-ucpi/site-content.git
+        run: |
+          set -euo pipefail
+          sha='^[0-9a-f]{40}$'
+          live=$(curl -fsS --max-time 30 "$SITE/version.json?t=$(date +%s)") || {
+            echo "The live site has no /version.json: it was released before the content lane. Release the app first (cherry, then Cloudflare)." >&2
+            exit 1
+          }
+          app=$(jq -r '.app // ""' <<<"$live")
+          tag=$(jq -r '.tag // ""' <<<"$live")
+          [[ "$app" =~ $sha ]] || { echo "/version.json names no app commit: $live" >&2; exit 1; }
+          [[ "$tag" =~ ^[A-Za-z0-9._-]*$ ]] || { echo "/version.json has a tag this will not pass on." >&2; exit 1; }
+          if [ -n "$EXPECTED_APP" ] && [ "$EXPECTED_APP" != "$app" ]; then
+            echo "Asked to publish on app $EXPECTED_APP, but $app is live now. Not publishing: the watcher will ask again for the live one." >&2
+            exit 1
+          fi
+
+          content="$WANTED_CONTENT"
+          [ -n "$content" ] || content=$(git ls-remote "$CONTENT_REPO" refs/heads/main | cut -f1)
+          [[ "$content" =~ $sha ]] || { echo "\"$content\" is not a full commit id." >&2; exit 1; }
+
+          echo "App ${app:0:8} ($tag) is live. Publishing content ${content:0:8}."
+          {
+            echo "app_sha=$app"
+            echo "app_tag=$tag"
+            echo "content_sha=$content"
+            echo "image_tag=content-${app:0:8}-${content:0:8}"
+            echo "app_image_tag=cherry-${app:0:8}"
+          } >> "$GITHUB_OUTPUT"
+          echo "REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: The app, at the commit that is live
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.plan.outputs.app_sha }}
+          fetch-depth: 0
+
+      # Read as data and checked field by field (lib/content/landingPages.ts); never run.
+      - name: The landing pages
+        uses: actions/checkout@v4
+        with:
+          repository: conduit-ucpi/site-content
+          ref: ${{ steps.plan.outputs.content_sha }}
+          path: content
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A commit id can name a commit in somebody's fork of the content repository. Only what
+      # was merged to main has been reviewed.
+      - name: The content commit is on the content repository's main branch
+        env:
+          CONTENT_SHA: ${{ steps.plan.outputs.content_sha }}
+        run: |
+          git -C content fetch --quiet origin main
+          git -C content merge-base --is-ancestor "$CONTENT_SHA" FETCH_HEAD || {
+            echo "$CONTENT_SHA is not on the content repository's main branch." >&2
+            exit 1
+          }
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Is this app and content already built?
+        id: stored
+        env:
+          IMAGE_TAG: ${{ steps.plan.outputs.image_tag }}
+        run: |
+          if scripts/static-site-image.sh exists; then
+            echo "Already stored; nothing to build."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node
+        if: steps.stored.outputs.exists == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Build and store the site
+        if: steps.stored.outputs.exists == 'false'
+        env:
+          IMAGE_TAG: ${{ steps.plan.outputs.image_tag }}
+          APP_IMAGE_TAG: ${{ steps.plan.outputs.app_image_tag }}
+          APP_TAG: ${{ steps.plan.outputs.app_tag }}
+        run: |
+          set -euo pipefail
+          # The settings the live app's own release was built with, so this build differs from it
+          # in the content and nothing else. Only NEXT_PUBLIC_* names are taken from the file.
+          IMAGE_TAG="$APP_IMAGE_TAG" scripts/static-site-image.sh settings > "$RUNNER_TEMP/app-build.env"
+          while IFS= read -r line; do
+            case "$line" in NEXT_PUBLIC_*=*) export "$line" ;; esac
+          done < "$RUNNER_TEMP/app-build.env"
+          # The build stamps itself; these two it works out again for this commit.
+          unset NEXT_PUBLIC_GIT_SHA
+          export NEXT_PUBLIC_GIT_TAG="$APP_TAG"
+
+          npm ci --legacy-peer-deps
+          # ⚠️ FAILS THE PUBLISH, whatever passed on the content repository's pull request.
+          npm run check-content
+          scripts/build-static-export.sh
+          scripts/static-site-image.sh push
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      # The Cloudflare release's environment: its approval gate, its Cloudflare token.
+      name: github-pages
+      url: https://stabledrop.me
+    permissions:
+      contents: read
+      packages: read
+    # Shared with the Cloudflare release (build.yml), so two publishes never overlap.
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+    steps:
+      # An approval can come long after the request. Publishing an older request over a newer
+      # one would take the site backwards, so only a deliberate rollback may do it.
+      - name: Still the latest content?
+        env:
+          CONTENT_SHA: ${{ needs.build.outputs.content_sha }}
+          ALLOW_OLDER: ${{ inputs.allow_older }}
+          CONTENT_REPO: https://github.com/conduit-ucpi/site-content.git
+        run: |
+          head=$(git ls-remote "$CONTENT_REPO" refs/heads/main | cut -f1)
+          if [ "$head" != "$CONTENT_SHA" ] && [ "$ALLOW_OLDER" != "true" ]; then
+            echo "Content ${CONTENT_SHA:0:8} is no longer the latest (${head:0:8} is). Not publishing; approve the newer request, or run this by hand with allow_older for a rollback." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Name the stored site
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: |
+          echo "REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_ENV"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Fetch the site the build job stored
+        run: scripts/static-site-image.sh pull
+
+      - name: Check the Cloudflare project is configured
+        env:
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          if [ -z "${CLOUDFLARE_PAGES_PROJECT}" ]; then
+            echo "CLOUDFLARE_PAGES_PROJECT is not set on the github-pages environment; nothing would be published." >&2
+            exit 1
+          fi
+
+      # Same pinned wrangler and same --branch=main as the Cloudflare release (build.yml), for
+      # the reasons written there.
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '3.90.0'
+          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main

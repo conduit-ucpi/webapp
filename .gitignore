@@ -12,6 +12,9 @@
 /.next/
 /out/
 
+# the local production-layout stack (npm run local:up)
+/.local-stack/
+
 # production
 /build
 

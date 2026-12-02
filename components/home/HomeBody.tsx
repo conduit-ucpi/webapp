@@ -13,7 +13,7 @@ import type { HomeBodyProps } from './HomeFrame';
  * "Who it's for" comes last on purpose: the visitor is asked to choose only after the page has
  * said what the thing is. Someone who already knows goes straight to Solutions in the menu.
  *
- * ⚠️ IT IS SHORT ON PURPOSE. Every subject has a page of its own now (config/landingPages), and the
+ * ⚠️ IT IS SHORT ON PURPOSE. Every subject has a page of its own now (content/pages), and the
  *    menu links them all from every page. So the homepage states the thing once and points: the
  *    steps are on /how-it-works, the fee table on /pricing, the checkout to try on /demos, the
  *    questions on /faq, the comparison with escrow on /compare. Before adding a section here, ask

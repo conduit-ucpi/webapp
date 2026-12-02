@@ -16,41 +16,6 @@
  */
 
 export const pagesEn = {
-  // /create-cobro — the white-labelled create page. Generic wording: the brand
-  // name is interpolated, so this same copy serves any pinned partner route.
-  'wl.badge': 'Protected payment · settled in USDC on Base',
-  'wl.dashboard': 'Dashboard',
-
-  'wl.loadingTitle': 'Create a payment request',
-  'wl.loadingSubtitle': 'Setting things up…',
-
-  'wl.connectTitle': 'Get started with {brand}',
-  'wl.connectSubtitle':
-    'We use a wallet to securely send and receive your payments. Sign in with Google or an email address and one is created for you.',
-
-  'wl.createTitle': 'Time-locked payment request',
-  'wl.createSubtitle':
-    'Set an amount and a release date. The buyer pays into a protected payment, disputes stay open until that date, and the funds then move to you automatically.',
-
-  'wl.howTitle': 'How this works',
-  'wl.howStep1': 'You set the amount, stablecoin, and release terms',
-  'wl.howStep2': 'The buyer pays into a protected payment – funds are held but not sent to you yet',
-  'wl.howStep3':
-    'Funds release to your wallet automatically on the release terms you set',
-
-  'wl.assuranceFee': '1% flat fee',
-  'wl.assuranceChargebacks': 'No chargebacks',
-  'wl.assuranceGas': 'Gas paid for you',
-  'wl.assuranceCustody': 'Non-custodial',
-
-  'wl.footerTerms': 'Terms',
-  'wl.footerPrivacy': 'Privacy',
-  'wl.footerDisputes': 'Disputes',
-
-  'wl.seoTitle': '{brand} — create a payment request',
-  'wl.seoDescription':
-    'Set an amount and a payout date. The buyer pays into a protected payment, and the funds release automatically on the date you both agreed.',
-
   // /integrate — the developer integration guide. Code samples, field names and
   // identifiers stay in the page and are never translated; `{name}` placeholders
   // here stand for inline code or links, so a sentence stays whole and each

@@ -1,0 +1,74 @@
+{
+  "search": "what is a gasless payment",
+  "seo": {
+    "title": "What Is a Gasless Payment? | Stabledrop Glossary",
+    "description": "A gasless payment is a blockchain payment whose network fee is paid by someone other than the sender, so the sender needs only the token they are paying with.",
+    "keywords": "gasless payment, gasless transaction, gasless usdc, what is gas in crypto, pay without eth"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Gasless payment",
+      "href": "/guides/glossary/gasless-payment"
+    }
+  ],
+  "eyebrow": "Glossary",
+  "heading": "Gasless payment",
+  "lead": "A gasless payment is a blockchain payment whose network fee is paid by someone other than the person sending it. The fee, called gas, still exists. The sender simply does not need to hold the network's own coin to cover it, and can pay using only the token they are sending.",
+  "sections": [
+    {
+      "id": "what-gas-is",
+      "heading": "What gas is",
+      "body": "Every action on a blockchain uses computing work, and the network charges a fee for it in its own coin: ETH on Ethereum and on Base. On some networks the fee is fractions of a cent, but it still has to be paid, and in that particular coin.\n\nThis creates an awkward first step. Someone who has been sent $100 of USDC cannot move it until they have also obtained a little ETH."
+    },
+    {
+      "id": "how-gasless-works",
+      "heading": "How a gasless payment works",
+      "body": "The sender signs a message authorising the payment. Signing happens on their own device and costs nothing. A separate service, often called a relayer, submits that signed message to the network and pays the gas.\n\nThe signature fixes the amount and the destination, so the relayer cannot change the payment. It can only deliver it or not."
+    },
+    {
+      "id": "who-pays",
+      "heading": "Who actually pays",
+      "body": "Someone always does. A merchant may absorb it, or a service may cover it as part of its fee. Stabledrop pays the network fees for the payments it handles, so buyers and sellers need only USDC or USDT."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-a-gasless-payment-free",
+      "q": "Is a gasless payment free?",
+      "a": "Free of the network fee for the sender. The service providing it may charge in another way."
+    },
+    {
+      "id": "is-gasless-less-secure",
+      "q": "Is a gasless payment less secure?",
+      "a": "No. The sender's signature controls what happens. The party paying the gas cannot alter the amount or the recipient."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Back to the glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Pay by email, gasless",
+      "href": "/how-it-works/pay-by-email-and-gasless"
+    }
+  ],
+  "related": [
+    "/how-it-works/pay-by-email-and-gasless",
+    "/guides/how-to-send-usdc",
+    "/guides/glossary/payment-request"
+  ],
+  "updated": "2026-11-30"
+}

@@ -1,0 +1,104 @@
+{
+  "search": "can you chargeback crypto",
+  "seo": {
+    "title": "Can You Chargeback Crypto? What Is Possible | Stabledrop",
+    "description": "You cannot charge back a crypto transfer. You may be able to dispute the card or bank payment you used to buy the crypto. What each route can and cannot do.",
+    "keywords": "can you chargeback crypto, can you dispute crypto transactions, can crypto transactions be refunded, crypto chargeback"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Can you chargeback crypto?",
+      "href": "/guides/can-you-chargeback-crypto"
+    }
+  ],
+  "eyebrow": "Guide",
+  "heading": "Can you chargeback crypto? Not the transfer, sometimes the purchase",
+  "lead": "You cannot charge back a crypto transfer: a chargeback is a card-network process, and a transfer between wallets involves no card network. What you can sometimes dispute is the card or bank payment you used to buy the crypto in the first place, and only in limited cases. This guide separates the two, because confusing them is how people lose time, and money to \"recovery\" scams.",
+  "sections": [
+    {
+      "id": "two-different-payments",
+      "heading": "Two different payments",
+      "body": "Buying something with crypto often involves two steps, and they have completely different rules.",
+      "table": {
+        "head": [
+          "Step",
+          "What it is",
+          "Can it be disputed?"
+        ],
+        "rows": [
+          [
+            "1. You buy crypto from an exchange with a card or bank transfer",
+            "An ordinary payment to the exchange",
+            "Through your card issuer or bank, in limited cases"
+          ],
+          [
+            "2. You send that crypto to someone",
+            "A transfer on a blockchain",
+            "No. There is nobody to dispute it with"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "disputing-the-purchase",
+      "heading": "Disputing the card payment to an exchange",
+      "body": "A card dispute covers the transaction between you and the exchange. If your card was used without your permission, or the exchange took your money and never gave you the crypto, you have a case.\n\nIf the exchange delivered the crypto and you then sent it to a fraudster, the exchange did what you paid for. Card issuers generally refuse those disputes, and exchanges may close the accounts of customers who raise them. Rules vary by country and by issuer, so ask yours, but do not count on it."
+    },
+    {
+      "id": "if-you-have-been-scammed",
+      "heading": "If you have been scammed",
+      "body": "- **Report it quickly** to your bank or card issuer, to the exchange you used, and to the police or your national fraud reporting service. Speed matters if anything can still be stopped.\n- **Keep the transaction details:** addresses, amounts, dates and every message.\n- **Do not pay anyone to recover it.** Recovery services that ask for an upfront fee are a second scam aimed at people who have just lost money.\n- **Expect honesty about the odds.** Funds sent to a fraudster's wallet are seldom recovered."
+    },
+    {
+      "id": "protection-you-arrange-in-advance",
+      "heading": "The protection that works is arranged in advance",
+      "body": "Because nothing can be done afterwards, the useful question is how to pay so that a chargeback is not needed. A payment into a contract with a payout date gives the buyer a window to dispute before the seller is paid. During that window a dispute freezes the funds; after it, the payment is final for both sides.\n\nIt is not a chargeback. It happens before the money moves on, it costs no fee, and it is settled between buyer, seller and a Third Voter instead of by a bank. [Buyer protection](/how-it-works/buyer-protection) explains it in full."
+    }
+  ],
+  "faq": [
+    {
+      "id": "can-you-dispute-a-crypto-transaction",
+      "q": "Can you dispute a crypto transaction?",
+      "a": "Not the transfer itself. There is no authority that can reverse it. You may be able to dispute how you paid the exchange, in limited circumstances."
+    },
+    {
+      "id": "can-crypto-transactions-be-refunded",
+      "q": "Can crypto transactions be refunded?",
+      "a": "Only by the person who received the funds sending them back."
+    },
+    {
+      "id": "will-my-bank-refund-a-crypto-scam",
+      "q": "Will my bank refund me if I was scammed?",
+      "a": "Sometimes, depending on your country's rules and how you paid. Report it at once and ask, but many such claims are refused."
+    },
+    {
+      "id": "is-there-crypto-with-buyer-protection",
+      "q": "Is there a way to pay in crypto with buyer protection?",
+      "a": "Yes, if the payment is made into a contract that waits before paying the seller. See [buyer protection](/how-it-works/buyer-protection)."
+    }
+  ],
+  "actions": [
+    {
+      "label": "How buyer protection works",
+      "href": "/how-it-works/buyer-protection"
+    },
+    {
+      "label": "All guides",
+      "href": "/guides"
+    }
+  ],
+  "related": [
+    "/guides/can-stablecoin-payments-be-reversed",
+    "/compare/direct-crypto-transfers",
+    "/guides/glossary/chargeback"
+  ],
+  "updated": "2026-11-30"
+}

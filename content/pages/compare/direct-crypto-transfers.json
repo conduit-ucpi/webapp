@@ -1,0 +1,117 @@
+{
+  "search": "is it safe to send money to a crypto address",
+  "seo": {
+    "title": "Is It Safe to Send Money to a Crypto Address? | Stabledrop",
+    "description": "Sending crypto straight to someone's address is final: no bank, no reversal. When that is fine, when it is not, and how a payment with a payout date differs.",
+    "keywords": "is it safe to send money to a crypto address, send crypto to a stranger, crypto transfer scam, can a crypto transfer be reversed"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Compare",
+      "href": "/compare"
+    },
+    {
+      "label": "Direct crypto transfers",
+      "href": "/compare/direct-crypto-transfers"
+    }
+  ],
+  "eyebrow": "Compare",
+  "heading": "Is it safe to send money to a crypto address? Only if you already trust the person",
+  "lead": "Sending crypto to an address is safe in the sense that it will arrive, and unsafe in the sense that it can never be called back. The network does exactly what you told it to. So a direct transfer is fine when you know and trust whoever owns the address, and risky when you are paying a stranger for something not yet delivered. For that second case, pay in a way that waits.",
+  "sections": [
+    {
+      "id": "what-final-means",
+      "heading": "What \"final\" means",
+      "body": "A bank transfer or card payment passes through institutions that can, in some circumstances, reverse it. A crypto transfer passes through none. Once it is confirmed, the coins belong to whoever controls the receiving address, and no company, including the one that made your wallet, can undo it.\n\nThree things follow. A mistyped or wrong-network address can lose the money. A payment to a scammer is gone. And anyone who contacts you afterwards promising to recover it, for a fee, is running a second scam."
+    },
+    {
+      "id": "when-direct-is-fine",
+      "heading": "When a direct transfer is fine, and when it is not",
+      "body": "The question is whether you would lose anything if the other person did nothing further.",
+      "table": {
+        "head": [
+          "Situation",
+          "Send directly?"
+        ],
+        "rows": [
+          [
+            "Moving funds between your own wallets",
+            "Yes. Send a small test amount first"
+          ],
+          [
+            "Paying someone you know and trust",
+            "Yes"
+          ],
+          [
+            "Paying for something you have already received",
+            "Yes"
+          ],
+          [
+            "Paying a business you have used before",
+            "Usually"
+          ],
+          [
+            "Paying a stranger for goods not yet delivered",
+            "No. Use a payment that waits"
+          ],
+          [
+            "Sending funds to \"verify\" or \"unlock\" something",
+            "Never. This is always a scam"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "a-payment-that-waits",
+      "heading": "The alternative: a payment that waits",
+      "body": "A protected payment sends stablecoins to a contract instead of to the person. The contract pays them on an agreed payout date. Until then you can dispute, which freezes the funds, and they are released only when two of you, the seller and a Third Voter agree how to split them.\n\nThe other person loses nothing by this if they are honest: they can see the money is committed and they are paid on the date. Someone who refuses any arrangement except \"send it to my address now\" is telling you something."
+    },
+    {
+      "id": "if-you-do-send-directly",
+      "heading": "If you do send directly",
+      "body": "- **Copy and paste the address,** then check the first and last few characters. Never retype it.\n- **Check the network.** The same coin exists on several, and funds sent on the wrong one are usually lost.\n- **Send a small amount first** and confirm it arrived before sending the rest.\n- **Be wary of an address that arrives by message or email.** Confirm it through a second channel.\n- **Never share a recovery phrase or private key.** Nobody needs them to receive a payment from you."
+    }
+  ],
+  "faq": [
+    {
+      "id": "can-a-crypto-transfer-be-reversed",
+      "q": "Can a crypto transfer be reversed?",
+      "a": "No. Only the recipient can send it back."
+    },
+    {
+      "id": "can-someone-steal-from-my-address",
+      "q": "Is it safe to give someone my crypto address?",
+      "a": "Yes. An address can only receive. What must stay secret is the recovery phrase or private key."
+    },
+    {
+      "id": "what-if-i-sent-to-a-scammer",
+      "q": "I sent crypto to a scammer. What can I do?",
+      "a": "Report it to the police and to the exchange you bought from, in case the funds can be traced. Do not pay anyone who offers to recover them."
+    },
+    {
+      "id": "how-is-a-protected-payment-different",
+      "q": "How is a protected payment different from sending directly?",
+      "a": "The funds go to a contract and reach the other person on a payout date, and you can dispute before it. See [buyer protection](/how-it-works/buyer-protection)."
+    }
+  ],
+  "actions": [
+    {
+      "label": "How buyer protection works",
+      "href": "/how-it-works/buyer-protection"
+    },
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    }
+  ],
+  "related": [
+    "/how-it-works/buyer-protection",
+    "/security",
+    "/compare/crypto-escrow"
+  ],
+  "updated": "2026-11-30"
+}

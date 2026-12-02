@@ -2,9 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import Home from '../../pages/index';
 import VariantA from '../../pages/a';
 import VariantB from '../../pages/b';
-import LandingOld from '../../pages/landing_old';
-import ChooserCheckout from '../../pages/landing_simple/checkout';
-import ChooserAgent from '../../pages/landing_simple/ai-agent';
 import {
   HOME_AUDIENCES,
   HOME_REASONS,
@@ -14,15 +11,18 @@ import {
   PROOF_POINTS,
   SOURCE_URL,
 } from '@/components/landing-test/content';
-import { LANDING_PAGES } from '@/config/landingPages';
+import path from 'path';
+import { loadLandingPages } from '@/lib/content/landingPages';
+
+const LANDING_PAGES = loadLandingPages(path.join(__dirname, '../../content/pages'));
 
 /*
  * The homepage (components/home/HomeBody): what it has to say and every button it has to carry.
  *
  * It replaced a "what brings you here?" chooser on 30 Nov 2026. The chooser's seven choices each
  * led to a copy of the page before it, and everything else sat behind "Learn more"; the choosing
- * is the menu's and the hubs' job now. The addresses that went with it (/a, /b, /landing_old,
- * /landing_simple/...) are held, at the end, to leading somewhere real.
+ * is the menu's and the hubs' job now. The two variant addresses that went with it (/a, /b) are
+ * held, at the end, to leading somewhere real.
  */
 
 // The homepage carries the site-wide nav, which reads the router, auth and config.
@@ -191,9 +191,6 @@ describe('the addresses the old homepage used', () => {
   it.each([
     ['/a', VariantA, '/'],
     ['/b', VariantB, '/'],
-    ['/landing_old', LandingOld, '/'],
-    ['/landing_simple/checkout', ChooserCheckout, '/for/merchants'],
-    ['/landing_simple/ai-agent', ChooserAgent, '/for/ai-agents'],
   ])('%s leads to a page that exists', (_from, Page, to) => {
     render(<Page />);
     expect(screen.getByText(/This page has moved to/)).toBeInTheDocument();

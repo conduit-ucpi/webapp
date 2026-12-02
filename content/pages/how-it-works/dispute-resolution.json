@@ -1,0 +1,113 @@
+{
+  "search": "how are crypto payment disputes resolved",
+  "seo": {
+    "title": "How Disputes Are Resolved on a Protected Payment | Stabledrop",
+    "description": "A dispute freezes the money and two of three parties release it: buyer, seller and Third Voter. A plain-language walk through the stages, with examples.",
+    "keywords": "crypto payment dispute resolution, smart contract dispute, how are payment disputes resolved, third voter"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "How it works",
+      "href": "/how-it-works"
+    },
+    {
+      "label": "Dispute resolution",
+      "href": "/how-it-works/dispute-resolution"
+    }
+  ],
+  "eyebrow": "How it works",
+  "heading": "How a dispute is resolved, in plain language",
+  "lead": "A dispute on a Stabledrop payment does one thing straight away: it freezes the money in the contract. From then on the funds can move only when two of three parties enter the same split, the buyer, the seller and the Third Voter. Most disputes end with the buyer and seller agreeing between themselves. This page walks through the stages; the binding text is the [dispute rules](/dispute-policy).",
+  "sections": [
+    {
+      "id": "the-stages",
+      "heading": "The stages of a dispute",
+      "body": "1. **The buyer raises it,** at any time before the payout date, with a comment and a proposed refund. The funds freeze.\n2. **The seller is told by email** and sees the same case in their dashboard.\n3. **Each side can propose a split,** as often as they like, with comments. Both see the whole history.\n4. **If their numbers match, it is over.** The contract pays out on that split at once.\n5. **If they cannot agree, the Third Voter votes.** The funds move as soon as its vote matches either side's."
+    },
+    {
+      "id": "what-a-split-is",
+      "heading": "What \"a split\" means",
+      "body": "Every proposal is a single figure: how much of the payment goes back to the buyer. The rest goes to the seller. That covers every outcome.",
+      "table": {
+        "head": [
+          "Situation",
+          "A typical split"
+        ],
+        "rows": [
+          [
+            "Nothing was delivered",
+            "All of it back to the buyer"
+          ],
+          [
+            "Delivered and fine; the dispute was a mistake",
+            "All of it to the seller"
+          ],
+          [
+            "Delivered, but one item of three was damaged",
+            "About a third back to the buyer"
+          ],
+          [
+            "Delivered late, and the buyer accepts it with a discount",
+            "A small share back to the buyer"
+          ],
+          [
+            "Goods are being returned",
+            "Held frozen until the seller has them, then all back to the buyer"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "the-third-voter",
+      "heading": "The Third Voter",
+      "body": "The Third Voter exists so that a dispute cannot stay frozen for ever when one side stops answering. It has one power: to enter a split. Its vote has effect only when it matches the buyer's or the seller's, and whatever the result, the money goes to the buyer and the seller and nowhere else.\n\nStabledrop provides a default Third Voter, which reaches its vote by the published rules. The two parties can name someone else instead: an email address is enough. Nobody at Stabledrop can decide a dispute alone, and nobody can direct funds to a third party."
+    },
+    {
+      "id": "evidence",
+      "heading": "What helps a dispute end quickly",
+      "body": "- **A clear description on the payment.** What was being bought, and by when.\n- **Proof of sending and delivery.** Tracking numbers and photographs.\n- **Messages between the two of you,** kept in one place.\n- **A reasonable first offer.** Disputes that open with a fair number usually close on it.\n\nThere is no fee for a dispute and no penalty for raising one, so it is better to dispute in time and settle later than to miss the payout date while talking."
+    }
+  ],
+  "faq": [
+    {
+      "id": "how-long-does-a-dispute-take",
+      "q": "How long does a dispute take?",
+      "a": "It ends the moment two parties enter the same split. That can be minutes if buyer and seller agree. There is no fixed timetable."
+    },
+    {
+      "id": "can-a-dispute-be-raised-after-payout",
+      "q": "Can a dispute be raised after the payout date?",
+      "a": "No. Once the seller has been paid, the payment is final."
+    },
+    {
+      "id": "can-we-choose-our-own-third-voter",
+      "q": "Can we choose our own Third Voter?",
+      "a": "Yes. The parties can nominate one in place of the default."
+    },
+    {
+      "id": "is-the-outcome-legally-binding",
+      "q": "Is this a legal ruling?",
+      "a": "No. It settles where the funds in the contract go. Any legal claim the parties have against each other is separate."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Read the dispute rules",
+      "href": "/dispute-policy"
+    },
+    {
+      "label": "Buyer protection",
+      "href": "/how-it-works/buyer-protection"
+    }
+  ],
+  "related": [
+    "/how-it-works/buyer-protection",
+    "/security",
+    "/for/merchants/stop-chargebacks"
+  ],
+  "updated": "2026-11-30"
+}

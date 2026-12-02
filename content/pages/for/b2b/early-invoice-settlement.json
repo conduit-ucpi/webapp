@@ -1,0 +1,120 @@
+{
+  "search": "early payment discount",
+  "seo": {
+    "title": "Early Payment Discount vs Selling a Funded Invoice | Stabledrop",
+    "description": "An early payment discount gets you cash sooner if the customer agrees. A funded payment can be sold for cash today with no borrowing. How the two compare.",
+    "keywords": "early payment discount, get paid early on invoices, invoice factoring alternative, early invoice settlement"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For business",
+      "href": "/for/b2b"
+    },
+    {
+      "label": "Early invoice settlement",
+      "href": "/for/b2b/early-invoice-settlement"
+    }
+  ],
+  "eyebrow": "For business",
+  "heading": "Early payment discounts, and another way to be paid early",
+  "lead": "An early payment discount, such as 2% off for paying within ten days, is the traditional way to turn a 30 or 60-day invoice into cash sooner. It works only if the customer chooses to take it. Stabledrop offers a different route. When a customer pays into a protected payment up front, with a payout date at the end of the usual terms, you hold something that can be sold: funders can offer you cash today for the right to that payout. You are not borrowing, and the customer is not asked to pay sooner.",
+  "sections": [
+    {
+      "id": "how-a-discount-works",
+      "heading": "How an early payment discount works",
+      "body": "Terms written \"2/10 net 30\" mean the customer may take 2% off if they pay within ten days; otherwise the full amount is due in thirty. For the seller, giving up 2% to be paid twenty days sooner is expensive money when worked out as an annual rate, but it can be worth it to a business short of cash.\n\nThe weakness is that the decision is the customer's. Large customers with their own cash plans often ignore the discount, or take it and pay late anyway."
+    },
+    {
+      "id": "the-three-routes",
+      "heading": "Three ways to be paid early, compared",
+      "body": "Each gets cash to the seller before the invoice falls due. They differ in who decides and who carries the risk.",
+      "table": {
+        "head": [
+          "",
+          "Early payment discount",
+          "Invoice factoring",
+          "Selling a funded payment"
+        ],
+        "rows": [
+          [
+            "Who decides",
+            "The customer",
+            "The factoring company",
+            "You, by accepting an offer"
+          ],
+          [
+            "Is the customer's money already committed?",
+            "No",
+            "No",
+            "Yes: it is in the contract"
+          ],
+          [
+            "Is it borrowing?",
+            "No",
+            "Often treated like it, with recourse to you",
+            "No"
+          ],
+          [
+            "Depends on your credit record",
+            "No",
+            "Yes, and your customer's",
+            "No"
+          ],
+          [
+            "Cost",
+            "The discount you offer",
+            "A fee and interest",
+            "The discount a funder offers"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "how-selling-a-payment-works",
+      "heading": "How selling a funded payment works",
+      "body": "Your customer agrees to pay on your normal terms, say sixty days, but funds the payment on day one. The money is in a contract, with a payout date on day sixty. Nothing else has changed for them: they keep their sixty days to raise a dispute.\n\nYou now hold a payment that is already funded. On the liquidity marketplace, funders can offer to buy the right to its payout at a discount, and if you accept an offer you receive cash now. [The early payment page](/early-payment-offer) lets you model the discount and what faster cash does to your working capital."
+    },
+    {
+      "id": "what-to-weigh",
+      "heading": "What to weigh",
+      "body": "- **Your customer has to fund up front.** That is a real ask. It is easiest where they would otherwise have paid a deposit, or where you offer a small price reduction in return.\n- **An offer is not guaranteed.** Whether a funder bids, and at what discount, depends on the payment.\n- **Disputes still apply.** The customer can dispute before the payout date, and that risk is part of what a funder prices.\n- **It is in stablecoins.** Both the payment and the cash you receive."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-is-an-early-payment-discount",
+      "q": "What is an early payment discount?",
+      "a": "A reduction in an invoice offered to a customer for paying before the due date, commonly written as terms like 2/10 net 30."
+    },
+    {
+      "id": "is-selling-a-payment-factoring",
+      "q": "Is selling a funded payment the same as factoring?",
+      "a": "No. Factoring advances money against an invoice the customer has not yet paid. Here the customer's money is already in the contract, so there is no credit risk on the customer to price."
+    },
+    {
+      "id": "do-i-have-to-sell",
+      "q": "Do I have to sell the payment?",
+      "a": "No. If you take no offer, you are simply paid in full on the payout date."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Model an early payment",
+      "href": "/early-payment-offer"
+    },
+    {
+      "label": "For business",
+      "href": "/for/b2b"
+    }
+  ],
+  "related": [
+    "/for/b2b",
+    "/for/b2b/supplier-payments",
+    "/pricing"
+  ],
+  "updated": "2026-11-30"
+}

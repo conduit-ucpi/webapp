@@ -1,0 +1,119 @@
+{
+  "search": "how to send usdc",
+  "seo": {
+    "title": "How to Send USDC to Someone, Step by Step | Stabledrop",
+    "description": "How to send USDC: the wallet, the address, the network and the fee, the mistakes that lose money, and how to pay someone using only their email address.",
+    "keywords": "how to send usdc, how to pay someone in usdc, how to pay with usdc, how to receive usdc, send usdc to another wallet"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "How to send USDC",
+      "href": "/guides/how-to-send-usdc"
+    }
+  ],
+  "eyebrow": "Guide",
+  "heading": "How to send USDC to someone, step by step",
+  "lead": "To send USDC you need four things: a wallet holding USDC, the recipient's address, agreement on which network to use, and a little of that network's own coin to pay the fee. Get the address and network right and the payment arrives in seconds. Get either wrong and the money is usually gone. This guide walks through each step, then shows two ways to avoid the awkward parts.",
+  "sections": [
+    {
+      "id": "the-steps",
+      "heading": "The steps",
+      "body": "1. **Get USDC into a wallet.** Buy it on an exchange, or in a wallet app that sells it. A balance on an exchange can usually be sent from there directly.\n2. **Ask the recipient for their address and network.** The address is a long string starting with 0x on most networks. The network is a separate fact, such as Base or Ethereum.\n3. **Paste the address into the send screen.** Do not type it. Compare the first and last four characters with what you were given.\n4. **Choose the same network the recipient named.**\n5. **Enter the amount and review.** The screen shows the network fee.\n6. **Confirm.** The transfer usually completes within a minute.\n7. **Tell the recipient,** and share the transaction link so they can see it."
+    },
+    {
+      "id": "the-mistakes",
+      "heading": "The mistakes that lose money",
+      "body": "Each of these is common and none can be undone.",
+      "table": {
+        "head": [
+          "Mistake",
+          "What happens",
+          "How to avoid it"
+        ],
+        "rows": [
+          [
+            "Wrong network",
+            "The USDC goes somewhere the recipient cannot reach",
+            "Agree the network explicitly, every time"
+          ],
+          [
+            "A changed address",
+            "Malware swaps a copied address for a thief's",
+            "Check the first and last characters after pasting"
+          ],
+          [
+            "No coin for the fee",
+            "The payment will not send",
+            "Keep a little of the network's coin, or use a service that pays the fee"
+          ],
+          [
+            "Sending to an exchange without a required note",
+            "The deposit is not credited",
+            "Read the exchange's deposit instructions"
+          ],
+          [
+            "Paying a stranger up front",
+            "They keep the money and send nothing",
+            "Use a payment that waits"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "send-a-test-first",
+      "heading": "Send a small test first",
+      "body": "For any payment that matters, to an address you have not used before, send a dollar first and ask the recipient to confirm it arrived. It costs a second network fee and a few minutes, and it catches a wrong address or network before the real money moves."
+    },
+    {
+      "id": "two-easier-ways",
+      "heading": "Two easier ways",
+      "body": "If the steps above seem a lot to ask of the other person, there are ways around them.\n\n- **Pay an email address.** With Stabledrop you can pay someone knowing only their email. It leads to a wallet they own, and neither of you needs the network's own coin, because the fee is paid for you. See [pay by email](/how-it-works/pay-by-email-and-gasless).\n- **Use a payment link.** The recipient creates a request and sends you a link. The address, network and amount are already filled in, so there is nothing to mistype.\n\nBoth can also hold the payment until a date, so you can dispute if what you paid for does not arrive."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-network-should-i-send-usdc-on",
+      "q": "Which network should I send USDC on?",
+      "a": "The one the recipient tells you they can receive on. There is no universally right answer, only the one you both agree."
+    },
+    {
+      "id": "how-much-does-it-cost-to-send-usdc",
+      "q": "How much does it cost to send USDC?",
+      "a": "A network fee that depends on the network: fractions of a cent on some, more on others. Exchanges may add a withdrawal charge."
+    },
+    {
+      "id": "how-long-does-it-take",
+      "q": "How long does a USDC transfer take?",
+      "a": "Usually seconds to a minute once sent. An exchange may take longer to process the withdrawal first."
+    },
+    {
+      "id": "how-do-i-receive-usdc",
+      "q": "How do I receive USDC?",
+      "a": "Give the sender your wallet address and the network. With Stabledrop you can give your email address instead."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Pay someone by email",
+      "href": "/how-it-works/pay-by-email-and-gasless"
+    },
+    {
+      "label": "All guides",
+      "href": "/guides"
+    }
+  ],
+  "related": [
+    "/how-it-works/pay-by-email-and-gasless",
+    "/guides/usdc-vs-usdt",
+    "/guides/stablecoin-payments"
+  ],
+  "updated": "2026-11-30"
+}

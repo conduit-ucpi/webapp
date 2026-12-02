@@ -1,0 +1,148 @@
+{
+  "search": "high risk payment processor",
+  "seo": {
+    "title": "High-Risk Payment Processor Alternative, No Reserve | Stabledrop",
+    "description": "Card processors call a business high risk and answer with reserves, higher fees and closed accounts. Stabledrop has no underwriting: 1% per sale in stablecoins.",
+    "keywords": "high risk payment processor, high risk merchant account alternative, high risk payment gateway, payment processor for high risk business"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    },
+    {
+      "label": "High-risk payments",
+      "href": "/for/merchants/high-risk-payments"
+    }
+  ],
+  "eyebrow": "For merchants",
+  "heading": "A high-risk payment processor alternative with no reserve and no approval",
+  "lead": "A high-risk payment processor exists because ordinary ones will not take certain businesses. The price is an application, higher fees, a rolling reserve and the standing threat of a closed account. Stabledrop works without any of that, because it never holds your money and so has nothing to underwrite. Customers pay in stablecoins into a contract, and you are paid on the payout date for 1%.",
+  "sections": [
+    {
+      "id": "what-high-risk-means",
+      "heading": "What \"high risk\" means to a processor",
+      "body": "A card processor is on the hook for your chargebacks. If customers reverse payments and you cannot cover them, the processor pays. So it sorts businesses by how likely that is, and by how much trouble the business could bring from regulators or the card networks.\n\nA business lands in the high-risk group for reasons that often have little to do with how it is run: the product category, selling across borders, subscription billing, a high average order, or simply being new. Once there, the processor protects itself.",
+      "table": {
+        "head": [
+          "What the processor does",
+          "What it costs you"
+        ],
+        "rows": [
+          [
+            "Charges a higher rate",
+            "Several points more than a standard account"
+          ],
+          [
+            "Holds a rolling reserve",
+            "A share of every sale kept back for months"
+          ],
+          [
+            "Sets volume caps",
+            "Sales above the cap are delayed or refused"
+          ],
+          [
+            "Reviews the account at will",
+            "Payouts paused while you answer questions"
+          ],
+          [
+            "Closes the account",
+            "Funds held for months, and a record that follows you to the next processor"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "why-this-is-different",
+      "heading": "Why a protected payment has no underwriting",
+      "body": "Every one of those measures exists because the processor holds your money and carries your chargeback risk. Take both away and none of them is needed.\n\nWith Stabledrop the customer's payment goes into a contract for that sale. We never have custody of it. There are no chargebacks to carry: a customer can dispute only before the payout date, and a dispute freezes the funds without taking them from you. With nothing held and nothing owed, there is no reserve, no cap, no review and no account for anyone to close."
+    },
+    {
+      "id": "by-trade",
+      "heading": "By trade",
+      "body": "The problems differ from one trade to the next, so the detail is on its own page.",
+      "table": {
+        "head": [
+          "Trade",
+          "The usual payment problem",
+          "Read"
+        ],
+        "rows": [
+          [
+            "Research peptides",
+            "Accounts closed weeks after opening",
+            "[Peptide payments](/for/merchants/high-risk-payments/peptides)"
+          ],
+          [
+            "Nootropics",
+            "Health claims and repeat orders flagged",
+            "[Nootropics payments](/for/merchants/high-risk-payments/nootropics)"
+          ],
+          [
+            "Kratom",
+            "Refused outright in many places",
+            "[Kratom payments](/for/merchants/high-risk-payments/kratom)"
+          ],
+          [
+            "Vape and e-liquid",
+            "Age and shipping rules, few willing processors",
+            "[Vape payments](/for/merchants/high-risk-payments/vape)"
+          ],
+          [
+            "CBD",
+            "Accepted by some, with conditions",
+            "[CBD payments](/for/merchants/high-risk-payments/cbd)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-stays-your-job",
+      "heading": "What stays your responsibility",
+      "body": "No underwriting does not mean no rules.\n\n- **The goods must be lawful** where you are and where your customer is. Our [terms](/terms-of-service) forbid anything else, and checking is your job, not ours.\n- **Age limits, licences, labelling and shipping rules** for your trade still apply to you.\n- **We screen for sanctions.** The wallets and email addresses in a payment are checked against sanctions lists.\n- **Your customers need stablecoins.** That is the real limit on how much of your sales this can carry.\n\nMost merchants in these trades use it beside whatever card processing they can get, as the channel that cannot be switched off."
+    }
+  ],
+  "faq": [
+    {
+      "id": "do-you-restrict-categories",
+      "q": "Do you restrict product categories?",
+      "a": "We do not vet merchants by category. The terms forbid goods and services that are illegal where either party is located, and it is the seller's responsibility to know that."
+    },
+    {
+      "id": "is-there-a-reserve",
+      "q": "Is there a rolling reserve?",
+      "a": "No. Each sale is paid in full, less the 1% fee, on its payout date."
+    },
+    {
+      "id": "can-my-account-be-closed",
+      "q": "Can my account be closed and my funds held?",
+      "a": "There is no account holding money. Each payment is its own contract, and its funds are either in that contract or in your wallet."
+    },
+    {
+      "id": "what-is-the-catch",
+      "q": "What is the catch?",
+      "a": "Customers pay in USDC or USDT. Those who have none can buy some at checkout, but a customer who will not use a stablecoin cannot pay this way."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Add a checkout",
+      "href": "/integrate"
+    },
+    {
+      "label": "See the pricing",
+      "href": "/pricing"
+    }
+  ],
+  "related": [
+    "/for/merchants/high-risk-payments/peptides",
+    "/for/merchants/high-risk-payments/nootropics",
+    "/for/merchants/no-account-freezes",
+    "/for/merchants/stop-chargebacks"
+  ],
+  "updated": "2026-11-30"
+}

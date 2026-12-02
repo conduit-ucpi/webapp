@@ -18,7 +18,7 @@ import { EthersProvider } from '@/components/providers/EthersProvider';
 import { captureConsoleForMobile } from '@/utils/mobileLogger';
 import { BrandProvider, BrandI18nProvider, setAnalyticsClientIdSource } from '@conduit-ucpi/whitelabel-sdk';
 import { analyticsClientId } from '@/lib/consent';
-import { BRANDS, DEFAULT_BRAND_ID, HOST_BRANDS, WHITE_LABEL_ROUTES } from '@/config/brands';
+import { BRANDS, DEFAULT_BRAND_ID, HOST_BRANDS } from '@/config/brands';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 
@@ -32,10 +32,6 @@ interface ClientOnlyAppProps {
 export default function ClientOnlyApp({ Component, pageProps }: ClientOnlyAppProps) {
   const [mounted, setMounted] = React.useState(false);
   const router = useRouter();
-  // A white-label route is that partner's page whatever the query says. The
-  // resolution still happens after hydration, so this cannot desync the
-  // server-rendered markup.
-  const routeBrandId = WHITE_LABEL_ROUTES[router.pathname] ?? null;
 
   React.useEffect(() => {
     /* Mirror console output into the mobile log pipeline before anything else
@@ -55,7 +51,7 @@ export default function ClientOnlyApp({ Component, pageProps }: ClientOnlyAppPro
   
   return (
     <ErrorBoundary children={
-      <BrandProvider brands={BRANDS} defaultBrandId={DEFAULT_BRAND_ID} routeBrandId={routeBrandId} hostBrands={HOST_BRANDS} remote children={
+      <BrandProvider brands={BRANDS} defaultBrandId={DEFAULT_BRAND_ID} hostBrands={HOST_BRANDS} remote children={
       <BrandI18nProvider children={
       <ThemeProvider children={
         <>

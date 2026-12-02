@@ -74,24 +74,14 @@ const serverOnlyConfig = {
         destination: '/dispute-policy',
         permanent: true,
       },
-      // The audience pages moved under /for/ (config/landingPages). As above, the static export
+      // The audience pages moved under /for/ (content/pages). As above, the static export
       // cannot redirect: pages/merchant.tsx, p2p.tsx and b2b.tsx cover it there.
       { source: '/merchant', destination: '/for/merchants', permanent: true },
       { source: '/p2p', destination: '/for/p2p', permanent: true },
       { source: '/b2b', destination: '/for/b2b', permanent: true },
-      // The homepage's two variants, the page before them and the seven copies its chooser led
-      // to all gave way to the one homepage and the hubs (30 Nov 2026).
+      // The homepage's two variants gave way to the one homepage (30 Nov 2026).
       { source: '/a', destination: '/', permanent: true },
       { source: '/b', destination: '/', permanent: true },
-      { source: '/landing_old', destination: '/', permanent: true },
-      { source: '/landing_simple', destination: '/', permanent: true },
-      { source: '/landing_simple/help', destination: '/', permanent: true },
-      { source: '/landing_simple/checkout', destination: '/for/merchants', permanent: true },
-      { source: '/landing_simple/business', destination: '/for/b2b', permanent: true },
-      { source: '/landing_simple/send-money', destination: '/for/p2p', permanent: true },
-      { source: '/landing_simple/payment-requests', destination: '/for/developers/payments-api', permanent: true },
-      { source: '/landing_simple/partner', destination: '/white-label', permanent: true },
-      { source: '/landing_simple/ai-agent', destination: '/for/ai-agents', permanent: true },
     ]
   },
 

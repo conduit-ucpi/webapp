@@ -1,0 +1,74 @@
+{
+  "search": "what is a dispute window",
+  "seo": {
+    "title": "What Is a Dispute Window? Definition | Stabledrop Glossary",
+    "description": "A dispute window is the period in which a buyer can object to a payment before the seller receives it. How it differs from a chargeback period, with examples.",
+    "keywords": "dispute window, payment dispute window, what is a dispute window, dispute period"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Dispute window",
+      "href": "/guides/glossary/dispute-window"
+    }
+  ],
+  "eyebrow": "Glossary",
+  "heading": "Dispute window",
+  "lead": "A dispute window is the period during which a buyer can object to a payment before the seller receives it. In a protected payment it runs from the moment the buyer pays until the payout date. A dispute raised inside the window freezes the funds; once the window closes, the seller is paid and the payment is final.",
+  "sections": [
+    {
+      "id": "how-it-differs-from-a-chargeback-period",
+      "heading": "How it differs from a chargeback period",
+      "body": "A card chargeback period runs after the merchant has been paid, often for months, and a successful chargeback takes the money back. A dispute window runs before the seller is paid and ends on a known date. The buyer has less time, the seller has certainty, and nothing is ever clawed back."
+    },
+    {
+      "id": "choosing-its-length",
+      "heading": "Choosing its length",
+      "body": "The window should cover delivery plus enough time to check what arrived. A day or two suits a digital download. A shipped parcel needs the delivery time and several days more. An account or a domain needs long enough for the handover to prove it has held.\n\nA window can be zero. That makes the payment final at once, with no recourse, and has to be chosen on purpose."
+    },
+    {
+      "id": "an-example",
+      "heading": "An example",
+      "body": "A buyer pays $300 on the first of the month with a payout date of the twelfth. Goods are due on the eighth. If they have not come by the eleventh, the buyer disputes and the $300 stays frozen. If the buyer does nothing, the seller is paid on the twelfth."
+    }
+  ],
+  "faq": [
+    {
+      "id": "who-sets-the-dispute-window",
+      "q": "Who sets the dispute window?",
+      "a": "Whoever creates the payment proposes the payout date, and the buyer accepts it by paying. If it is too short, ask for a new request before funding."
+    },
+    {
+      "id": "can-it-be-extended",
+      "q": "Can the window be extended once a payment is funded?",
+      "a": "Not directly. A buyer who needs more time raises a dispute before the payout date, which keeps the funds frozen while the two sides sort it out."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Back to the glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Buyer protection",
+      "href": "/how-it-works/buyer-protection"
+    }
+  ],
+  "related": [
+    "/guides/glossary/third-voter",
+    "/guides/glossary/chargeback",
+    "/how-it-works/buyer-protection"
+  ],
+  "updated": "2026-11-30"
+}

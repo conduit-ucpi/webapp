@@ -63,7 +63,7 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
 /**
  * The top bar: Products / Solutions / Developers / Resources + Pricing.
  *
- * ⚠️ THIS MENU IS HOW EVERY PAGE LINKS TO THE LANDING PAGES (config/landingPages). Solutions,
+ * ⚠️ THIS MENU IS HOW EVERY PAGE LINKS TO THE LANDING PAGES (content/pages). Solutions,
  *    Developers and Resources (and Products) are wide panels of columns, one column per section of the site, and
  *    SiteNav keeps their links in the HTML even while the panel is shut, so a search engine reading
  *    any page finds every section from it. A landing page left out of here is reachable only from
@@ -234,7 +234,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ]),
 ];
 
-/** The pricing page (config/landingPages/pricing). It used to be a section of the homepage. */
+/** The pricing page (content/pages/pricing.json). It used to be a section of the homepage. */
 export const NAV_PRICING: NavLink = { label: 'Pricing', href: '/pricing' };
 
 export const PROOF_POINTS = ['1% flat fee', 'No vetting', 'Put a checkout on your site in 10 minutes'] as const;
@@ -491,7 +491,7 @@ export const WHY_STABLECOINS = [
 ];
 
 /**
- * "Who it's for" on the homepage: one card per hub (config/landingPages), named as the menu and
+ * "Who it's for" on the homepage: one card per hub (content/pages), named as the menu and
  * the hub's own breadcrumb name it. A test holds the names together.
  */
 export const HOME_AUDIENCES: ReadonlyArray<{ label: string; href: string; text: string }> = [

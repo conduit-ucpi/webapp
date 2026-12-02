@@ -1,0 +1,120 @@
+{
+  "search": "stablecoin payments api",
+  "seo": {
+    "title": "Stablecoin Payments API with a Dispute Window | Stabledrop",
+    "description": "Add protected stablecoin payments to your product: a checkout script, a payments API, webhooks, an MCP server and white-label pages. Non-custodial, 1% per payment.",
+    "keywords": "stablecoin payments api, usdc payment integration, stablecoin payment sdk, crypto payments api, usdc api"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For developers",
+      "href": "/for/developers"
+    }
+  ],
+  "eyebrow": "For developers",
+  "heading": "A stablecoin payments API where the payer can still dispute",
+  "lead": "Stabledrop gives developers several ways to add stablecoin payments that wait: a checkout script for a web page, an API for creating payments from a server, webhooks and a public endpoint for confirming them, an MCP server for agents, and white-label pages for partners. In every case the funds sit in a non-custodial contract on Base until a payout date, and your product never holds them. The fee is 1% per payment.",
+  "sections": [
+    {
+      "id": "the-ways-in",
+      "heading": "The ways in",
+      "body": "Choose by what you are building.",
+      "table": {
+        "head": [
+          "You are building",
+          "Use",
+          "Start here"
+        ],
+        "rows": [
+          [
+            "A pay button on a website",
+            "The checkout script",
+            "[Integration guide](/integrate)"
+          ],
+          [
+            "Payments created by your own server",
+            "The payments API",
+            "[Payments API](/for/developers/payments-api)"
+          ],
+          [
+            "A marketplace or platform with many sellers",
+            "The API, one payment per order",
+            "[Marketplace payments](/for/developers/marketplace-payments)"
+          ],
+          [
+            "An AI agent that pays",
+            "The MCP server",
+            "[MCP payments](/for/ai-agents/mcp-payments)"
+          ],
+          [
+            "A product under your own brand",
+            "White-label pages",
+            "[White-label guide](/white-label)"
+          ],
+          [
+            "A Shopify or WordPress store",
+            "A plugin",
+            "[Plugins](/plugins)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-is-the-same-everywhere",
+      "heading": "What is the same whichever you choose",
+      "body": "- **Non-custodial.** Funds go from the payer's wallet to a contract for that payment, and from there to the buyer or the seller. Neither you nor we hold them.\n- **A payout date and a dispute window.** The payer can dispute before the date; after it the payment is final.\n- **No gas for users.** Network fees are paid for them.\n- **Email addresses as identities.** A payer or a payee can be named by email in place of a wallet.\n- **One price.** 1% with a $0.30 minimum."
+    },
+    {
+      "id": "confirming-payments",
+      "heading": "Confirming a payment properly",
+      "body": "A webhook tells your server that something happened. It is a prompt to check, not proof. Before you ship goods or unlock anything, ask the results endpoint what really happened: which wallet was paid, how much, in which token, the state of the payment and its payout date.\n\nThat endpoint is public and needs no key, so the same query serves reconciliation, customer support and replaying anything a webhook missed. [The integration guide](/integrate) shows the calls."
+    },
+    {
+      "id": "open-source",
+      "heading": "Open source, and readable contracts",
+      "body": "The contracts, services and front end are open source at [github.com/conduit-ucpi](https://github.com/conduit-ucpi). The deployed contract code is verified on-chain, so you can check what you are building on before you write a line. [Security](/security) summarises what the contract can and cannot do."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-there-a-sandbox",
+      "q": "Is there a sandbox?",
+      "a": "You can test on the live system with a $0.001 payment, which carries no fee and behaves exactly as a larger one does."
+    },
+    {
+      "id": "do-i-need-an-api-key",
+      "q": "Do I need an API key?",
+      "a": "For the checkout script, no. To create payments from your own server, yes: keys are issued on the [API keys](/api-keys) page."
+    },
+    {
+      "id": "which-chain-and-tokens",
+      "q": "Which chain and tokens?",
+      "a": "Base, with USDC and USDT."
+    },
+    {
+      "id": "do-users-need-wallets",
+      "q": "Do my users need wallets?",
+      "a": "No. Signing in with email or Google creates one they own. Users with a wallet can connect it."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Open the integration guide",
+      "href": "/integrate"
+    },
+    {
+      "label": "Get an API key",
+      "href": "/api-keys"
+    }
+  ],
+  "related": [
+    "/for/developers/payments-api",
+    "/for/developers/marketplace-payments",
+    "/for/ai-agents/mcp-payments"
+  ],
+  "updated": "2026-11-30"
+}

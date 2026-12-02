@@ -1,0 +1,113 @@
+{
+  "search": "nootropics payment processor",
+  "seo": {
+    "title": "Nootropics Payment Processor Alternative | Stabledrop",
+    "description": "Nootropics brands get flagged for health claims and repeat orders. Take stablecoin payments with no underwriting and no reserve, for 1% per order.",
+    "keywords": "nootropics payment processor, nootropics merchant account, nootropic payment gateway, supplement payment processor"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    },
+    {
+      "label": "High-risk payments",
+      "href": "/for/merchants/high-risk-payments"
+    },
+    {
+      "label": "Nootropics",
+      "href": "/for/merchants/high-risk-payments/nootropics"
+    }
+  ],
+  "eyebrow": "High-risk payments",
+  "heading": "A nootropics payment processor alternative without the reserve",
+  "lead": "Nootropics brands are treated as high risk mainly for two things: what the product pages claim, and how often customers reorder. The usual result is a specialist merchant account with a higher rate and money held in reserve. Stabledrop takes payment in stablecoins with no underwriting at all, for 1% an order, and pays you in full on the payout date.",
+  "sections": [
+    {
+      "id": "why-nootropics-are-flagged",
+      "heading": "Why processors flag nootropics",
+      "body": "A processor reviewing a nootropics store is looking at three things.\n\n- **Claims.** Words about focus, memory or mood read to a risk team as health claims, and those attract regulators.\n- **Ingredients.** A compound sold freely in one country can need a prescription in another. A store that ships internationally multiplies the question.\n- **Repeat billing.** Monthly resupply produces the \"I did not recognise this charge\" disputes that push a merchant's chargeback rate up.\n\nA high chargeback rate is what finally closes accounts. Cognitive supplements produce them even when the product is exactly as described, because a customer who forgets a subscription disputes the charge with their bank."
+    },
+    {
+      "id": "no-subscriptions-by-design",
+      "heading": "Repeat orders without subscription disputes",
+      "body": "Stabledrop does not take recurring payments. Each order is a payment the customer makes themselves, which removes the forgotten-subscription dispute entirely: nobody is ever charged for something they did not just choose to buy.\n\nFor a resupply business that is a real change, so plan for it. Send a reorder link by email when a customer is due to run out. One click opens a payment for the same order, and a returning customer confirms it in seconds.\n\nIf recurring billing is essential to your model, keep a card processor for subscribers and use this for one-off and international orders."
+    },
+    {
+      "id": "small-orders",
+      "heading": "What the fee means on a typical order",
+      "body": "Nootropics orders are often small, so the minimum fee matters.",
+      "table": {
+        "head": [
+          "Order",
+          "Fee",
+          "You receive"
+        ],
+        "rows": [
+          [
+            "$25",
+            "$0.30 (the minimum, 1.2%)",
+            "$24.70"
+          ],
+          [
+            "$45",
+            "$0.45",
+            "$44.55"
+          ],
+          [
+            "$120 (a three-month stack)",
+            "$1.20",
+            "$118.80"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "international-orders",
+      "heading": "International orders",
+      "body": "Cards are declined across borders far more often than at home, and a nootropics store with a worldwide audience feels it. A stablecoin payment is the same from any country: no foreign-transaction decline and no currency conversion on your side.\n\nWhat does not change is the law at the destination. Check each ingredient against the countries you ship to, and block the ones where it is restricted. That is your responsibility under our [terms](/terms-of-service), and this page is not legal advice."
+    }
+  ],
+  "faq": [
+    {
+      "id": "do-you-review-product-claims",
+      "q": "Do you review my product claims?",
+      "a": "No. We do not underwrite merchants. What you say about your products remains your responsibility under the law that applies to you."
+    },
+    {
+      "id": "can-customers-subscribe",
+      "q": "Can customers subscribe?",
+      "a": "No. Every order is a separate payment the customer confirms. Use reorder links for repeat custom."
+    },
+    {
+      "id": "what-about-refunds",
+      "q": "How do refunds work?",
+      "a": "Before the payout date a customer can dispute and you can agree a full or part refund, which the contract pays out at once. After the payout date you would send a refund from your own wallet."
+    },
+    {
+      "id": "is-there-a-volume-limit",
+      "q": "Is there a volume limit?",
+      "a": "No caps and no monthly minimum."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Add a checkout",
+      "href": "/integrate"
+    },
+    {
+      "label": "All high-risk trades",
+      "href": "/for/merchants/high-risk-payments"
+    }
+  ],
+  "related": [
+    "/for/merchants/high-risk-payments",
+    "/for/merchants/high-risk-payments/peptides",
+    "/for/merchants/stop-chargebacks"
+  ],
+  "updated": "2026-11-30"
+}

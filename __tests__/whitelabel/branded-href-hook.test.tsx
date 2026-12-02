@@ -55,7 +55,7 @@ describe('useBrandedHref', () => {
   });
 
   it('carries the brand a pinned route fixes, with no parameter present', async () => {
-    renderAt('/create-cobro', { routeBrandId: 'cobro' });
+    renderAt('/partner-create', { routeBrandId: 'cobro' });
 
     await waitFor(() =>
       expect(href()).toBe('/contract-pay?contractId=6aa4f29b&b=cobro')

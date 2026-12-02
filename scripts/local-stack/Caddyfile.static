@@ -1,0 +1,19 @@
+# Stands in for Cloudflare Pages in the local stack (docker-compose.yml): plain files from the
+# static export, a directory answered with its index.html, and 404.html for anything else.
+#
+# Not reproduced: public/_headers. Pages applies it (the report-only CSP among others); this does not.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /site
+	file_server
+
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		rewrite @missing /404.html
+		file_server
+	}
+}

@@ -1,0 +1,131 @@
+{
+  "search": "crypto payment gateway for ecommerce",
+  "seo": {
+    "title": "Crypto Payment Gateway for Ecommerce, No Chargebacks | Stabledrop",
+    "description": "Take stablecoin payments on your store for 1%. No application, no reserve and no chargebacks: a buyer can dispute before the payout date, never after.",
+    "keywords": "crypto payment gateway for ecommerce, accept stablecoin payments, stablecoin payment gateway, crypto checkout for online store"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    }
+  ],
+  "eyebrow": "For merchants",
+  "heading": "A crypto payment gateway for ecommerce, without chargebacks",
+  "lead": "Stabledrop lets an online store take payment in stablecoins for 1%, with nothing to apply for. Your customer pays USDC or USDT into a contract, and you are paid automatically on the payout date. A customer can dispute before that date, which gives them the protection they expect from a card. After it, the money is yours and cannot be clawed back.",
+  "sections": [
+    {
+      "id": "what-you-get",
+      "heading": "What a store gets",
+      "body": "- **No chargebacks.** A dispute can only be raised before the payout date, and it freezes the funds without taking them from you.\n- **No application.** There is no underwriting, because we never hold your money. An email address is enough to start.\n- **No reserve and no account to freeze.** Each sale is its own contract. Your funds are in that contract or in your wallet.\n- **One price.** 1% per sale with a $0.30 minimum. No monthly fee, and we pay the network fees.\n- **Customers who can trust a new store.** They know the money does not reach you until the payout date."
+    },
+    {
+      "id": "what-the-customer-sees",
+      "heading": "What your customer sees",
+      "body": "1. They choose to pay with stablecoins at your checkout.\n2. They sign in with email or Google. If they have no wallet, one is created for them, and it belongs to them.\n3. They see the amount, your store and the payout date, and confirm.\n4. If they have no USDC or USDT, the checkout links to ways of buying some by card or bank transfer.\n\nThey never need ETH for network fees and never type a card number. [The demos](/demos) show the flow on a real store."
+    },
+    {
+      "id": "ways-to-add-it",
+      "heading": "Ways to add it to your store",
+      "body": "Pick whichever matches how your store is built.",
+      "table": {
+        "head": [
+          "Your store",
+          "How to add Stabledrop",
+          "Where to start"
+        ],
+        "rows": [
+          [
+            "Any website",
+            "A script and a pay button",
+            "[Stablecoin checkout](/for/merchants/stablecoin-checkout)"
+          ],
+          [
+            "You want the quickest route to USDC",
+            "A step-by-step setup",
+            "[USDC checkout](/for/merchants/usdc-checkout)"
+          ],
+          [
+            "Shopify or WordPress",
+            "A plugin",
+            "[Plugins](/plugins)"
+          ],
+          [
+            "No website at all",
+            "Send a payment request by email",
+            "[Request a payment](/create)"
+          ],
+          [
+            "Your own platform",
+            "The API",
+            "[Integration guide](/integrate)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "who-it-suits",
+      "heading": "Stores it suits best",
+      "body": "- **Stores selling lawful goods that card processors class as high risk.** With no underwriting there is no application to be refused and no account to be closed.\n- **Stores hit by chargebacks and friendly fraud.** The dispute window closes on the payout date, and a dispute costs you no fee.\n- **Stores selling across borders.** A customer anywhere pays the same way, with no card declines for foreign transactions.\n- **New stores without a trading history.** You can take payments on day one, and a first-time customer has a reason to trust you.\n\nIt suits least a store whose customers have never used a stablecoin and whose card processing works well. There is no harm in offering it alongside, but do not expect it to replace cards there."
+    },
+    {
+      "id": "the-catch",
+      "heading": "The catch",
+      "body": "Your customers pay in stablecoins. Some already hold them, and the checkout helps the rest get some, but a customer who will not use a stablecoin cannot pay this way.\n\nSo treat it as an additional way to pay, not a replacement for cards, unless cards are not open to you. It earns its place fastest for stores that lose money to chargebacks, sell across borders, or have had a processor hold their funds."
+    },
+    {
+      "id": "the-numbers",
+      "heading": "The numbers",
+      "body": "On a $100 sale you keep $99. There is no per-transaction charge on top, no chargeback fee and nothing held back. [Pricing](/pricing) sets this against card processing line by line, and the [savings calculator](/merchant-savings-calculator) works it out for your own volumes."
+    }
+  ],
+  "faq": [
+    {
+      "id": "do-i-need-approval",
+      "q": "Do I need to be approved to accept payments?",
+      "a": "No. There is no application, credit check or waiting period. We never hold your funds, so there is nothing for us to underwrite."
+    },
+    {
+      "id": "when-do-i-get-paid",
+      "q": "When do I get paid?",
+      "a": "On the payout date set for the sale, automatically. You choose how many days after purchase that is."
+    },
+    {
+      "id": "can-a-customer-reverse-a-payment",
+      "q": "Can a customer reverse a payment?",
+      "a": "They can dispute before the payout date, which freezes the funds until the two of you agree a split or a Third Voter settles it. After the payout date there is no way to take the money back."
+    },
+    {
+      "id": "how-do-i-get-dollars",
+      "q": "How do I turn stablecoins into money in my bank?",
+      "a": "Through an exchange. [The FAQ](/faq#how-do-i-turn-stablecoins) explains the usual route and its cost."
+    },
+    {
+      "id": "which-stablecoins",
+      "q": "Which stablecoins can customers pay with?",
+      "a": "USDC or USDT, on Base. Both are worth one US dollar each."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Add a checkout",
+      "href": "/integrate"
+    },
+    {
+      "label": "See the demos",
+      "href": "/demos"
+    }
+  ],
+  "related": [
+    "/for/merchants/stablecoin-checkout",
+    "/for/merchants/usdc-checkout",
+    "/how-it-works/buyer-protection",
+    "/pricing"
+  ],
+  "updated": "2026-11-30"
+}

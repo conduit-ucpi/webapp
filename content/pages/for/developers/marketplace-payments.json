@@ -1,0 +1,85 @@
+{
+  "search": "marketplace escrow service",
+  "seo": {
+    "title": "Marketplace Escrow Service Alternative | Stabledrop",
+    "description": "Run a marketplace where buyers are protected and you never hold their money. Each order is a payment in a contract, released to the seller on a payout date.",
+    "keywords": "marketplace escrow service, marketplace escrow, stripe marketplace escrow, marketplace payment protection, non-custodial marketplace payments"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For developers",
+      "href": "/for/developers"
+    },
+    {
+      "label": "Marketplace payments",
+      "href": "/for/developers/marketplace-payments"
+    }
+  ],
+  "eyebrow": "For developers",
+  "heading": "A marketplace escrow service alternative that keeps you out of custody",
+  "lead": "A marketplace needs buyers to trust sellers they have never heard of, and the usual answer is for the marketplace to hold the money until delivery. That makes the marketplace a holder of other people's funds, with the regulatory weight that carries. With Stabledrop each order is a payment in its own contract: the buyer's stablecoins go straight there and are released to the seller on a payout date. Your platform arranges the payment and never touches the money.",
+  "sections": [
+    {
+      "id": "the-custody-problem",
+      "heading": "The custody problem for marketplaces",
+      "body": "The moment a platform takes a buyer's payment and later passes it to a seller, it is handling money on behalf of others. Depending on the country, that can mean a payments licence, safeguarded accounts, identity checks on every seller, or a contract with a payment provider that does all of that for a share of each sale.\n\nThose providers also decide which of your sellers they will accept. A marketplace for a category they dislike finds its sellers refused one by one."
+    },
+    {
+      "id": "how-an-order-flows",
+      "heading": "How an order flows",
+      "body": "1. A buyer places an order on your marketplace.\n2. Your site opens the checkout for that order with the seller's wallet as the one to be paid, or your server prepares the payment through the settlement API, naming the seller and the buyer. Either way the payout date falls after expected delivery.\n3. The buyer pays. The funds are now in a contract.\n4. Your server confirms the payment and tells the seller to ship.\n5. On the payout date the contract pays the seller directly.\n\nThe seller is identified by wallet or by email address, so onboarding a seller can be as light as collecting an email."
+    },
+    {
+      "id": "disputes-on-a-marketplace",
+      "heading": "Disputes on a marketplace",
+      "body": "A buyer can dispute an order before its payout date, which freezes that order's funds. Buyer and seller can settle it themselves. If they cannot, a Third Voter decides with one of them.\n\nFor a marketplace this is a useful place to stand. The parties to a payment can name their own Third Voter in place of the default, so a platform that wants to adjudicate its own disputes can be nominated for the role, while one that does not can leave it to the default rules. Either way the funds go only to the buyer or the seller."
+    },
+    {
+      "id": "what-to-plan-for",
+      "heading": "What to plan for",
+      "body": "- **Your own revenue.** A payment pays the seller. How your marketplace charges its commission is a design decision to settle early, so [talk to us](mailto:info@stabledrop.me) about your model before you build.\n- **Stablecoins only.** Buyers pay in USDC or USDT. Most marketplaces offer this beside cards, not in place of them.\n- **Your brand.** The [white-label guide](/white-label) covers running the payment pages under your own name.\n- **Your rules.** You remain responsible for what is sold on your platform; our [terms](/terms-of-service) forbid goods that are illegal where either party is."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-is-marketplace-escrow",
+      "q": "What is marketplace escrow?",
+      "a": "An arrangement where a buyer's payment is held until the seller delivers. Traditionally the marketplace or its payment provider holds it. Here a contract does."
+    },
+    {
+      "id": "does-the-marketplace-hold-funds",
+      "q": "Does my marketplace ever hold the funds?",
+      "a": "No. They go from the buyer's wallet to the payment contract and from there to the seller or back to the buyer."
+    },
+    {
+      "id": "do-sellers-need-to-apply",
+      "q": "Do sellers need to be approved by Stabledrop?",
+      "a": "There is no seller application. Parties to a payment are screened against sanctions lists."
+    },
+    {
+      "id": "can-we-decide-disputes-ourselves",
+      "q": "Can our marketplace decide disputes?",
+      "a": "The parties to a payment can nominate a Third Voter other than the default. Ask us how that fits your flow."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Read the payments API page",
+      "href": "/for/developers/payments-api"
+    },
+    {
+      "label": "White-label guide",
+      "href": "/white-label"
+    }
+  ],
+  "related": [
+    "/for/developers/payments-api",
+    "/for/developers",
+    "/how-it-works/dispute-resolution"
+  ],
+  "updated": "2026-11-30"
+}

@@ -1,0 +1,119 @@
+{
+  "search": "usdc vs usdt",
+  "seo": {
+    "title": "USDC vs USDT for Payments: Which to Use | Stabledrop",
+    "description": "USDC and USDT both aim to be worth one dollar. For making or taking a payment, the practical differences are who holds which, the network, and cashing out.",
+    "keywords": "usdc vs usdt, is usdc safer than usdt, usdc or usdt for payments, difference between usdc and usdt"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "USDC vs USDT",
+      "href": "/guides/usdc-vs-usdt"
+    }
+  ],
+  "eyebrow": "Guide",
+  "heading": "USDC vs USDT for payments: which should you use?",
+  "lead": "For a payment, USDC and USDT do the same job: each is a digital coin meant to be worth one US dollar. The choice usually comes down to practical things. Use the one the other party already holds, check you both mean the same network, and think about how you will turn it back into bank money. This guide covers those, and does not try to tell you which is the better investment, because neither is an investment.",
+  "sections": [
+    {
+      "id": "what-they-have-in-common",
+      "heading": "What they have in common",
+      "body": "Both are issued by a company that holds reserves and promises to redeem one coin for one dollar. Both exist on many blockchain networks. Both move in seconds for a small network fee, and neither pays you for holding it.\n\nFor the person making a single payment, they behave identically. The differences are around the edges."
+    },
+    {
+      "id": "the-practical-differences",
+      "heading": "The practical differences",
+      "body": "These are general characteristics, not a ranking.",
+      "table": {
+        "head": [
+          "",
+          "USDC",
+          "USDT"
+        ],
+        "rows": [
+          [
+            "Issuer",
+            "Circle",
+            "Tether"
+          ],
+          [
+            "Where it is most used",
+            "North America and Europe, and by businesses",
+            "Worldwide, especially Asia, Latin America and in trading"
+          ],
+          [
+            "Amount in circulation",
+            "Smaller",
+            "Larger"
+          ],
+          [
+            "Turning it into bank money",
+            "Often cheaper, particularly in the United States",
+            "Widely supported; a small exchange fee is common"
+          ],
+          [
+            "Who tends to ask for it",
+            "Companies and their accountants",
+            "Traders and overseas suppliers"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "is-one-safer",
+      "heading": "Is one safer than the other?",
+      "body": "People ask this because both depend on their issuer keeping enough reserves. Each has had moments when its price moved away from a dollar for a short time, and each recovered. The issuers publish information about their reserves, in different amounts of detail, and regulators in different countries treat them differently.\n\nWe do not rate them. For a payment that is made and received within days, the risk that matters is far more often the other party, or a mistake with an address or network, than the coin. If you plan to hold a large balance for a long time, read each issuer's own disclosures and take advice."
+    },
+    {
+      "id": "the-network-matters-more",
+      "heading": "The network matters more than the coin",
+      "body": "The commonest way to lose money with either coin is to send it on a network the recipient cannot receive on. \"USDT\" on one network and \"USDT\" on another are separate, and a payment sent to the wrong one is usually lost.\n\nAlways agree the network as well as the coin. A Stabledrop protected payment uses Base for both USDC and USDT."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-usdc-safer-than-usdt",
+      "q": "Is USDC safer than USDT?",
+      "a": "Both aim to hold one dollar and both rely on their issuer's reserves. We do not rank them. For a short-lived payment, the practical risks lie elsewhere."
+    },
+    {
+      "id": "which-is-better-for-business",
+      "q": "Which is better for business payments?",
+      "a": "Whichever your counterparty uses. Businesses in the United States and Europe more often prefer USDC; many overseas suppliers prefer USDT."
+    },
+    {
+      "id": "can-i-swap-between-them",
+      "q": "Can I swap one for the other?",
+      "a": "Yes, on most exchanges, for a small fee."
+    },
+    {
+      "id": "does-the-fee-differ",
+      "q": "Does Stabledrop charge differently for each?",
+      "a": "No. The fee is 1% with a $0.30 minimum for either."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "All guides",
+      "href": "/guides"
+    }
+  ],
+  "related": [
+    "/compare/usdc-escrow",
+    "/compare/usdt-escrow",
+    "/guides/how-to-send-usdc"
+  ],
+  "updated": "2026-11-30"
+}

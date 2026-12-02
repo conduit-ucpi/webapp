@@ -1,0 +1,105 @@
+{
+  "search": "usdc checkout",
+  "seo": {
+    "title": "USDC Checkout: Accept USDC on Your Website | Stabledrop",
+    "description": "How to accept USDC payments on your website in about ten minutes: sign in, add a script and a button, and get paid on the payout date. 1% per sale, no application.",
+    "keywords": "usdc checkout, accept usdc payments, how to accept usdc, usdc payment button, usdc payment integration"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    },
+    {
+      "label": "USDC checkout",
+      "href": "/for/merchants/usdc-checkout"
+    }
+  ],
+  "eyebrow": "For merchants",
+  "heading": "USDC checkout: how to accept USDC payments on your website",
+  "lead": "You can accept USDC on your website in about ten minutes with Stabledrop. Sign in to get a wallet, add a script and a pay button to your page, and choose a payout date. Customers pay USDC into a contract, and you are paid automatically on that date, less a 1% fee. There is nothing to apply for.",
+  "sections": [
+    {
+      "id": "before-you-start",
+      "heading": "Before you start",
+      "body": "You need two things.\n\n- **An email address.** Signing in creates a wallet that belongs to you. That wallet's address is where your sales are paid.\n- **A page you can edit.** Anywhere you can paste a script and a button will do. If your store runs on Shopify or WordPress, use a [plugin](/plugins) and skip to step 4."
+    },
+    {
+      "id": "the-steps",
+      "heading": "The steps",
+      "body": "1. **Sign in and copy your wallet address.** Use email or Google. Your address is on [the wallet page](/wallet).\n2. **Add the checkout script to your page.** One script tag, from [the integration guide](/integrate).\n3. **Set it up.** Give it your wallet address, choose USDC as the token, and set how many days after purchase the payout date falls. Seven is the default.\n4. **Add a pay button.** Each button carries an amount and a description of what is being bought.\n5. **Make a test purchase.** A $0.001 payment is free and runs through the live system, so you see exactly what a customer will.\n6. **Handle the result.** The checkout tells your page when a payment succeeds, fails or is cancelled, so you can confirm the order."
+    },
+    {
+      "id": "common-mistakes",
+      "heading": "Four mistakes to avoid",
+      "body": "- **A payout date that is too short.** If it passes before the goods arrive, customers have no protection and will hesitate to buy.\n- **Skipping the test purchase.** It costs nothing and shows you the wording your customers will read.\n- **Relying on a pop-up for mobile visitors.** Phone browsers often block them. Use the full-page checkout there.\n- **Not saying what the button does.** A line beside it, such as \"Pay in USDC. Your money is held until delivery\", answers the question most first-time buyers have."
+    },
+    {
+      "id": "popup-or-redirect",
+      "heading": "Pop-up or full page",
+      "body": "The checkout can open in a pop-up window over your page or send the customer to a page of its own and back.\n\nA pop-up keeps the customer on your site and suits desktop. A full page is more reliable on phones and wherever pop-ups are blocked. If most of your traffic is mobile, choose the full page."
+    },
+    {
+      "id": "getting-paid",
+      "heading": "Getting paid, and getting dollars",
+      "body": "On the payout date the contract pays your wallet, with no action from you. If a customer disputes before then, the funds are frozen until you agree a split with them or a Third Voter settles it.\n\nWhat arrives is USDC. You can hold it, pay suppliers with it, or convert it to bank money through an exchange. [The FAQ](/faq#how-do-i-turn-stablecoins) describes the usual route and what it costs.\n\nFor your books, each sale is a dollar amount with a public record of the time, the amount and the addresses. [The FAQ](/faq#how-do-i-handle-accounting) has more on accounting."
+    },
+    {
+      "id": "what-it-costs",
+      "heading": "What it costs",
+      "body": "1% of each sale, with a $0.30 minimum. No setup or monthly fee, no chargeback fee, and the network fees are ours. On a $60 order you receive $59.40. [Pricing](/pricing) has the comparison with card processing."
+    }
+  ],
+  "faq": [
+    {
+      "id": "how-can-i-accept-usdc",
+      "q": "How can I accept USDC on my website?",
+      "a": "Add a USDC checkout: a script and a pay button that take the customer through signing in and confirming the payment. With Stabledrop that takes about ten minutes and no application."
+    },
+    {
+      "id": "do-i-need-a-crypto-wallet",
+      "q": "Do I need a crypto wallet first?",
+      "a": "No. Signing in creates one that belongs to you, and you can export its key. You can also use a wallet you already have."
+    },
+    {
+      "id": "can-i-take-usdt-too",
+      "q": "Can I accept USDT as well?",
+      "a": "Yes. The token is a setting on the checkout, so you can offer USDC, USDT or a button for each."
+    },
+    {
+      "id": "which-network",
+      "q": "Which network is the USDC on?",
+      "a": "Base. The checkout handles this for customers who buy or pay through it."
+    },
+    {
+      "id": "does-it-work-on-shopify",
+      "q": "Does it work with Shopify?",
+      "a": "Yes, through a plugin. See [plugins](/plugins)."
+    },
+    {
+      "id": "do-i-need-pci",
+      "q": "Do I need PCI compliance?",
+      "a": "Not for these payments. No card details are involved, so there is no card data for you to protect."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Open the integration guide",
+      "href": "/integrate"
+    },
+    {
+      "label": "Try a demo checkout",
+      "href": "/demos"
+    }
+  ],
+  "related": [
+    "/for/merchants/stablecoin-checkout",
+    "/for/merchants",
+    "/pricing"
+  ],
+  "updated": "2026-11-30"
+}

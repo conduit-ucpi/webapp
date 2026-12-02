@@ -43,8 +43,9 @@ export function NavigationProvider({ children }: NavigationProviderProps) {
       setCurrentPath(url);
     };
 
-    // Set initial path
-    handleRouteChange(router.pathname);
+    // Set initial path. The address as visited, not the route's pattern: a content page's
+    // pattern is '/[...slug]', which goBack() could not navigate to.
+    handleRouteChange(router.asPath);
 
     router.events.on('routeChangeComplete', handleRouteChange);
 

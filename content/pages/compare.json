@@ -1,0 +1,102 @@
+{
+  "search": "escrow service alternatives",
+  "seo": {
+    "title": "Escrow Service Alternatives Compared | Stabledrop",
+    "description": "How a Stabledrop protected payment compares with Escrow.com and with crypto, USDC and USDT escrow services: who holds the money, what it costs and how fast it is.",
+    "keywords": "escrow service alternatives, escrow alternatives, online escrow alternative, crypto escrow alternative"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Compare",
+      "href": "/compare"
+    }
+  ],
+  "eyebrow": "Compare",
+  "heading": "Escrow service alternatives: how a protected payment compares",
+  "lead": "People use an escrow service for one reason: so the seller can see the money and the buyer can stop it if the deal goes wrong. A Stabledrop protected payment does the same job without a company holding the funds. A public contract holds them, pays the seller on an agreed date, and lets the buyer dispute before then. The pages below compare that with the services people usually search for.",
+  "sections": [
+    {
+      "id": "the-comparisons",
+      "heading": "The comparisons",
+      "body": "Each page sets out what the other service does well, what it costs, and when it is the better choice.",
+      "table": {
+        "head": [
+          "If you are looking at",
+          "Read",
+          "The short version"
+        ],
+        "rows": [
+          [
+            "Escrow.com",
+            "[Escrow.com alternatives](/compare/escrow-com)",
+            "A licensed company that handles bank money, from 2.6% with a $50 minimum. Stabledrop is 1% in stablecoins."
+          ],
+          [
+            "A crypto escrow service",
+            "[Crypto escrow alternative](/compare/crypto-escrow)",
+            "Safety depends on who holds the coins. Here nobody does."
+          ],
+          [
+            "USDC escrow",
+            "[USDC escrow alternative](/compare/usdc-escrow)",
+            "Pay in USDC on Base with a payout date and a dispute window."
+          ],
+          [
+            "USDT escrow",
+            "[USDT escrow alternative](/compare/usdt-escrow)",
+            "The same protection for USDT, and what to check about the network first."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-is-different",
+      "heading": "What is different about a protected payment",
+      "body": "- **Nobody takes custody.** The buyer's funds go from their wallet into a contract made for that one payment. The contract can pay the buyer or the seller and no one else.\n- **Release is automatic.** On the payout date the seller is paid without anyone approving it.\n- **A dispute freezes; it does not decide.** Frozen funds move when any two of the buyer, the seller and the Third Voter agree on the same split.\n- **The price is one number.** 1% of the payment, with a $0.30 minimum, and network fees are covered.\n\nStabledrop is not an escrow company and does not claim to be one. What it offers is a different way to get the protection people go to escrow for."
+    },
+    {
+      "id": "when-escrow-is-better",
+      "heading": "When a traditional escrow service is the better choice",
+      "body": "A protected payment is paid in stablecoins. If either side will only deal in bank money, a licensed escrow company is the right tool. The same goes for deals that need a person to hold documents, inspect goods or manage a handover, and for transactions where the law requires a licensed escrow agent, such as most property sales."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-stabledrop-an-escrow-service",
+      "q": "Is Stabledrop an escrow service?",
+      "a": "No. An escrow service is a company that holds money for two parties, and in many places that needs a licence. Stabledrop never holds the money. A contract does, under rules both parties can read."
+    },
+    {
+      "id": "what-is-the-cheapest-alternative",
+      "q": "What is the cheapest alternative to an escrow service?",
+      "a": "It depends on the size of the deal and what you pay in. Stabledrop charges 1% with a $0.30 minimum for payments in stablecoins. See [pricing](/pricing) for worked examples."
+    },
+    {
+      "id": "do-both-sides-need-crypto",
+      "q": "Do both sides need to hold crypto?",
+      "a": "The buyer pays in a stablecoin and the seller receives it. Neither needs a wallet in advance: signing in with email creates one, and the site links to ways of buying stablecoins."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "How it works",
+      "href": "/how-it-works"
+    }
+  ],
+  "related": [
+    "/compare/escrow-com",
+    "/compare/crypto-escrow",
+    "/compare/usdc-escrow",
+    "/compare/usdt-escrow",
+    "/security"
+  ],
+  "updated": "2026-11-30"
+}

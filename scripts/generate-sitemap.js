@@ -15,9 +15,12 @@ const path = require('path');
 
 const BASE_URL = 'https://stabledrop.me';
 const PAGES_DIR = path.join(__dirname, '..', 'pages');
+// The landing pages: one file is one page, at the address the file sits at (lib/content).
+const CONTENT_DIR = path.join(__dirname, '..', 'content', 'pages');
 
 /*
- * Every page under pages/ goes in, so a new page is listed without anyone remembering to.
+ * Every page under pages/ and every content file under content/pages/ goes in, so a new page is
+ * listed without anyone remembering to.
  * Left out: API routes, _app/_document, dynamic routes, any page that says `noindex`, and the
  * pages below, which are only reached signed in, from a link, or by a partner's embed.
  */
@@ -29,7 +32,6 @@ const PRIVATE = new Set([
   '/email-verification', '/verify-email', '/onramp-return', '/offramp-return',
   '/b2b', '/p2p', // the /sell page under other names
   '/projects', '/projects/create',
-  '/landing_simple', // the homepage under its working name
   '/a', '/b', // the homepage's variants (config/homeVariants.ts); their canonical is /
   '/shopify/embedded', '/shopify/install-button', '/shopify/merchant-settings', '/shopify/setup-required',
 ]);
@@ -61,6 +63,17 @@ function pagesUnder(dir) {
   });
 }
 
+function contentUnder(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return contentUnder(full);
+    return entry.name.endsWith('.json') ? [full] : [];
+  });
+}
+
+const contentPages = contentUnder(CONTENT_DIR)
+  .map((file) => '/' + path.relative(CONTENT_DIR, file).replace(/\.json$/, '').split(path.sep).join('/'));
+
 const staticPages = pagesUnder(PAGES_DIR)
   .map((file) => {
     const route = '/' + path.relative(PAGES_DIR, file).replace(/\.(tsx|ts|jsx|js|mdx)$/, '').split(path.sep).join('/');
@@ -72,7 +85,9 @@ const staticPages = pagesUnder(PAGES_DIR)
     !PRIVATE.has(route) &&
     !/noindex/.test(fs.readFileSync(file, 'utf8'))
   )
-  .map(({ route }) => {
+  .map(({ route }) => route)
+  .concat(contentPages)
+  .map((route) => {
     const [priority, changefreq] = RANKING[route] ?? ['0.6', 'weekly'];
     return { path: route, priority, changefreq };
   })

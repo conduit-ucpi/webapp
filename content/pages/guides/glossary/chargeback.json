@@ -1,0 +1,74 @@
+{
+  "search": "what is a chargeback",
+  "seo": {
+    "title": "What Is a Chargeback? Definition and Costs | Stabledrop Glossary",
+    "description": "A chargeback is a card payment reversed by the cardholder's bank. Who starts one, what it costs a merchant, and why stablecoin payments do not have them.",
+    "keywords": "what is a chargeback, chargeback meaning, chargeback definition, chargeback fee"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Chargeback",
+      "href": "/guides/glossary/chargeback"
+    }
+  ],
+  "eyebrow": "Glossary",
+  "heading": "Chargeback",
+  "lead": "A chargeback is the reversal of a card payment by the cardholder's bank. The cardholder disputes a charge, the bank takes the money back from the merchant, and the merchant then has a limited time to contest it. Chargebacks exist to protect cardholders from fraud and from merchants who do not deliver.",
+  "sections": [
+    {
+      "id": "how-one-happens",
+      "heading": "How one happens",
+      "body": "The cardholder contacts their bank and gives a reason, such as an unauthorised charge or goods not received. The bank credits the cardholder and debits the merchant through the card network. The merchant can submit evidence. The cardholder's bank decides, and its decision can be challenged only through further rounds that cost more."
+    },
+    {
+      "id": "what-it-costs",
+      "heading": "What it costs a merchant",
+      "body": "The merchant loses the sale amount, usually the goods as well, and pays a fee for each chargeback, commonly $15 to $25, whether or not they win. Too many chargebacks relative to sales and the merchant's processor raises its rates, holds a reserve or closes the account.\n\nA chargeback raised by a genuine customer who did receive the goods is called friendly fraud."
+    },
+    {
+      "id": "why-stablecoins-have-none",
+      "heading": "Why stablecoin payments have none",
+      "body": "A chargeback needs a bank that can pull money back from the merchant. A stablecoin payment goes directly between wallets, with no such bank, so there is nothing to reverse. Buyers are protected instead by a [dispute window](/guides/glossary/dispute-window) before the seller is paid."
+    }
+  ],
+  "faq": [
+    {
+      "id": "chargeback-vs-refund",
+      "q": "What is the difference between a chargeback and a refund?",
+      "a": "A refund is given by the merchant. A chargeback is forced by the cardholder's bank and carries a fee and a mark against the merchant."
+    },
+    {
+      "id": "how-long-can-a-chargeback-be-filed",
+      "q": "How long after a purchase can a chargeback be raised?",
+      "a": "It depends on the card network and the reason, but commonly up to several months."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Back to the glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Payments with no chargebacks",
+      "href": "/for/merchants/stop-chargebacks"
+    }
+  ],
+  "related": [
+    "/for/merchants/stop-chargebacks",
+    "/guides/can-you-chargeback-crypto",
+    "/guides/glossary/dispute-window"
+  ],
+  "updated": "2026-11-30"
+}

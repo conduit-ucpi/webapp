@@ -1,0 +1,106 @@
+{
+  "search": "stablecoin payment glossary",
+  "seo": {
+    "title": "Glossary of Protected Payment Terms | Stabledrop",
+    "description": "Short definitions of the terms used when a stablecoin payment is held until a date: dispute window, Third Voter, non-custodial, gasless, chargeback and more.",
+    "keywords": "stablecoin payment glossary, crypto payment terms, payment protection glossary"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Glossary",
+      "href": "/guides/glossary"
+    }
+  ],
+  "eyebrow": "Glossary",
+  "heading": "Glossary: the terms used in protected payments",
+  "lead": "This glossary defines the words that come up when a payment is held until a date instead of being sent straight to the seller. Each entry gives a one-sentence definition, then enough explanation to use the term correctly.",
+  "sections": [
+    {
+      "id": "the-terms",
+      "heading": "The terms",
+      "body": "Seven terms cover almost everything on this site. They are listed alphabetically. If you are new to the subject, read dispute window, Third Voter and non-custodial payment first: between them they describe how a payment can be held without anyone holding it, and what happens when buyer and seller disagree. The other four explain words you will meet along the way.",
+      "table": {
+        "head": [
+          "Term",
+          "In one line"
+        ],
+        "rows": [
+          [
+            "[Chargeback](/guides/glossary/chargeback)",
+            "A card payment reversed by the cardholder's bank"
+          ],
+          [
+            "[Dispute window](/guides/glossary/dispute-window)",
+            "The time in which a buyer can object before the seller is paid"
+          ],
+          [
+            "[Gasless payment](/guides/glossary/gasless-payment)",
+            "A blockchain payment whose network fee someone else pays"
+          ],
+          [
+            "[Non-custodial payment](/guides/glossary/non-custodial-payment)",
+            "A payment no company ever holds"
+          ],
+          [
+            "[Payment request](/guides/glossary/payment-request)",
+            "A seller's invitation to pay, with the terms attached"
+          ],
+          [
+            "[Smart contract escrow](/guides/glossary/smart-contract-escrow)",
+            "Code, not a company, holding funds until a condition is met"
+          ],
+          [
+            "[Third Voter](/guides/glossary/third-voter)",
+            "The party whose vote can settle a dispute with one side"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-words-we-use-carefully",
+      "heading": "Two words we use carefully",
+      "body": "**Escrow** is a regulated activity in many places: a licensed company holding money for two parties. Stabledrop is not that, so we describe what we offer as a protected payment and use \"escrow\" only when comparing.\n\n**Payout date** is the term for the date the contract pays the seller. You may see \"expiry\" or \"release date\" used for the same thing elsewhere.\n\n**Third Voter** is always written that way. It is a role with one narrow power, to agree with one of the two parties, and words such as judge or referee would suggest more than it can do."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-is-a-protected-payment",
+      "q": "What is a protected payment?",
+      "a": "A stablecoin payment sent to a contract that pays the seller on an agreed date, with the buyer able to dispute before then. Nobody holds the funds in between."
+    },
+    {
+      "id": "what-is-a-payout-date",
+      "q": "What is a payout date?",
+      "a": "The date written into a protected payment on which the seller is paid automatically, unless a dispute has frozen the funds."
+    },
+    {
+      "id": "where-are-the-rules",
+      "q": "Where are the full rules?",
+      "a": "In the [dispute rules](/dispute-policy) and the [terms of service](/terms-of-service)."
+    }
+  ],
+  "actions": [
+    {
+      "label": "All guides",
+      "href": "/guides"
+    },
+    {
+      "label": "How it works",
+      "href": "/how-it-works"
+    }
+  ],
+  "related": [
+    "/guides",
+    "/how-it-works/dispute-resolution",
+    "/security"
+  ],
+  "updated": "2026-11-30"
+}

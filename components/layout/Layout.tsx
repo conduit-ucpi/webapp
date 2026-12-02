@@ -2,7 +2,6 @@ import { useRouter } from 'next/router';
 import Header from './Header';
 import Footer from './Footer';
 import EmailPromptManager from '@/components/auth/EmailPromptManager';
-import { WHITE_LABEL_ROUTES } from '@/config/brands';
 import { RECORDER_WINDOW_PATH } from '@/lib/problemReport';
 import { isHomePath } from '@/config/homeVariants';
 
@@ -18,19 +17,9 @@ export default function Layout({ children }: LayoutProps) {
     return <>{children}</>;
   }
 
-  // White-labelled routes carry a partner's branding, so none of ours can
-  // appear alongside it — no header, no footer. The page supplies its own.
-  if (router.pathname in WHITE_LABEL_ROUTES) {
-    return (
-      <div className="min-h-screen">
-        <EmailPromptManager children={children} />
-      </div>
-    );
-  }
-
-  // The homepage, its variants and the landing experiments carry their own top bar and footer; the site
-  // header on top of that would be two navs. They keep the email prompt like any page.
-  if (isHomePath(router.pathname) || router.pathname.startsWith('/landing-test-') || router.pathname.startsWith('/landing_simple') || router.pathname === '/landing_old') {
+  // The homepage carries its own top bar and footer; the site header on top of that would be two
+  // navs. It keeps the email prompt like any page.
+  if (isHomePath(router.pathname)) {
     return (
       <div className="min-h-screen">
         <EmailPromptManager children={children} />

@@ -5,17 +5,19 @@ import Fade from '@/components/ui/Fade';
 import { parseBlocks } from '@/components/dispute-rules/RulesMarkdown';
 import { answerText, renderWithLinks } from '@/components/faq/FaqAnswer';
 import { EYEBROW, FAQItem } from '@/components/faq/FaqSections';
-import { LANDING_PAGES } from '@/config/landingPages';
 import { btnPrimary } from '@/utils/landingStyles';
-import type { LandingPage, LandingTable } from '@/config/landingPages/types';
+import type { LandingPage, LandingTable, RelatedPage } from '@/lib/content/types';
 
 /**
- * The one template every search landing page is drawn with (config/landingPages). It follows /faq:
+ * The one template every search landing page is drawn with (content/pages). It follows /faq:
  * the same column, eyebrow, type and question-and-answer rows, inside the site's header and
  * footer, so these pages read as part of the site and not as a campaign bolted on to it.
  *
  * Everything a search engine or an assistant should read is in the HTML as served: the answers
  * are native <details>, never rendered on click.
+ *
+ * It is handed its page, and the headings of the pages it points to, by pages/[...slug].tsx. It
+ * must not import the content itself: that would put every page's words in every page's bundle.
  */
 
 const BASE_URL = 'https://stabledrop.me';
@@ -103,10 +105,7 @@ export function landingStructuredData(page: LandingPage) {
   ];
 }
 
-export default function LandingPageView({ page }: { page: LandingPage }) {
-  const related = page.related
-    .map((path) => LANDING_PAGES.find((other) => other.path === path))
-    .filter((other): other is LandingPage => Boolean(other));
+export default function LandingPageView({ page, related }: { page: LandingPage; related: RelatedPage[] }) {
   const border = 'border-t border-secondary-100 dark:border-secondary-800';
   const column = 'max-w-5xl mx-auto px-6 sm:px-8';
 

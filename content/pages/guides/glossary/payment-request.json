@@ -1,0 +1,74 @@
+{
+  "search": "what is a payment request",
+  "seo": {
+    "title": "What Is a Payment Request? | Stabledrop Glossary",
+    "description": "A payment request is a seller's invitation to pay, carrying the amount and terms, which the payer completes from a link. How it differs from an invoice.",
+    "keywords": "payment request, what is a payment request, payment request vs invoice, payment link"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "Glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Payment request",
+      "href": "/guides/glossary/payment-request"
+    }
+  ],
+  "eyebrow": "Glossary",
+  "heading": "Payment request",
+  "lead": "A payment request is an invitation to pay, created by the person who is to be paid. It carries the amount and the terms, and reaches the payer as a link, usually by email. The payer opens it, checks the details and pays. The request does the work of an address, an amount and a reference in a single step.",
+  "sections": [
+    {
+      "id": "what-it-contains",
+      "heading": "What a Stabledrop payment request contains",
+      "body": "Four things: who is to pay, identified by email address; the amount, in USDC or USDT; a description of what the payment is for; and a payout date, which is when the seller will be paid and the last moment the buyer can dispute.\n\nBecause the seller sets these and the payer only confirms them, there is no address to copy and no amount to mistype."
+    },
+    {
+      "id": "request-and-invoice",
+      "heading": "Payment request and invoice",
+      "body": "The two are related and not the same. An invoice is an accounting document: it states what was supplied, by whom, with tax details. A payment request is an instruction that can be acted on. Businesses commonly issue both, with the invoice number written into the request's description."
+    },
+    {
+      "id": "who-creates-it",
+      "heading": "Who creates it",
+      "body": "Usually the seller, on the site. A request can also be created by a server through the API, for example when an order is placed, or by an AI agent acting for a person. In each case the payer sees the same thing: the terms, and a button to pay."
+    }
+  ],
+  "faq": [
+    {
+      "id": "does-a-payment-request-expire",
+      "q": "Does a payment request have to be paid?",
+      "a": "No. An unpaid request commits nobody. If the terms are wrong, the seller simply creates another."
+    },
+    {
+      "id": "is-a-payment-link-the-same",
+      "q": "Is a payment link the same thing?",
+      "a": "A payment link is how a request reaches the payer. The request is the set of terms behind it."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Back to the glossary",
+      "href": "/guides/glossary"
+    },
+    {
+      "label": "Create a payment request",
+      "href": "/create"
+    }
+  ],
+  "related": [
+    "/for/freelancers/crypto-invoice",
+    "/guides/glossary/dispute-window",
+    "/guides/glossary/gasless-payment"
+  ],
+  "updated": "2026-11-30"
+}

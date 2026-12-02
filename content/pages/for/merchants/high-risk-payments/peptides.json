@@ -1,0 +1,89 @@
+{
+  "search": "peptide payment processor",
+  "seo": {
+    "title": "Peptide Payment Processor Alternative | Stabledrop",
+    "description": "Research peptide sellers lose card accounts with little warning. Take stablecoin payments with no application and no reserve, for 1% per order.",
+    "keywords": "peptide payment processor, high risk payment processor for peptides, ruo peptide payment processor, peptide payment gateway, research peptide payments"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    },
+    {
+      "label": "High-risk payments",
+      "href": "/for/merchants/high-risk-payments"
+    },
+    {
+      "label": "Peptides",
+      "href": "/for/merchants/high-risk-payments/peptides"
+    }
+  ],
+  "eyebrow": "High-risk payments",
+  "heading": "A peptide payment processor alternative that cannot drop you",
+  "lead": "Sellers of research-use-only peptides tend to find a payment processor, trade for a few weeks, and then lose the account along with whatever it was holding. Stabledrop gives a peptide store a payment channel with no application and no account to close. Customers pay USDC or USDT into a contract, and you are paid on the payout date for 1%.",
+  "sections": [
+    {
+      "id": "why-peptide-stores-lose-accounts",
+      "heading": "Why peptide stores keep losing accounts",
+      "body": "The pattern is familiar to anyone in the trade. A general-purpose processor approves the store automatically, a later review notices what is being sold, and the account is closed. Mainstream card processors and wallets commonly list research chemicals among the things they will not handle.\n\nThe closure is rarely the worst part. Sales already taken can be held for months, and suppliers still need paying. Stores end up stitching together bank transfers, payment apps that ban business use, and specialist processors that charge heavily and keep a reserve.\n\nNone of this depends on how carefully a store is run. It follows from the category."
+    },
+    {
+      "id": "what-an-order-looks-like",
+      "heading": "What a peptide order looks like through Stabledrop",
+      "body": "A laboratory orders three vials for $240.\n\n1. At checkout the buyer chooses to pay in stablecoins, signs in with an email address and confirms $240.\n2. The payment sits in a contract. You can see it is funded, so you pack and ship, cold-chain if the product needs it.\n3. You set the payout date to cover delivery plus a few days. Ten days is typical for domestic shipping.\n4. On the payout date you receive $237.60. The fee was $2.40.\n\nRepeat buyers, who make up much of this trade, only go through the sign-in once."
+    },
+    {
+      "id": "disputes-about-quality",
+      "heading": "When a buyer disputes purity or a damaged shipment",
+      "body": "The disputes peptide sellers see are about lost parcels, warm shipments and test results. A buyer can raise one before the payout date, and the funds freeze until it is settled.\n\nYou are in a much better position than with a card dispute. Nothing is taken from you, there is no fee, and the decision is not a bank's. You and the buyer agree a split, such as a full refund for a parcel that never arrived or a part refund for one damaged vial. If you cannot agree, a Third Voter settles it with one of you.\n\nKeep what would settle it quickly: tracking, a photograph of the packed order, and the certificate of analysis for the batch."
+    },
+    {
+      "id": "what-you-must-still-do",
+      "heading": "What you must still do yourself",
+      "body": "This is a payment channel, not cover for the business.\n\n- **Sell only where it is lawful,** to the buyer as well as to you. Rules on research compounds differ by country and change. This page is not legal advice.\n- **Keep to research-use-only.** How products are described and labelled is your responsibility, as it is with any processor.\n- **Expect some customers to need help** the first time they pay in a stablecoin. A short note beside the pay button does most of the work."
+    }
+  ],
+  "faq": [
+    {
+      "id": "will-you-close-a-peptide-store",
+      "q": "Will you close my account for selling peptides?",
+      "a": "There is no account to close and we do not vet merchants by category. The terms forbid goods that are illegal where either party is located."
+    },
+    {
+      "id": "do-peptide-buyers-pay-in-crypto",
+      "q": "Will my customers pay in stablecoins?",
+      "a": "Many peptide buyers already pay by bank transfer or crypto because cards are so often unavailable. For them a stablecoin payment with a dispute window is an improvement, not a hurdle."
+    },
+    {
+      "id": "can-i-keep-my-card-processor",
+      "q": "Can I use this alongside a card processor?",
+      "a": "Yes, and most stores should. It is the channel that keeps working if the other one stops."
+    },
+    {
+      "id": "how-soon-can-i-start",
+      "q": "How soon can I start?",
+      "a": "About ten minutes. See [USDC checkout](/for/merchants/usdc-checkout) for the steps."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Add a checkout",
+      "href": "/integrate"
+    },
+    {
+      "label": "All high-risk trades",
+      "href": "/for/merchants/high-risk-payments"
+    }
+  ],
+  "related": [
+    "/for/merchants/high-risk-payments",
+    "/for/merchants/high-risk-payments/nootropics",
+    "/for/merchants/no-account-freezes"
+  ],
+  "updated": "2026-11-30"
+}

@@ -1,20 +1,28 @@
 /**
- * The search landing pages (config/landingPages) are data, so the mistakes they can make are data
- * mistakes: two pages chasing the same search, a link to a page that does not exist, a page listed
- * with no address to be served at, or a sentence that calls our own service escrow.
+ * The search landing pages (content/pages) are data, so the mistakes they can make are data
+ * mistakes: two pages chasing the same search, a link to a page that does not exist, a file at an
+ * address the app already owns, or a sentence that calls our own service escrow.
+ *
+ * The shape of a file, and what a link may be, is the loader's job (lib/content/landingPages.ts,
+ * tested in __tests__/lib/content-landingPages.test.ts): a file that fails there never gets here.
  */
 import fs from 'fs';
 import path from 'path';
-import { LANDING_PAGES } from '@/config/landingPages';
+import { assertNoRouteCollisions, loadLandingPages } from '@/lib/content/landingPages';
 import { landingStructuredData } from '@/components/landing-pages/LandingPageView';
 import { faqEn } from '@/config/faq/en';
 
 const PAGES_DIR = path.join(__dirname, '../../pages');
+const LANDING_PAGES = loadLandingPages(path.join(__dirname, '../../content/pages'));
+const LANDING_PATHS = new Set(LANDING_PAGES.map((p) => p.path));
 const LINK = /\]\(([^)\s]+)\)/g;
 
-/** The route file that would serve a path: pages/pricing.tsx or pages/for/ai-agents/index.tsx. */
+/** The app's own page file at a path, if it has one: pages/create.tsx or pages/shopify/index.tsx. */
 const routeFile = (route: string) =>
   [`${route}.tsx`, `${route}/index.tsx`].map((f) => path.join(PAGES_DIR, f)).find((f) => fs.existsSync(f));
+
+/** Somewhere a link can lead: a landing page, or a page of the app. */
+const exists = (route: string) => route === '/' || LANDING_PATHS.has(route) || Boolean(routeFile(route));
 
 const allText = (page: (typeof LANDING_PAGES)[number]) => [
   page.seo.title, page.seo.description, page.eyebrow, page.heading, page.lead,
@@ -30,6 +38,11 @@ const internalLinks = (page: (typeof LANDING_PAGES)[number]) => [
   ...page.related,
 ].filter((href) => href.startsWith('/'));
 
+it('there are pages, and none at an address the app already owns', () => {
+  expect(LANDING_PAGES.length).toBeGreaterThan(0);
+  expect(() => assertNoRouteCollisions(LANDING_PAGES, PAGES_DIR)).not.toThrow();
+});
+
 it('no two pages share an address, a search, a title or a description', () => {
   for (const key of ['path', 'search'] as const) {
     const values = LANDING_PAGES.map((p) => p[key]);
@@ -42,9 +55,8 @@ it('no two pages share an address, a search, a title or a description', () => {
 });
 
 describe.each(LANDING_PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
-  it('has a route file, so it is served and listed in the sitemap', () => {
-    expect(routeFile(page.path)).toBeDefined();
-    expect(fs.readFileSync(routeFile(page.path)!, 'utf8')).not.toMatch(/noindex/);
+  it('sits at an address the app has no page of its own at, so it is the page served there', () => {
+    expect(routeFile(page.path)).toBeUndefined();
   });
 
   it('fits a search result: a title under 65 characters and a description under 165', () => {
@@ -70,7 +82,7 @@ describe.each(LANDING_PAGES.map((p) => [p.path, p] as const))('%s', (_path, page
     const faqIds = new Set(faqEn.sections.flatMap((s) => s.items.map((i) => i.id)));
     internalLinks(page).forEach((href) => {
       const [route, anchor] = href.split('#');
-      expect({ href, found: route === '/' || Boolean(routeFile(route)) }).toEqual({ href, found: true });
+      expect({ href, found: exists(route) }).toEqual({ href, found: true });
       if (route === '/faq' && anchor) expect({ href, found: faqIds.has(anchor) }).toEqual({ href, found: true });
     });
   });
@@ -82,7 +94,7 @@ describe.each(LANDING_PAGES.map((p) => [p.path, p] as const))('%s', (_path, page
     expect(page.breadcrumbs[page.breadcrumbs.length - 1].href).toBe(page.path);
     page.related.forEach((other) => {
       expect(other).not.toBe(page.path);
-      expect(LANDING_PAGES.map((p) => p.path)).toContain(other);
+      expect({ other, landingPage: LANDING_PATHS.has(other) }).toEqual({ other, landingPage: true });
     });
   });
 

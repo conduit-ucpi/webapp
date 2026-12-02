@@ -1,0 +1,132 @@
+{
+  "search": "stripe alternatives high risk",
+  "seo": {
+    "title": "Stripe Alternatives for High-Risk Businesses | Stabledrop",
+    "description": "Dropped by Stripe, or expecting to be? The three kinds of Stripe alternative for a high-risk business compared: what each costs and what each can take from you.",
+    "keywords": "stripe alternatives high risk, stripe alternative for high risk business, high risk stripe alternative, stripe closed my account"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Compare",
+      "href": "/compare"
+    },
+    {
+      "label": "Stripe for high-risk",
+      "href": "/compare/stripe-for-high-risk"
+    }
+  ],
+  "eyebrow": "Compare",
+  "heading": "Stripe alternatives for high-risk businesses: the three kinds compared",
+  "lead": "Stripe is built for businesses it can approve automatically, and it restricts many trades outright. A high-risk business that needs an alternative has three kinds to choose from: a specialist high-risk merchant account, an offshore or aggregator account, or a payment method with no processor at all, such as stablecoins. They differ most in what they can hold back from you. Stabledrop is the third kind, and it works best alongside one of the others.",
+  "sections": [
+    {
+      "id": "the-three-kinds",
+      "heading": "The three kinds of alternative",
+      "body": "Listicles tend to rank a dozen brands. It is more useful to see which kind each belongs to, because the kind decides the trade-offs.",
+      "table": {
+        "head": [
+          "",
+          "Specialist high-risk account",
+          "Offshore or aggregator account",
+          "Stablecoin payments (Stabledrop)"
+        ],
+        "rows": [
+          [
+            "What customers pay with",
+            "Cards",
+            "Cards",
+            "USDC or USDT"
+          ],
+          [
+            "Getting approved",
+            "An application with documents, days to weeks",
+            "Quicker, less scrutiny",
+            "No application"
+          ],
+          [
+            "Typical cost",
+            "Well above standard card rates, plus fees",
+            "Higher still",
+            "1%, $0.30 minimum"
+          ],
+          [
+            "Reserve",
+            "Common",
+            "Common",
+            "None"
+          ],
+          [
+            "Chargebacks",
+            "Yes, with a threshold you must stay under",
+            "Yes",
+            "None"
+          ],
+          [
+            "Can your funds be held?",
+            "Yes",
+            "Yes",
+            "No: we never have them"
+          ],
+          [
+            "Reach",
+            "Every card-holder",
+            "Every card-holder",
+            "People willing to pay in stablecoins"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "why-stripe-drops-businesses",
+      "heading": "Why Stripe drops businesses it first accepted",
+      "body": "Stripe lets most businesses start taking payments immediately and reviews them afterwards. That is why so many high-risk merchants have the same story: weeks of smooth trading, then a closure notice and a hold on the balance.\n\nIt is not personal and it is seldom reversible. Stripe publishes a list of restricted businesses, and its banking partners require it to enforce the list. If your trade is on it, a specialist processor or a different payment method is the only durable answer."
+    },
+    {
+      "id": "choosing",
+      "heading": "How to choose",
+      "body": "- **If nearly all your customers pay by card,** you need a card processor, so a specialist high-risk account is the base. Budget for the rate and the reserve.\n- **If you have been closed more than once,** add a channel that cannot be closed. This is where stablecoin payments fit.\n- **If your customers already hold crypto,** as in several of these trades, stablecoin payments can carry a real share of sales at a fraction of the cost.\n\nThe mistake is depending on a single channel. A second one costs nothing to keep ready if it has no monthly fee."
+    },
+    {
+      "id": "what-stabledrop-is-and-is-not",
+      "heading": "What Stabledrop is and is not",
+      "body": "It is not a card processor and cannot take a card payment. It lets a customer pay in stablecoins into a contract that releases to you on a payout date, with a dispute window before it and no chargebacks after.\n\nIt has no underwriting, because it holds no funds. It does have terms: goods must be lawful where both you and the customer are, and parties are screened against sanctions lists. [High-risk payments](/for/merchants/high-risk-payments) goes through it trade by trade."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-is-the-best-stripe-alternative-for-high-risk",
+      "q": "What is the best Stripe alternative for a high-risk business?",
+      "a": "For card payments, a specialist high-risk merchant account that accepts your trade. For a channel nobody can close, a stablecoin payment method. Most high-risk businesses are best served by both."
+    },
+    {
+      "id": "can-i-get-my-stripe-funds-back",
+      "q": "Stripe closed my account. Can I get my funds?",
+      "a": "Usually yes, after a holding period set by Stripe. [Why processors hold funds](/for/merchants/no-account-freezes) explains what to do meanwhile."
+    },
+    {
+      "id": "is-stabledrop-a-merchant-account",
+      "q": "Is Stabledrop a merchant account?",
+      "a": "No. There is no account and no balance. Each sale is a separate payment that goes to your own wallet on its payout date."
+    }
+  ],
+  "actions": [
+    {
+      "label": "High-risk payments by trade",
+      "href": "/for/merchants/high-risk-payments"
+    },
+    {
+      "label": "Add a checkout",
+      "href": "/integrate"
+    }
+  ],
+  "related": [
+    "/for/merchants/high-risk-payments",
+    "/for/merchants/no-account-freezes",
+    "/compare"
+  ],
+  "updated": "2026-11-30"
+}

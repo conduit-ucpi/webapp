@@ -273,6 +273,13 @@ npm run lint             # ESLint
 npm run build            # Production build
 npm start                # Start production server
 
+# Production's layout in Docker: static site, Caddy and the server image (docs/LOCAL_STACK.md)
+npm run local            # asks which half you want in containers, then starts it
+npm run local:up         # everything in containers: site :8080, API :8081
+npm run local:up:api     # API in containers; starts the pages on this machine
+npm run local:up:site    # site in a container; starts the API on this machine
+npm run local:down       # stop it
+
 # Testing
 npm test                           # Run all tests
 npm test -- path/to/file.test.tsx  # Run specific test
@@ -287,7 +294,7 @@ npm run env:check        # Validate environment variables (if implemented)
 1. **Make code changes**
 2. **Run type check**: `npm run type-check`
 3. **Run tests**: `npm test`
-4. **Test manually**: `npm run dev`
+4. **Test manually**: `npm run dev`, and before a release `npm run local:up` ([docs/LOCAL_STACK.md](docs/LOCAL_STACK.md))
 5. **Commit changes**: Use descriptive commit messages
 6. **Push to branch**: Never push directly to `main`
 
@@ -378,7 +385,7 @@ When adding new environment variables:
 - **Static files**: GitHub Actions copies `public/` to `.next/standalone/`
 - **Runtime**: Docker container on GCP VM
 - **Reverse proxy**: Caddy handles TLS and routing
-- **No local runs**: All testing must be done in deployed environments
+- **Local runs**: `npm run local:up` runs the same layout on your machine: the static site, Caddy and the server image, each in a container. See [docs/LOCAL_STACK.md](docs/LOCAL_STACK.md).
 
 ### Deployment Checklist
 

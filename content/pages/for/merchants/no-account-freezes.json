@@ -1,0 +1,85 @@
+{
+  "search": "stripe holding funds",
+  "seo": {
+    "title": "Stripe Holding Funds? Why It Happens and a Backup | Stabledrop",
+    "description": "Why a payment processor holds your funds, what to do when it happens, and how to keep taking payments through a channel where nobody can hold your money.",
+    "keywords": "stripe holding funds, stripe holding my money, payment processor holding funds, merchant account frozen, paypal holding funds"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    },
+    {
+      "label": "No account freezes",
+      "href": "/for/merchants/no-account-freezes"
+    }
+  ],
+  "eyebrow": "For merchants",
+  "heading": "Stripe holding funds: why it happens, and how to keep trading",
+  "lead": "A processor such as Stripe holds a merchant's funds when it thinks it may have to cover refunds or chargebacks the merchant cannot. It is allowed to, because it has custody of the money and you agreed to its terms. You cannot stop a processor doing this, but you can make sure it is never your only way to be paid. A Stabledrop payment cannot be held by us, because we never have it.",
+  "sections": [
+    {
+      "id": "why-it-happens",
+      "heading": "Why processors hold funds",
+      "body": "From the processor's side a hold is insurance. If your customers reverse their payments after you have been paid out, the processor is left with the loss. These are the usual triggers.\n\n- **A sudden jump in sales.** A good week looks, to a risk system, like the start of a fraud.\n- **A rise in disputes or refunds.** Even a few can cross a threshold.\n- **A product the processor restricts.** Often discovered at a review long after sign-up.\n- **Long delivery times.** Pre-orders and made-to-order goods mean the processor is exposed for longer.\n- **Missing information.** A request for documents that goes unanswered turns into a pause.\n\nHolds are often measured in months, because that is how long card disputes can keep arriving."
+    },
+    {
+      "id": "what-to-do-now",
+      "heading": "What to do if your funds are being held",
+      "body": "Stabledrop cannot release money another company is holding, but these steps help.\n\n1. **Read the notice carefully.** It normally says what was triggered and what is being asked for.\n2. **Send everything requested, at once.** Invoices from suppliers, tracking numbers and proof of delivery answer most reviews.\n3. **Keep fulfilling orders.** Undelivered orders become disputes, and disputes lengthen the hold.\n4. **Ask for a release schedule.** A reserve is often released in stages if you ask.\n5. **Do not open a second account** with the same processor to get around it. That usually ends both.\n6. **Set up another way to be paid,** so new sales are not caught as well."
+    },
+    {
+      "id": "why-we-cannot-hold",
+      "heading": "Why Stabledrop cannot hold your funds",
+      "body": "A processor can hold money because the money passes through its hands. Ours never does.\n\nWhen a customer pays, the funds go into a contract made for that sale. The contract releases them to your wallet on the payout date. There is no balance sitting with us, no payout schedule we control and no account whose status we could change. The only thing that delays a payment is a dispute raised by the buyer of that order, and that affects that order alone."
+    },
+    {
+      "id": "as-a-backup",
+      "heading": "Using it as a backup channel",
+      "body": "Few merchants should abandon cards. The sensible setup is both.\n\n- Add the stablecoin option to your checkout now, while nothing is wrong. It costs nothing until someone uses it.\n- Offer it first to wholesale buyers and repeat customers, who are the easiest to move.\n- If your processor ever pauses you, your store still has a working pay button.\n\n[USDC checkout](/for/merchants/usdc-checkout) covers the setup, which takes about ten minutes."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-is-stripe-holding-my-money",
+      "q": "Why is Stripe holding my money?",
+      "a": "Usually because its risk review thinks refunds or chargebacks could exceed what you could repay: after a sales spike, a rise in disputes, or a product it restricts. The notice it sent says which."
+    },
+    {
+      "id": "how-long-can-funds-be-held",
+      "q": "How long can a processor hold funds?",
+      "a": "It depends on the processor and its terms. Holds of several months are common, because card disputes can arrive long after a sale."
+    },
+    {
+      "id": "can-stabledrop-freeze-my-account",
+      "q": "Can Stabledrop freeze my account?",
+      "a": "No. There is no account holding money. We can refuse service under our terms, for example to sanctioned parties, but we never hold a merchant's balance."
+    },
+    {
+      "id": "is-a-hold-legal",
+      "q": "Is it legal for a processor to hold my funds?",
+      "a": "Generally yes, where its terms allow it, and they usually do. If you believe a hold breaches those terms, take advice from a lawyer."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Set up a backup checkout",
+      "href": "/for/merchants/usdc-checkout"
+    },
+    {
+      "label": "For merchants",
+      "href": "/for/merchants"
+    }
+  ],
+  "related": [
+    "/for/merchants/stop-chargebacks",
+    "/for/merchants/high-risk-payments",
+    "/security"
+  ],
+  "updated": "2026-11-30"
+}

@@ -1,0 +1,124 @@
+{
+  "search": "payoneer alternatives for freelancers",
+  "seo": {
+    "title": "Payoneer Alternatives for Freelancers Paid Abroad | Stabledrop",
+    "description": "If transfer fees, conversion margins and account holds eat your overseas income, consider being paid in USDC: it arrives in seconds, in any country, for 1%.",
+    "keywords": "payoneer alternatives for freelancers, paypal alternative for freelancers, receive international payments freelancer, get paid from abroad"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For freelancers",
+      "href": "/for/freelancers"
+    },
+    {
+      "label": "International payouts",
+      "href": "/for/freelancers/international-payouts"
+    }
+  ],
+  "eyebrow": "For freelancers",
+  "heading": "Payoneer and PayPal alternatives for freelancers paid from abroad",
+  "lead": "Freelancers who work for clients in other countries lose money in three places: the fee to receive a payment, the margin on the currency conversion, and the wait while a provider holds or reviews it. One alternative avoids the banking system for the international part entirely. Your client pays in USDC, a digital dollar, and it reaches a wallet you own in seconds for a 1% fee. You convert to local currency only when and where it suits you.",
+  "sections": [
+    {
+      "id": "where-the-money-goes",
+      "heading": "Where the money goes on an international payment",
+      "body": "The headline fee is usually the smallest part of what you lose.",
+      "table": {
+        "head": [
+          "Cost",
+          "How it shows up",
+          "With a USDC payment"
+        ],
+        "rows": [
+          [
+            "Receiving fee",
+            "A percentage or flat charge on each payment",
+            "1% with a $0.30 minimum"
+          ],
+          [
+            "Conversion margin",
+            "An exchange rate a little worse than the real one",
+            "None until you choose to convert"
+          ],
+          [
+            "Withdrawal fee",
+            "A charge to move money to your bank",
+            "Depends on the exchange you use"
+          ],
+          [
+            "Delays",
+            "Days for a transfer to clear",
+            "Seconds, on the payout date"
+          ],
+          [
+            "Holds and reviews",
+            "A payment frozen while the provider asks questions",
+            "Nobody holds the funds"
+          ],
+          [
+            "Availability",
+            "Some providers do not serve every country",
+            "The same in every country"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "holding-dollars",
+      "heading": "Being paid in dollars, wherever you live",
+      "body": "USDC and USDT each hold the value of one US dollar. For a freelancer whose local currency is losing value, or whose bank makes it hard to hold foreign currency, that is a feature in itself. You can keep earnings in dollars, pay other freelancers and suppliers in them, and convert only what you need to spend.\n\nWhen you do convert, you use an exchange that serves your country. Rates and fees vary a good deal between them, so compare two or three before settling on one."
+    },
+    {
+      "id": "what-your-client-does",
+      "heading": "What your client does",
+      "body": "Your client does not need a crypto wallet or any experience.\n\n1. They receive your payment request by email.\n2. They sign in with their email address.\n3. They buy USDC by card or bank transfer from the payment page, if they have none.\n4. They confirm the payment.\n\nFor a client in the United States or Europe, that is a few minutes the first time. The money waits in a contract until the payout date you agreed, which gives them the reassurance to pay before the work is done."
+    },
+    {
+      "id": "the-honest-trade-off",
+      "heading": "The honest trade-off",
+      "body": "This is not right for everyone.\n\n- **You need a way to convert stablecoins locally,** or a use for them as they are. In some countries that is easy and cheap, in others it is not.\n- **Some clients will not pay this way.** Larger companies often can only pay by bank transfer. Keep a conventional option for them.\n- **You are responsible for your own tax reporting.** Income in stablecoins is still income.\n\nMany freelancers use both: a conventional service for clients who insist on a bank transfer, and USDC for those who do not mind."
+    }
+  ],
+  "faq": [
+    {
+      "id": "how-do-i-receive-international-payments",
+      "q": "How can I receive international payments as a freelancer?",
+      "a": "Through a money-transfer service, a freelance platform, or directly in a stablecoin such as USDC. The last arrives fastest and avoids conversion until you choose."
+    },
+    {
+      "id": "do-i-need-a-us-bank-account",
+      "q": "Do I need a US bank account to be paid in dollars?",
+      "a": "No. USDC is a dollar-pegged coin held in your own wallet, with no bank account involved."
+    },
+    {
+      "id": "can-the-payment-be-held",
+      "q": "Can my payment be held or my account frozen?",
+      "a": "Stabledrop never holds your money, so there is nothing for us to freeze. The funds are in the payment contract until the payout date, then in your wallet."
+    },
+    {
+      "id": "how-do-i-turn-it-into-local-currency",
+      "q": "How do I turn USDC into my local currency?",
+      "a": "Through an exchange that operates where you live. [The wallet page](/wallet) lists routes by region."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "For freelancers",
+      "href": "/for/freelancers"
+    }
+  ],
+  "related": [
+    "/for/freelancers",
+    "/for/freelancers/crypto-invoice",
+    "/how-it-works/pay-by-email-and-gasless"
+  ],
+  "updated": "2026-11-30"
+}

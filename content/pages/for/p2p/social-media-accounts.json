@@ -1,0 +1,124 @@
+{
+  "search": "escrow for social media account",
+  "seo": {
+    "title": "Social Media Account Escrow Alternative | Stabledrop",
+    "description": "Selling an Instagram, TikTok or YouTube account? Have the buyer pay into a contract and release it after the handover is complete and has held. 1% fee.",
+    "keywords": "escrow for social media account, social media account escrow, instagram account escrow, safe way to sell social media account"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For private deals",
+      "href": "/for/p2p"
+    },
+    {
+      "label": "Social media accounts",
+      "href": "/for/p2p/social-media-accounts"
+    }
+  ],
+  "eyebrow": "For private deals",
+  "heading": "An alternative to escrow for social media account sales",
+  "lead": "Selling a social media account is a handover in several parts: the login, the email address behind it, the phone number, and sometimes a page or channel with its own owners. A buyer who pays before all of them have moved can lose the account. With a Stabledrop protected payment the buyer pays into a contract first, and the seller is paid on a date set after the handover is complete and has had time to hold. It costs 1%.",
+  "sections": [
+    {
+      "id": "what-a-complete-handover-is",
+      "heading": "What a complete handover actually is",
+      "body": "An account is controlled by whatever can reset its password. Until every one of these has moved to the buyer, the seller can still get back in.",
+      "table": {
+        "head": [
+          "Part",
+          "Why it matters",
+          "When it is done"
+        ],
+        "rows": [
+          [
+            "Password",
+            "The obvious one, and the least important",
+            "The buyer has set a new one"
+          ],
+          [
+            "Email address on the account",
+            "Password resets go here",
+            "It is the buyer's own address, confirmed"
+          ],
+          [
+            "Phone number",
+            "Used for login codes and recovery",
+            "The seller's number is removed"
+          ],
+          [
+            "Two-step verification",
+            "An authenticator on the seller's phone still works",
+            "Reset and set up on the buyer's device"
+          ],
+          [
+            "Linked accounts and logged-in devices",
+            "A linked profile or an old session can restore access",
+            "All unlinked and signed out"
+          ],
+          [
+            "Page or channel roles",
+            "A second owner or admin can remove the buyer",
+            "The buyer is the only owner"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "setting-the-payout-date",
+      "heading": "Setting the payout date",
+      "body": "Some platforms delay changes on purpose. A change of email address or owner can take days to become final, and for a while the previous owner may be able to undo it.\n\nSo the payout date should fall after the last of those delays has expired, with a few days to spare. Ask the seller how long each change takes on the platform in question and add them up. Seven to fourteen days suits most sales; an account with a brand-new owner on a business page may need longer.\n\nUntil that date the buyer can dispute. After it the sale is final."
+    },
+    {
+      "id": "checking-what-you-are-buying",
+      "heading": "Checking what you are buying",
+      "body": "A protected payment guards the money, not the valuation. Before paying, the buyer should look at what an audience is really worth.\n\n- **Followers that are real.** Sudden jumps in the follower history and low engagement suggest bought followers.\n- **Reach that still exists.** Ask for recent analytics, shared on a live screen, not as screenshots.\n- **A clean record.** Strikes, restrictions and past suspensions travel with the account.\n- **Earnings that transfer.** Monetisation is often tied to a person's identity and will not move with the login.\n\nWrite the promised figures into the payment description, so there is something to hold the seller to."
+    },
+    {
+      "id": "platform-rules",
+      "heading": "Platform rules",
+      "body": "Most social networks say in their terms that accounts may not be sold or transferred, and an account that changes hands can be restricted or removed if the platform notices. Buyer and seller take that risk on themselves, and should agree who bears it if it happens during the window.\n\nStabledrop holds the payment. It has no part in the transfer of the account and no relationship with any platform."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-there-an-escrow-for-social-media-accounts",
+      "q": "Is there an escrow service for social media accounts?",
+      "a": "Some marketplaces and middlemen offer one by holding the buyer's money. A protected payment is an alternative where nobody holds it: a contract pays the seller on the agreed date."
+    },
+    {
+      "id": "when-is-the-seller-paid",
+      "q": "When is the seller paid?",
+      "a": "On the payout date, automatically, unless the buyer has disputed. The seller can see from the start that the money is committed."
+    },
+    {
+      "id": "what-if-the-buyer-claims-it-failed",
+      "q": "What if the buyer keeps the account and disputes anyway?",
+      "a": "A dispute does not give the buyer the money. It freezes it until two of buyer, seller and Third Voter agree. Keep a record of each step of the handover."
+    },
+    {
+      "id": "can-you-legally-sell-an-account",
+      "q": "Can I sell my account?",
+      "a": "It is usually against the platform's own terms, which is between you and the platform. Check them before you list it."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "All private deals",
+      "href": "/for/p2p"
+    }
+  ],
+  "related": [
+    "/for/p2p/game-accounts",
+    "/for/p2p/domains-and-websites",
+    "/for/p2p"
+  ],
+  "updated": "2026-11-30"
+}

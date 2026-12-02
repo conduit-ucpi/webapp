@@ -1,0 +1,169 @@
+{
+  "search": "escrow.com alternatives",
+  "seo": {
+    "title": "Escrow.com Alternatives: a 1% Option Compared | Stabledrop",
+    "description": "Escrow.com charges from 2.6% with a $50 minimum. Stabledrop charges 1% for payments in stablecoins, with no company holding the funds. Fees side by side.",
+    "keywords": "escrow.com alternatives, escrow.com alternative, cheapest escrow service, best escrow service, escrow.com competitors"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Compare",
+      "href": "/compare"
+    },
+    {
+      "label": "Escrow.com",
+      "href": "/compare/escrow-com"
+    }
+  ],
+  "eyebrow": "Compare",
+  "heading": "Escrow.com alternatives: what a 1% protected payment looks like",
+  "lead": "If Escrow.com's fees are what sent you looking, the main alternative to weigh is paying in stablecoins. Escrow.com's standard service costs 2.6% with a $50 minimum on deals up to $5,000. A Stabledrop protected payment costs 1% with a $0.30 minimum, settles in seconds and has no company holding the money. The trade-off is that both sides deal in USDC or USDT, not bank money.",
+  "sections": [
+    {
+      "id": "fees",
+      "heading": "Fees side by side",
+      "body": "The Escrow.com figures are its standard service, as published on its [fee calculator](https://www.escrow.com/fee-calculator) on 30 November 2026. They leave out its concierge service, which costs twice as much, and the 3.05% it adds when the buyer pays by card or PayPal.",
+      "table": {
+        "head": [
+          "Deal size",
+          "Escrow.com standard",
+          "Stabledrop",
+          "Difference"
+        ],
+        "rows": [
+          [
+            "$500",
+            "$50 (the minimum)",
+            "$5",
+            "$45"
+          ],
+          [
+            "$2,000",
+            "$52 (2.6%)",
+            "$20",
+            "$32"
+          ],
+          [
+            "$10,000",
+            "$240 (2.4%)",
+            "$100",
+            "$140"
+          ],
+          [
+            "$100,000",
+            "$1,900 (1.9%)",
+            "$1,000",
+            "$900"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "how-each-works",
+      "heading": "How each one works",
+      "body": "The two solve the same problem in different ways.",
+      "table": {
+        "head": [
+          "",
+          "Escrow.com",
+          "Stabledrop"
+        ],
+        "rows": [
+          [
+            "Who holds the money",
+            "Escrow.com, a licensed escrow company",
+            "A public contract on Base. Stabledrop never holds it"
+          ],
+          [
+            "What you pay in",
+            "Bank money: wire, and card or PayPal on smaller deals",
+            "Stablecoins: USDC or USDT"
+          ],
+          [
+            "Release",
+            "After the buyer accepts, or an inspection period ends",
+            "Automatically on the payout date both sides agreed"
+          ],
+          [
+            "If there is a dispute",
+            "Handled under Escrow.com's process",
+            "Funds freeze until two of buyer, seller and Third Voter agree a split"
+          ],
+          [
+            "Setting up",
+            "Accounts for both sides, with identity checks",
+            "Sign in with email or Google"
+          ],
+          [
+            "Time for money to move",
+            "Depends on banks: typically days",
+            "Seconds, on the payout date"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-escrow-com-does-better",
+      "heading": "What Escrow.com does that Stabledrop does not",
+      "body": "A fair comparison has to include this.\n\n- **Bank money.** Buyer and seller never touch a stablecoin. If the other party will not, that settles it.\n- **A licensed company in the middle.** Some buyers, and some legal situations, want a regulated escrow agent by name.\n- **Extra services.** Its concierge tier exists for deals that need a person to manage the handover.\n- **A long record.** It has been doing this for many years, which matters to a cautious counterparty.\n\nIf those matter more to your deal than the fee, Escrow.com is a sound choice."
+    },
+    {
+      "id": "when-stabledrop-fits",
+      "heading": "When Stabledrop fits better",
+      "body": "- **Smaller deals.** A $50 minimum is 10% of a $500 sale. The Stabledrop fee on the same sale is $5.\n- **Deals across borders.** Stablecoins move the same way between any two countries, with no wire fees or bank delays.\n- **Speed.** A payment can be set up in a couple of minutes and funded straight away.\n- **Either side already holds stablecoins.** Then there is nothing to convert.\n\nA typical use is a freelancer or small seller abroad, a domain or digital asset sale between two individuals, or a supplier payment where the buyer wants delivery before release."
+    },
+    {
+      "id": "how-a-payment-runs",
+      "heading": "How a Stabledrop payment runs",
+      "body": "1. **The seller requests a payment.** Amount, payout date, a description and the buyer's email address.\n2. **The buyer funds it.** They sign in, check the terms and pay in USDC or USDT. The funds go into a contract for that payment.\n3. **The seller delivers.** They can see the money is committed before sending anything.\n4. **The payout date arrives.** The seller is paid automatically, unless the buyer disputed first.\n\n[How it works](/how-it-works) shows each step, and [security](/security) explains what the contract can and cannot do."
+    }
+  ],
+  "faq": [
+    {
+      "id": "is-escrow-com-safe",
+      "q": "Is Escrow.com safe?",
+      "a": "It is a long-established, licensed escrow company. The usual risk with escrow is imitation: scammers build sites that look like a well-known escrow service. Always check the address in your browser."
+    },
+    {
+      "id": "why-is-stabledrop-cheaper",
+      "q": "Why is Stabledrop cheaper?",
+      "a": "It does less by hand. There is no company taking custody, no staff approving each release and no bank transfers to process. A contract holds the funds and pays on a date."
+    },
+    {
+      "id": "what-is-the-catch",
+      "q": "What is the catch?",
+      "a": "Both sides deal in stablecoins. A buyer who has none has to buy them first, and a seller who wants bank money has to convert. [Pricing](/pricing#costs-outside-our-fee) covers those costs."
+    },
+    {
+      "id": "can-i-use-it-for-a-domain",
+      "q": "Can I use Stabledrop for a domain or website sale?",
+      "a": "Yes, as a payment that waits. The buyer funds the payment, the seller transfers the domain, and the buyer has until the payout date to dispute if it never arrives. Stabledrop does not hold the domain itself."
+    },
+    {
+      "id": "is-there-a-minimum",
+      "q": "Is there a minimum deal size?",
+      "a": "No. The fee has a $0.30 minimum, so very small payments cost proportionally more, but there is no minimum amount."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "See the pricing",
+      "href": "/pricing"
+    }
+  ],
+  "related": [
+    "/compare/crypto-escrow",
+    "/compare",
+    "/pricing",
+    "/security"
+  ],
+  "updated": "2026-11-30"
+}

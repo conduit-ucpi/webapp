@@ -44,19 +44,3 @@ export const HOST_BRANDS: Record<string, string> = {
   'instantescrow.nz': 'instantescrow',
   'usdcbay.com': 'usdcbay',
 };
-
-/**
- * Routes that exist to carry one partner's branding, mapped to that brand.
- *
- * Two things read this, and they have to agree or the page is incoherent:
- * Layout drops our header and footer on these paths, and BrandProvider pins
- * the brand so the page is that partner's without needing `?b=`. Keeping both
- * off one map is what stops a route losing our chrome while still rendering
- * our colours.
- *
- * A pinned route beats the query string, so `/create-cobro?b=stabledrop`
- * stays COBRO's page.
- */
-export const WHITE_LABEL_ROUTES: Record<string, string> = {
-  '/create-cobro': 'cobro',
-};

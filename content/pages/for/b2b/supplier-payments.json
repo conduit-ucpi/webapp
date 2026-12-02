@@ -1,0 +1,102 @@
+{
+  "search": "pay suppliers in china",
+  "seo": {
+    "title": "Pay Suppliers in China and Overseas With a Hold | Stabledrop",
+    "description": "Paying an overseas supplier a deposit before production? Have it held in a contract until an agreed date, so the supplier sees the funds and you keep a way back.",
+    "keywords": "pay suppliers in china, pay overseas suppliers, supplier deposit protection, pay manufacturer safely, pay supplier with usdt"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For business",
+      "href": "/for/b2b"
+    },
+    {
+      "label": "Supplier payments",
+      "href": "/for/b2b/supplier-payments"
+    }
+  ],
+  "eyebrow": "For business",
+  "heading": "Pay suppliers in China and overseas without sending the deposit blind",
+  "lead": "Importers usually pay a supplier a deposit by bank wire before production and the balance before shipping. Each wire is final, takes days and costs fees at both ends. If your supplier accepts stablecoins, as many exporters now do, there is another way. You pay the deposit into a contract. The supplier can see it is committed and starts production, and the contract releases it on a date you agreed unless you dispute first.",
+  "sections": [
+    {
+      "id": "the-usual-terms",
+      "heading": "The usual terms, and where the risk sits",
+      "body": "A typical order runs 30% on placing the order and 70% before the goods leave. The buyer is exposed twice: the deposit is paid before anything is made, and the balance before anything has been received.\n\nTrade platforms and letters of credit exist to manage this, and they suit large or repeat orders. For a first order of a few thousand dollars from a factory found online, they are often unavailable or cost too much, and the buyer wires the deposit and waits."
+    },
+    {
+      "id": "structuring-the-payments",
+      "heading": "Structuring the two payments",
+      "body": "Use one protected payment for each stage, with a payout date tied to something you can check.",
+      "table": {
+        "head": [
+          "Payment",
+          "Amount",
+          "Payout date",
+          "What you check before then"
+        ],
+        "rows": [
+          [
+            "Deposit",
+            "30%",
+            "After the agreed date for production samples or photographs",
+            "That production has genuinely started"
+          ],
+          [
+            "Balance",
+            "70%",
+            "After the goods should have shipped, with a margin",
+            "The shipping documents and tracking"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-it-does-and-does-not-cover",
+      "heading": "What it does and does not cover",
+      "body": "The payout date gives you a window to object before each payment is released. If the factory goes silent after the deposit, you dispute and the deposit is frozen. If the shipping documents do not appear, the same applies to the balance.\n\nIt does not inspect goods. A contract cannot tell whether 2,000 units match the sample. For quality, use an inspection company before the balance's payout date, and dispute if the report is bad. It also cannot help after release: once a payout date has passed without a dispute, the payment is final."
+    },
+    {
+      "id": "practicalities",
+      "heading": "Practicalities",
+      "body": "- **Ask the supplier first.** Many exporters accept USDT; fewer know USDC. Either works here, and both must be on Base.\n- **Put the terms in the description:** the order number, what is being made, and the dates.\n- **Agree the dispute route in your purchase order,** including who you would both accept as Third Voter if you cannot settle it yourselves.\n- **Mind your own rules.** Paying for imports in stablecoins has tax and reporting consequences that differ by country. Ask your accountant."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-is-the-safest-way-to-pay-a-supplier",
+      "q": "What is the safest way to pay an overseas supplier?",
+      "a": "One where each payment is released only after you have evidence of the stage it pays for. Trade platforms, letters of credit and payments with a payout date all do this in different ways."
+    },
+    {
+      "id": "will-my-supplier-accept-it",
+      "q": "Will my supplier accept this?",
+      "a": "They need only an email address to be paid. Whether they are willing is a commercial question: suppliers who already take stablecoins usually are, because they can see the funds before starting."
+    },
+    {
+      "id": "what-does-it-cost-compared-with-a-wire",
+      "q": "How does the cost compare with a wire?",
+      "a": "1% of the amount. On small orders that is often less than wire and conversion charges; on large ones a wire may be cheaper, though slower and with no hold."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request a payment",
+      "href": "/create"
+    },
+    {
+      "label": "For business",
+      "href": "/for/b2b"
+    }
+  ],
+  "related": [
+    "/for/b2b",
+    "/compare/usdt-escrow",
+    "/how-it-works/dispute-resolution"
+  ],
+  "updated": "2026-11-30"
+}

@@ -1,0 +1,119 @@
+{
+  "search": "milestone payments freelancer",
+  "seo": {
+    "title": "Milestone Payments for Freelancers, Funded Up Front | Stabledrop",
+    "description": "Split a freelance job into milestones and have each one funded before you start it. How to structure the stages, set the dates and handle changes. 1% fee.",
+    "keywords": "milestone payments freelancer, milestone payments, freelance milestone escrow, staged payments for freelancers"
+  },
+  "breadcrumbs": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "For freelancers",
+      "href": "/for/freelancers"
+    },
+    {
+      "label": "Milestone payments",
+      "href": "/for/freelancers/milestone-payments"
+    }
+  ],
+  "eyebrow": "For freelancers",
+  "heading": "Milestone payments for freelancers: each stage funded before you start it",
+  "lead": "Milestone payments split a job into stages, each with its own price and its own delivery. They limit how much either side can lose at any moment. With Stabledrop each milestone is its own protected payment: the client funds it before you start that stage, and it is released to you on its payout date. This page covers how to structure the stages.",
+  "sections": [
+    {
+      "id": "why-milestones",
+      "heading": "Why split a job into milestones",
+      "body": "On a $6,000 project paid at the end, you carry $6,000 of risk for weeks. Paid entirely up front, the client carries it. Split into four milestones of $1,500, neither of you is ever exposed to more than one stage.\n\nMilestones also make disagreements smaller. An argument about one stage is about that stage's deliverable and that stage's money, while the rest of the project carries on."
+    },
+    {
+      "id": "how-to-set-them-up",
+      "heading": "Setting up milestones",
+      "body": "Create one payment request per stage. You do not need to create them all at once.\n\n1. **Agree the stages in writing first:** what is delivered in each, the price, and the date.\n2. **Request the first milestone.** Name the deliverable in the description, and set the payout date a few days after its due date, so the client has time to review.\n3. **Start that stage once it is funded.**\n4. **Request the next milestone** when you deliver the current one, so the next stage is funded before you begin it."
+    },
+    {
+      "id": "a-sensible-structure",
+      "heading": "A structure that works",
+      "body": "A common pattern for a design-and-build job.",
+      "table": {
+        "head": [
+          "Milestone",
+          "Deliverable",
+          "Share of the price",
+          "Review time before payout"
+        ],
+        "rows": [
+          [
+            "1. Discovery",
+            "A written brief and plan",
+            "15%",
+            "2 days"
+          ],
+          [
+            "2. Design",
+            "Approved designs",
+            "30%",
+            "3 days"
+          ],
+          [
+            "3. Build",
+            "A working version to test",
+            "40%",
+            "5 days"
+          ],
+          [
+            "4. Handover",
+            "Final files and fixes",
+            "15%",
+            "3 days"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "when-things-change",
+      "heading": "When the scope changes",
+      "body": "Scope changes are where milestone jobs go wrong. Treat a change as a new milestone with its own payment, not as something to squeeze into an existing one. The client funds the extra work before you do it, and the original stages stay clean.\n\nIf a stage is going to run late, tell the client before its payout date. A client who sees the date approaching with nothing delivered will dispute, reasonably. The simplest fix is for them to do exactly that: the funds stay frozen while you finish, and when you deliver the two of you settle it in your favour."
+    }
+  ],
+  "faq": [
+    {
+      "id": "how-many-milestones",
+      "q": "How many milestones should a job have?",
+      "a": "Enough that no single stage is more than either of you could afford to lose. Three to five suits most projects."
+    },
+    {
+      "id": "does-each-milestone-cost-a-fee",
+      "q": "Is there a fee on each milestone?",
+      "a": "Each is a payment, so each carries the 1% fee. The total is the same 1% of the project."
+    },
+    {
+      "id": "can-the-client-fund-everything-at-once",
+      "q": "Can the client fund the whole project at once?",
+      "a": "Yes, as separate payments with different payout dates. Most clients prefer to fund one stage at a time."
+    },
+    {
+      "id": "what-if-we-disagree-on-a-milestone",
+      "q": "What if we disagree about one milestone?",
+      "a": "Only that payment is affected. The client can dispute it, and you agree a split or bring in a Third Voter. Other milestones are untouched."
+    }
+  ],
+  "actions": [
+    {
+      "label": "Request the first milestone",
+      "href": "/create"
+    },
+    {
+      "label": "For freelancers",
+      "href": "/for/freelancers"
+    }
+  ],
+  "related": [
+    "/for/freelancers",
+    "/for/freelancers/crypto-invoice",
+    "/how-it-works/dispute-resolution"
+  ],
+  "updated": "2026-11-30"
+}

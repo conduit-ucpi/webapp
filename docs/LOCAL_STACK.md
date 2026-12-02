@@ -22,6 +22,9 @@ It uses your `.env.local`, so it talks to the same backend services your dev ser
 - The `caddy` repo checked out beside this one (`../caddy`). The stack reads its `Caddyfile` and
   uses the same Caddy version.
 - A working `.env.local` and installed packages (`npm ci --legacy-peer-deps`).
+- Nothing for the landing pages: the static build fetches them from `conduit-ucpi/site-content`
+  into `content/` (`npm run content`) and brings them up to date on each run. Edits you have made
+  in `content/` are built as they stand. `CONTENT_DIR` points the build at a checkout elsewhere.
 - A network the backend in `.env.local` will answer. The test services accept only allow-listed
   addresses, so a VPN usually has to be off.
 - In the Privy dashboard, `http://localhost:8080` and `http://localhost:3000` among the app's

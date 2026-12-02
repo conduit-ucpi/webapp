@@ -12,6 +12,9 @@
 /.next/
 /out/
 
+# the landing pages: a checkout of conduit-ucpi/site-content (npm run content), never committed here
+/content/
+
 # the local production-layout stack (npm run local:up)
 /.local-stack/
 

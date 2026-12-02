@@ -15,8 +15,9 @@ const path = require('path');
 
 const BASE_URL = 'https://stabledrop.me';
 const PAGES_DIR = path.join(__dirname, '..', 'pages');
-// The landing pages: one file is one page, at the address the file sits at (lib/content).
-const CONTENT_DIR = path.join(__dirname, '..', 'content', 'pages');
+// The landing pages: one file is one page, at the address the file sits at (lib/content). They
+// are fetched from conduit-ucpi/site-content into content/, or read from CONTENT_DIR if set.
+const CONTENT_DIR = path.join(process.env.CONTENT_DIR ? path.resolve(process.env.CONTENT_DIR) : path.join(__dirname, '..', 'content'), 'pages');
 
 /*
  * Every page under pages/ and every content file under content/pages/ goes in, so a new page is
@@ -74,6 +75,11 @@ function contentUnder(dir) {
 // A server build told to leave the content out (CONTENT_PAGES=off, see pages/[...slug].tsx) serves
 // none of these pages and must not need the folder. The static export always lists them.
 const withContent = process.env.STATIC_EXPORT === 'true' || process.env.CONTENT_PAGES !== 'off';
+
+if (withContent && !fs.existsSync(CONTENT_DIR)) {
+  console.error(`The landing pages are not here (${CONTENT_DIR}). Run "npm run content" to fetch them, or point CONTENT_DIR at a checkout.`);
+  process.exit(1);
+}
 
 const contentPages = (withContent ? contentUnder(CONTENT_DIR) : [])
   .map((file) => '/' + path.relative(CONTENT_DIR, file).replace(/\.json$/, '').split(path.sep).join('/'));

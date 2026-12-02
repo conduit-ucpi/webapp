@@ -235,6 +235,9 @@ build_static_site() {
       console.log("export " + name + "=" + (value || ""));
     }
   ')"
+  # The landing pages come from the content repository, as they do for a release. A checkout with
+  # edits that cannot be fast-forwarded is used as it stands: previewing edits is what it is for.
+  scripts/fetch-content.sh || { [ -d "${CONTENT_DIR:-content}/pages" ] && echo "Building with the landing pages as they are on this machine."; } || die "no landing pages to build with (npm run content)"
   NEXT_PUBLIC_API_BASE_URL="$API_URL" NEXT_PUBLIC_APP_URL="$STATIC_URL" NEXT_TELEMETRY_DISABLED=1 scripts/build-static-export.sh
 
   step "Starting the static site"

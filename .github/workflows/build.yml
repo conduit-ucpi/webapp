@@ -253,6 +253,18 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # The landing pages live in conduit-ucpi/site-content, which people outside engineering can
+      # edit. It is public, so this needs no token of its own. What comes from it is read as data
+      # and checked field by field (lib/content/landingPages.ts); nothing in it is ever run.
+      # The server build never fetches it: server images carry no landing pages.
+      - name: Fetch the landing pages
+        if: steps.static_site.outputs.exists == 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: conduit-ucpi/site-content
+          path: content
+          persist-credentials: false
+
       - name: Set up Node for the static site
         if: steps.static_site.outputs.exists == 'false'
         uses: actions/setup-node@v4
@@ -275,6 +287,11 @@ jobs:
           NEXT_PUBLIC_ESCROW_FACTORY_ADDRESS: ${{ vars.CONTRACT_FACTORY_ADDRESS }}
         run: |
           set -euo pipefail
+          echo "Landing pages: conduit-ucpi/site-content at $(git -C content rev-parse --short HEAD)"
+          # ⚠️ FAILS THE RELEASE. The content checks (dead links, copied pages, house wording) run
+          #    against the pages this build is about to publish, whatever passed in their own repo.
+          npm ci --legacy-peer-deps
+          npm run check-content
           scripts/build-static-export.sh
           scripts/static-site-image.sh push
 

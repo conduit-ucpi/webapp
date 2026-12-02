@@ -12,6 +12,8 @@
     "build": "next build",
     "prebuild:static": "npm run prebuild",
     "build:static": "STATIC_EXPORT=true next build",
+    "content": "scripts/fetch-content.sh",
+    "check-content": "jest __tests__/config/landingPages.test.ts __tests__/pages/content-route.test.ts",
     "local": "scripts/local-stack/stack.sh",
     "local:up": "scripts/local-stack/stack.sh up",
     "local:up:api": "scripts/local-stack/stack.sh up api",

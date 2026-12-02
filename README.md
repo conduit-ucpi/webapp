@@ -28,12 +28,20 @@ A Next.js web application for creating and managing time-delayed escrow contract
    # Edit .env.local with your configuration (see Configuration section)
    ```
 
-3. **Start Development Server**
+3. **Fetch the landing pages**
+   ```bash
+   npm run content
+   ```
+   The words on the content pages (`/pricing`, `/for/…`, `/guides/…`) are not in this repo. They
+   live in [conduit-ucpi/site-content](https://github.com/conduit-ucpi/site-content) and are
+   checked out into `content/`, which git ignores here. See `CONTENT_REPO_PLAN.md`.
+
+4. **Start Development Server**
    ```bash
    npm run dev
    ```
 
-4. **Open Browser**
+5. **Open Browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
 ## Tech Stack
@@ -272,6 +280,11 @@ npm run type-check       # TypeScript type checking
 npm run lint             # ESLint
 npm run build            # Production build
 npm start                # Start production server
+
+# The landing pages (conduit-ucpi/site-content, checked out into content/)
+npm run content          # fetch them, or bring the checkout up to date
+npm run check-content    # the checks a content change has to pass
+# CONTENT_DIR=../site-content <command> reads a checkout kept somewhere else
 
 # Production's layout in Docker: static site, Caddy and the server image (docs/LOCAL_STACK.md)
 npm run local            # asks which half you want in containers, then starts it

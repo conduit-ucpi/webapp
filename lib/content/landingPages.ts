@@ -3,7 +3,11 @@ import path from 'path';
 import type { LandingPage } from './types';
 
 /**
- * Reads the landing pages from content/pages/ and refuses any file that is not exactly a page.
+ * Reads the landing pages and refuses any file that is not exactly a page.
+ *
+ * The files are not in this repository. They live in conduit-ucpi/site-content, which people
+ * outside engineering can edit, and are fetched into content/ (npm run content; the release's
+ * static build does its own checkout). CONTENT_DIR points at a checkout kept somewhere else.
  *
  * BUILD TIME ONLY: this uses the filesystem, so it is called from getStaticPaths/getStaticProps,
  * scripts and tests, never from a component. A page component is handed its own page as props,
@@ -15,7 +19,9 @@ import type { LandingPage } from './types';
  *    engineering can put on stabledrop.me.
  */
 
-export const CONTENT_PAGES_DIR = path.join(process.cwd(), 'content', 'pages');
+/** Where the page files are: pages/ of the content checkout (content/, or CONTENT_DIR if set). */
+export const contentPagesDir = (env: NodeJS.ProcessEnv = process.env): string =>
+  path.join(env.CONTENT_DIR ? path.resolve(env.CONTENT_DIR) : path.join(process.cwd(), 'content'), 'pages');
 
 /**
  * Whether this build makes the content pages. Only a server build can be told not to
@@ -164,12 +170,15 @@ function filesUnder(dir: string): string[] {
 }
 
 /** Every landing page, in address order. Throws on the first file that is not a valid page. */
-export function loadLandingPages(dir: string = CONTENT_PAGES_DIR): LandingPage[] {
+export function loadLandingPages(dir: string = contentPagesDir()): LandingPage[] {
+  if (!fs.existsSync(dir)) {
+    throw new Error(`The landing pages are not here (${dir}). They live in conduit-ucpi/site-content: run "npm run content" to fetch them, or point CONTENT_DIR at a checkout.`);
+  }
   return filesUnder(dir)
     .sort()
     .map((file) => {
       const relative = path.relative(dir, file).split(path.sep).join('/');
-      if (!relative.endsWith('.json')) throw new Error(`${relative}: only .json page files belong in content/pages`);
+      if (!relative.endsWith('.json')) throw new Error(`${relative}: only .json page files belong in pages/`);
       const segments = relative.slice(0, -'.json'.length).split('/');
       const bad = segments.find((s) => !SEGMENT.test(s));
       if (bad !== undefined) throw new Error(`${relative}: "${bad}" cannot be part of an address (lower-case letters, digits and hyphens only)`);
@@ -186,7 +195,7 @@ export function assertNoRouteCollisions(pages: LandingPage[], pagesDir: string):
     const taken = ['.tsx', '.ts', '.jsx', '.js', '/index.tsx', '/index.ts', '/index.jsx', '/index.js']
       .map((suffix) => path.join(pagesDir, `${page.path}${suffix}`))
       .find((file) => fs.existsSync(file));
-    if (taken) throw new Error(`content/pages${page.path}.json: ${page.path} is already a page of the app (${path.relative(path.dirname(pagesDir), taken)})`);
-    if (page.path === '/api' || page.path.startsWith('/api/')) throw new Error(`content/pages${page.path}.json: /api belongs to the API`);
+    if (taken) throw new Error(`pages${page.path}.json: ${page.path} is already a page of the app (${path.relative(path.dirname(pagesDir), taken)})`);
+    if (page.path === '/api' || page.path.startsWith('/api/')) throw new Error(`pages${page.path}.json: /api belongs to the API`);
   }
 }

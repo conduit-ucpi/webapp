@@ -11,10 +11,9 @@ import {
   PROOF_POINTS,
   SOURCE_URL,
 } from '@/components/landing-test/content';
-import path from 'path';
 import { loadLandingPages } from '@/lib/content/landingPages';
 
-const LANDING_PAGES = loadLandingPages(path.join(__dirname, '../../content/pages'));
+const LANDING_PAGES = loadLandingPages();
 
 /*
  * The homepage (components/home/HomeBody): what it has to say and every button it has to carry.

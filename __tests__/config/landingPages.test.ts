@@ -1,7 +1,11 @@
 /**
- * The search landing pages (content/pages) are data, so the mistakes they can make are data
- * mistakes: two pages chasing the same search, a link to a page that does not exist, a file at an
- * address the app already owns, or a sentence that calls our own service escrow.
+ * The search landing pages are data, so the mistakes they can make are data mistakes: two pages
+ * chasing the same search, a link to a page that does not exist, a file at an address the app
+ * already owns, or a sentence that calls our own service escrow.
+ *
+ * The pages are kept in conduit-ucpi/site-content and fetched into content/ (npm run content).
+ * This file is run in three places (npm run check-content): here, on every pull request to that
+ * repository, and by the release's static build before it builds.
  *
  * The shape of a file, and what a link may be, is the loader's job (lib/content/landingPages.ts,
  * tested in __tests__/lib/content-landingPages.test.ts): a file that fails there never gets here.
@@ -13,7 +17,7 @@ import { landingStructuredData } from '@/components/landing-pages/LandingPageVie
 import { faqEn } from '@/config/faq/en';
 
 const PAGES_DIR = path.join(__dirname, '../../pages');
-const LANDING_PAGES = loadLandingPages(path.join(__dirname, '../../content/pages'));
+const LANDING_PAGES = loadLandingPages();
 const LANDING_PATHS = new Set(LANDING_PAGES.map((p) => p.path));
 const LINK = /\]\(([^)\s]+)\)/g;
 

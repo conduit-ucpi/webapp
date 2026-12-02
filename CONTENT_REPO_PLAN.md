@@ -9,8 +9,8 @@ anything a user is asked to sign.
 | Step | State |
 |---|---|
 | 1. A page is a file, not code | Released: cherry-v39.03.4 / cloudflareRelease-v39.03.4 |
-| 1a. Separate the builds | In this repo, not yet released |
-| 2. Move the files to their own repo | Not started |
+| 1a. Separate the builds | Released: cherry-v39.03.5 / cloudflareRelease-v39.03.5 |
+| 2. Move the files to their own repo | Done in both repos; takes effect at the next cherry release |
 | 3. Content gets its own publish lane | Not started |
 | 4. The editing screen | Not started |
 | 5. Widen it | Not started |
@@ -45,7 +45,8 @@ Alternatives considered and set aside:
 
 ## Step 1: a page is a file, not code (this repo, no visible change)
 
-- Each landing page is one JSON file under `content/pages/`. Its address is its location:
+- Each landing page is one JSON file under `content/pages/` (since step 2, a checkout of the
+  content repo). Its address is its location:
   `content/pages/for/merchants/stop-chargebacks.json` is `/for/merchants/stop-chargebacks`.
 - `lib/content/landingPages.ts` reads and validates them at build time. An invalid file fails the
   build, naming the file and the field.
@@ -99,18 +100,39 @@ test host would need re-routing. Instead:
 
 ## Step 2: move the files to their own repo
 
-- New repo (working name `conduit-ucpi/site-content`) holding `pages/**.json`, and later the FAQ
-  and images.
-- The static build (`build-static`) fetches it into `content/` before `next build`. The server
-  build does not: it is built without the content pages (step 1a). The loader takes the directory
-  from `CONTENT_DIR`, so a local checkout works the same way.
-- The content tests move to run in the content repo's own pull requests as well, so an editor
-  sees a failure before merging, not at the next site build.
+The pages live in [conduit-ucpi/site-content](https://github.com/conduit-ucpi/site-content)
+(public), as `pages/**.json`. They are no longer in this repo: `content/` is git-ignored and is a
+checkout of that one.
+
+- **Public on purpose.** Everything in it is published anyway, the static build can fetch it with
+  no token (so that job still names no secret), and required reviewers on a publish only work on
+  public repos on our GitHub plan. The cost: drafts and pull requests are visible before release.
+- **The static build** (`build-static`) checks it out into `content/`, runs the content checks
+  (`npm run check-content`) and then builds. A failing check stops the release before the box
+  deploy. The job logs the content commit it built from.
+- **The server build** never fetches it (step 1a).
+- **Developers** run `npm run content` once (`scripts/fetch-content.sh`); the local stack does it
+  for them. `CONTENT_DIR` points the loader, the sitemap and the tests at a checkout elsewhere.
+- **The content repo checks its own pull requests**: a workflow there checks out this repo's
+  `main` and runs the same two test files, with no secret and a read-only token. It is a courtesy
+  to the editor; the static build's own run is the gate.
+- **Its main branch is protected**: a pull request, the check passing, and the owner's approval
+  (CODEOWNERS). Admins can still push directly.
 - Images, when they arrive: PNG, JPEG or WebP only (an SVG can carry script).
+
+Not changed by this step, and the reason step 3 exists:
+
+- A content change still reaches the site only through a cherry release and a Cloudflare release.
+- A cherry release whose commit already has a stored static site does not rebuild it, so
+  re-running a release does not pick up newer content. Content needs a new commit here until the
+  content lane exists.
+- The content check runs against this repo's `main`, not the commit that is live.
 
 ## Step 3: content gets its own publish lane
 
 - Today a static publish needs a `cherry` release with required reviewers. A typo fix should not.
+- The stored static site is named by app commit alone (`cherry-<sha>`). The content lane has to
+  name its builds by app commit and content commit, or it would overwrite what a rollback needs.
 - New workflow: a merge to the content repo's main branch rebuilds the static site from the
   **app commit that is live** plus the new content and publishes it to Cloudflare Pages. Never
   the latest `main`: a wording fix must not ship unreleased app code.

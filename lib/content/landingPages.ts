@@ -17,6 +17,13 @@ import type { LandingPage } from './types';
 
 export const CONTENT_PAGES_DIR = path.join(process.cwd(), 'content', 'pages');
 
+/**
+ * Whether this build makes the content pages. Only a server build can be told not to
+ * (CONTENT_PAGES=off): see pages/[...slug].tsx for why every released server image is.
+ */
+export const buildsContentPages = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  env.STATIC_EXPORT === 'true' || env.CONTENT_PAGES !== 'off';
+
 const SEGMENT = /^[a-z0-9-]+$/;
 const MARKDOWN_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 

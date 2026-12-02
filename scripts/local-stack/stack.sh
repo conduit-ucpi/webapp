@@ -175,6 +175,7 @@ mkdir -p "$STACK" out
 # anything new and not ignored, so node_modules, .next, out and .env.local stay out of it.
 # .env.local is mounted for the build to read and removed from the result. .git is mounted
 # read-only because the build reads the terms' version from the history (next.config.js).
+# CONTENT_PAGES=off, as a cherry release sets it: the server image carries no landing pages.
 build_server_image() {
   step "Server bundle (built on Linux, as the release builds it)"
   rm -rf "$STACK/server"
@@ -189,6 +190,7 @@ build_server_image() {
         -v stabledrop-local-npm-cache:/root/.npm \
         -e NEXT_PUBLIC_API_BASE_URL= \
         -e NEXT_PUBLIC_APP_URL="$STATIC_URL" \
+        -e CONTENT_PAGES=off \
         -e NEXT_TELEMETRY_DISABLED=1 \
         node:26 bash -euo pipefail -c '
           cd /work && tar -xf -

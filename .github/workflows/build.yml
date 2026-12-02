@@ -171,6 +171,13 @@ jobs:
           COINBASE_PROJECT_ID: ${{ vars.COINBASE_PROJECT_ID }}
           COINBASE_API_KEY_ID: ${{ secrets.COINBASE_API_KEY_ID }}
           COINBASE_API_KEY_SECRET: ${{ secrets.COINBASE_API_KEY_SECRET }}
+          # The landing pages (content/pages) belong to the static site. Every server image is
+          # built without them: nobody is meant to read the site from a box, and a content change
+          # must never need a server build (CONTENT_REPO_PLAN.md). That includes the test box, so
+          # test.conduit-ucpi.com has the app's pages and the API but answers 404 for /pricing and
+          # the rest. The static build is checked before a release with `npm run local:up`
+          # (docs/LOCAL_STACK.md).
+          CONTENT_PAGES: 'off'
         run: scripts/build-server-bundle.sh
 
       - name: Build and push image
@@ -188,21 +195,56 @@ jobs:
               --tag ghcr.io/${{ env.REPO_LOWER }}:${{ env.IMAGE_TAG }} \
               .
 
-      # ── The static site for Cloudflare: cherry builds it, the Cloudflare release only publishes it ──
-      #
-      # Stored as ghcr.io/<repo>-static:cherry-<sha> (scripts/static-site-image.sh). A
-      # cloudflareRelease-* tag on the same commit deploys exactly that and builds nothing.
-      #
-      # ⚠️ BEFORE THE BOX DEPLOY, AND IT FAILS THE RELEASE. It is the only way a client reaches
-      #    Cloudflare now, so a cherry release that could not make one must say so — before it
-      #    has changed webapp-prod, not after.
-      #
-      # ⚠️ ITS SETTINGS ARE THIS (cherry) ENVIRONMENT'S, not github-pages': a job reads only its own
-      #    environment's vars. NEXT_PUBLIC_API_BASE_URL and PAGES_BASE_PATH are repository-level,
-      #    so both environments see the same ones.
+  # ── The static site for Cloudflare: cherry builds it, the Cloudflare release only publishes it ──
+  #
+  # Stored as ghcr.io/<repo>-static:cherry-<sha> (scripts/static-site-image.sh). A
+  # cloudflareRelease-* tag on the same commit deploys exactly that and builds nothing.
+  #
+  # ⚠️ A JOB OF ITS OWN, AND IT NAMES NO SECRET. The static site is public files built from public
+  #    settings, and it is the build that will read the content repository, which people outside
+  #    engineering can write to (CONTENT_REPO_PLAN.md). The server build beside it is handed
+  #    production secrets. Keeping the two in separate jobs is what keeps outside-editable input
+  #    and those secrets apart: a job only receives the secrets its own steps name. Do not add a
+  #    `secrets.` reference here other than the registry login.
+  #
+  # ⚠️ THE BOX DEPLOY WAITS FOR IT (`needs:` on deploy). It is the only way a client reaches
+  #    Cloudflare, so a cherry release that could not make one must say so before it has changed
+  #    webapp-prod, not after.
+  #
+  # ⚠️ ITS SETTINGS ARE THE cherry ENVIRONMENT'S, not github-pages': a job reads only its own
+  #    environment's vars. NEXT_PUBLIC_API_BASE_URL and PAGES_BASE_PATH are repository-level,
+  #    so both environments see the same ones.
+  build-static:
+    if: startsWith(github.ref, 'refs/tags/cherry')
+    runs-on: ubuntu-latest
+    environment: cherry
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The bundle stamps itself with the tag (scripts/build-static-export.sh, git describe).
+          fetch-depth: 0
+
+      - name: Name this commit's static site
+        run: |
+          echo "REPO_LOWER=$(echo ${{ github.repository }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+          echo "IMAGE_TAG=cherry-${GITHUB_SHA::8}" >> $GITHUB_ENV
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Is this commit's static site already built?
         id: static_site
-        if: startsWith(github.ref, 'refs/tags/cherry')
         run: |
           if scripts/static-site-image.sh exists; then
             echo "This commit's static site is already stored; nothing to build."
@@ -212,13 +254,13 @@ jobs:
           fi
 
       - name: Set up Node for the static site
-        if: startsWith(github.ref, 'refs/tags/cherry') && steps.static_site.outputs.exists == 'false'
+        if: steps.static_site.outputs.exists == 'false'
         uses: actions/setup-node@v4
         with:
           node-version: '26'
 
       - name: Build and store the static site for Cloudflare
-        if: startsWith(github.ref, 'refs/tags/cherry') && steps.static_site.outputs.exists == 'false'
+        if: steps.static_site.outputs.exists == 'false'
         env:
           NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
           NEXT_PUBLIC_BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
@@ -236,15 +278,22 @@ jobs:
           scripts/build-static-export.sh
           scripts/static-site-image.sh push
 
-      # Deploy step
-
   # The server image goes to the box through the standard deploy: conduit-ucpi/deploy, pinned by
   # commit. The box runs only its stabledrop-deploy script for this key, and only this
   # environment's own build (test-<sha> / cherry-<sha>, its .conf's TAG_PREFIX). Secrets reach the
   # container through an env file on stdin, never a command line or a file left on either machine.
   # NAME= is passed empty when unset, exactly as the old `-e NAME=${{ ... }}` did.
+  #
+  # It waits for the static site as well as the image. On a test or production tag there is no
+  # static site job (it is skipped), and a skipped job would skip this one too unless the
+  # condition says otherwise: so it runs when the image was built and the static site either
+  # succeeded or was never due.
   deploy:
-    needs: build
+    needs: [build, build-static]
+    if: >-
+      !cancelled() &&
+      needs.build.result == 'success' &&
+      (needs.build-static.result == 'success' || needs.build-static.result == 'skipped')
     uses: conduit-ucpi/deploy/.github/workflows/deploy.yml@7ee40498cd11df9224943df43c3459bf47cd7747
     permissions:
       contents: read

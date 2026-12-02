@@ -4,7 +4,19 @@
 the engineering team can edit, without being able to affect the app, a signed-in user's session or
 anything a user is asked to sign.
 
-**Status (2 Dec 2026):** step 1 done in this repo, not yet released. Steps 2 to 5 not started.
+**Status (2 Dec 2026):**
+
+| Step | State |
+|---|---|
+| 1. A page is a file, not code | Released: cherry-v39.03.4 / cloudflareRelease-v39.03.4 |
+| 1a. Separate the builds | In this repo, not yet released |
+| 2. Move the files to their own repo | Not started |
+| 3. Content gets its own publish lane | Not started |
+| 4. The editing screen | Not started |
+| 5. Widen it | Not started |
+
+**The requirement that shapes the order:** staff must be able to release a content change without
+a server build. So the server has to stop carrying the content before the content moves out.
 
 ## The rule that makes it safe
 
@@ -49,13 +61,49 @@ Validation in the loader:
 - every link, in a field or inside Markdown, is site-relative (`/…`), `https://…` or `mailto:…`;
 - no file sits at an address a real page file already owns.
 
+## Step 1a: separate the builds (this repo)
+
+Until now one job built the server image and then the static site. Two things change.
+
+**The static site is built by a job of its own** (`build-static` in `.github/workflows/build.yml`).
+
+- It names no secret except the registry login. It is the job that will read the content repo,
+  which people outside engineering can write to; the server build beside it is handed production
+  secrets. Separate jobs keep the two apart, because a job only receives the secrets it names.
+- The box deploy waits for it as well as for the server image, so a cherry release that cannot
+  make a static site still stops before it changes webapp-prod.
+- The Cloudflare release is unchanged: it publishes what cherry stored and builds nothing.
+
+**Every server image is built without the content pages** (`CONTENT_PAGES=off`), test and
+production alike.
+
+- With it, `pages/[...slug].tsx` makes no pages and never opens `content/`, and the sitemap
+  script leaves them out. `__tests__/pages/content-route.test.ts` holds it to reading no file.
+- So a content change never needs a server build, and the server build will not depend on the
+  content repo once the files move there.
+- Visible effect: the boxes' own copies of the landing pages go. `api.conduit-ucpi.com/pricing`
+  and `test.conduit-ucpi.com/pricing` answer 404, as do the other landing pages there. Nobody is
+  meant to read the site from a box; `stabledrop.me` is the site. App pages and the API on both
+  are unaffected.
+- The static export ignores the setting.
+
+**There is no static site for the test environment, on purpose** (decided 2 Dec 2026). A `test`
+tag builds and deploys the server only. Giving test its own static site was looked at and set
+aside: the test API refuses a CI build's request for its config (it answers allow-listed
+addresses only), the standard deploy ships one container per repo per environment, and Caddy's
+test host would need re-routing. Instead:
+
+- the static build is checked before a release on the local stack (`npm run local:up`,
+  docs/LOCAL_STACK.md), which runs the release's own build scripts;
+- content previews will come from the content lane as Cloudflare preview links (step 4).
+
 ## Step 2: move the files to their own repo
 
 - New repo (working name `conduit-ucpi/site-content`) holding `pages/**.json`, and later the FAQ
   and images.
-- The webapp build fetches it into `content/` before `next build`, in both lanes of
-  `.github/workflows/build.yml`. The loader takes the directory from `CONTENT_DIR`, so a local
-  checkout works the same way.
+- The static build (`build-static`) fetches it into `content/` before `next build`. The server
+  build does not: it is built without the content pages (step 1a). The loader takes the directory
+  from `CONTENT_DIR`, so a local checkout works the same way.
 - The content tests move to run in the content repo's own pull requests as well, so an editor
   sees a failure before merging, not at the next site build.
 - Images, when they arrive: PNG, JPEG or WebP only (an SVG can carry script).
@@ -64,9 +112,13 @@ Validation in the loader:
 
 - Today a static publish needs a `cherry` release with required reviewers. A typo fix should not.
 - New workflow: a merge to the content repo's main branch rebuilds the static site from the
-  **last released app commit** plus the new content and publishes it to Cloudflare Pages.
-- The approval gate for content becomes pull-request review on the content repo.
-- The box's own copy of the pages lags until the next app release. Nothing user-facing reads it.
+  **app commit that is live** plus the new content and publishes it to Cloudflare Pages. Never
+  the latest `main`: a wording fix must not ship unreleased app code.
+- It uses production's public settings and the Cloudflare publish token, and nothing else.
+- The approval gate for content becomes pull-request review on the content repo, so that staff
+  can release without the owner approving each publish. The Cloudflare publish sits behind an
+  approval today (`github-pages` environment); the content lane needs its own rule.
+- No server image is built and nothing on the box changes.
 
 ## Step 4: the editing screen
 

@@ -69,7 +69,7 @@ rules; it does not show that half will work once released. Only `local:up` does.
 The same:
 
 - The server image comes from the real `Dockerfile` and `scripts/build-server-bundle.sh`, built on
-  Linux.
+  Linux, and without the landing pages (`CONTENT_PAGES=off`), as a cherry release builds it.
 - The static site comes from `scripts/build-static-export.sh`.
 - Caddy's rules are lifted from the production `Caddyfile` at start-up, not copied by hand
   (`scripts/local-stack/api-caddyfile.py`). Change the production file, run the command again, and

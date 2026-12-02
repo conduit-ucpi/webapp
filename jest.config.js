@@ -33,7 +33,10 @@ const customJestConfig = {
   // .next/standalone. next/jest keeps .next out of the test paths but not out of the haste
   // module map, so after a local build every `@conduit-ucpi/whitelabel-sdk` lookup finds two
   // packages and the suite refuses to run. Keep the build out of the map.
-  modulePathIgnorePatterns: ['<rootDir>/.next/'],
+  // Build output holds copies of this repo (package.json, __mocks__), which Jest would otherwise
+  // take for second packages of the same name. .local-stack/ is the local stack's server build
+  // (npm run local:up); out/ is the static export.
+  modulePathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/.local-stack/', '<rootDir>/out/'],
   // Increase timeout for Web3Auth crypto operations
   testTimeout: 30000,
   // Reduce concurrent workers to prevent crypto conflicts

@@ -71,7 +71,11 @@ function contentUnder(dir) {
   });
 }
 
-const contentPages = contentUnder(CONTENT_DIR)
+// A server build told to leave the content out (CONTENT_PAGES=off, see pages/[...slug].tsx) serves
+// none of these pages and must not need the folder. The static export always lists them.
+const withContent = process.env.STATIC_EXPORT === 'true' || process.env.CONTENT_PAGES !== 'off';
+
+const contentPages = (withContent ? contentUnder(CONTENT_DIR) : [])
   .map((file) => '/' + path.relative(CONTENT_DIR, file).replace(/\.json$/, '').split(path.sep).join('/'));
 
 const staticPages = pagesUnder(PAGES_DIR)

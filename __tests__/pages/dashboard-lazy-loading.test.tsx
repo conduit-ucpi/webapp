@@ -62,13 +62,6 @@ jest.mock('@/components/dashboard/EnhancedDashboard', () => {
   };
 });
 
-// Mock DashboardTour
-jest.mock('@/components/onboarding/DashboardTour', () => {
-  return function MockDashboardTour() {
-    return null;
-  };
-});
-
 // Mock ConnectWalletEmbedded
 jest.mock('@/components/auth/ConnectWalletEmbedded', () => {
   return function MockConnectWalletEmbedded() {

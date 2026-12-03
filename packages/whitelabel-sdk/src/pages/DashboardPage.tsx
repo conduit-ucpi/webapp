@@ -8,7 +8,6 @@ import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import ExpandableHash from '@/components/ui/ExpandableHash';
 import { useWalletAddress } from '@/hooks/useWalletAddress';
-import DashboardTour from '@/components/onboarding/DashboardTour';
 import { btnPrimary } from '@/utils/landingStyles';
 import { useT } from '../i18n';
 
@@ -206,7 +205,7 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
         {/* Header */}
         <section className="flex items-center" aria-label={t('dashboardPage.dashboardHeader')}>
           <div className="max-w-5xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-10 lg:pb-12 w-full">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6" data-tour="dashboard-header">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
               <div>
                 <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-3">{t('dashboardPage.dashboard')}</p>
                 <h1
@@ -218,7 +217,7 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
                 >{t('dashboardPage.manageEscrowContractsAnd')}</p>
               </div>
 
-              <Link href="/create" data-tour="create-button">
+              <Link href="/create">
                 <button className={btnPrimary}>{t('dashboardPage.requestPayment')}</button>
               </Link>
             </div>
@@ -230,7 +229,7 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
           className="border-t border-secondary-100 dark:border-secondary-800"
           aria-label={t('dashboardPage.wallet')}
         >
-          <div className="max-w-5xl mx-auto px-6 sm:px-8 py-4" data-tour="wallet-section">
+          <div className="max-w-5xl mx-auto px-6 sm:px-8 py-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex-1 min-w-0">
@@ -284,7 +283,6 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
           </div>
         </section>
 
-        <DashboardTour />
       </div>
     </>
   );

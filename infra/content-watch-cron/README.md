@@ -18,7 +18,7 @@ Cloudflare dashboard → Workers & Pages → `stabledrop-content-watch` → Logs
 
 ```
 cd infra/content-watch-cron
-node test.mjs
+node check.mjs
 npx wrangler deploy
 npx wrangler secret put GITHUB_TOKEN     # only the first time, or when the token is replaced
 ```

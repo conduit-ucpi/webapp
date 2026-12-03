@@ -563,12 +563,14 @@ export const es: Catalogue = {
   'enhancedDashboard.active': 'Activos',
   'enhancedDashboard.pending': 'Pendientes',
   'enhancedDashboard.completed': 'Completados',
-  'enhancedDashboard.totalValue': 'Valor total',
+  'enhancedDashboard.comingToYou': 'En camino hacia ti',
+  'enhancedDashboard.comingToYouSub': 'Pagado y retenido para ti, antes de comisiones',
+  'enhancedDashboard.paidByYou': 'Pagado por ti, aún retenido',
+  'enhancedDashboard.paidByYouSub': 'Aún puedes disputar estos pagos',
+  'enhancedDashboard.plusInDispute': 'más {amount} en disputa',
   'enhancedDashboard.searchPaymentAgreements': 'Buscar acuerdos de pago...',
 
 
-  'tourProvider.skipTour': 'Saltar el recorrido',
-  'tourProvider.back': 'Atrás',
 
   'transactionWalkthrough.letSCreateA': 'Vamos a crear una solicitud de pago de ejemplo',
   'transactionWalkthrough.weLlCreateA':
@@ -999,13 +1001,11 @@ export const es: Catalogue = {
   'enhancedDashboard.demo2Description': 'Paquete de diseño de logo e identidad de marca',
   'enhancedDashboard.demo3Description': 'Creación de contenido para redes sociales: 10 publicaciones',
   'enhancedDashboard.demo3Product': 'Contenido para redes sociales',
-  'tourProvider.stepOf': '{current} de {total}',
-  'tourProvider.finish': 'Finalizar',
-  'tourProvider.next': 'Siguiente',
 
   // create-chrome
   'amount.testExplainer': 'Una transacción real de {token} por {amount} {token}, para que veas todo el flujo de principio a fin antes de comprometerte con un monto real.',
   'amount.startsAt': 'Las solicitudes de pago empiezan en {min}.',
+  'amount.paymentsStartAt': 'Los pagos empiezan en {min}.',
   'amount.justTrying': '¿Solo quieres probar? {button}',
   'amount.rateUnavailableFor': 'Tipo de cambio no disponible para {token}. Ingresa el monto en {token} directamente.',
   'wizard.stepOf': 'Paso {current} de {total}',

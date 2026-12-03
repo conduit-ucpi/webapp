@@ -290,8 +290,9 @@ describe('EnhancedDashboard - Lazy Loading', () => {
   // output. The dashboard stats are derived directly from the transform:
   //   - "Active"  = deployed contracts (have contractAddress) with status ACTIVE
   //   - "Pending" = items without chainAddress (the pending branch)
-  //   - "Total Value" = sum of transformed `amount` (parseFloat of
-  //                     blockchainAmount || contract.amount)
+  //   - "Coming to you" = the deployed ACTIVE contract's amount (parseFloat of
+  //                       blockchainAmount || contract.amount) when the signed-in wallet is its
+  //                       seller; the unpaid request is not money and is not counted
   // If the refactor scrambles the branch selection or the amount mapping, the
   // rendered stats change and this test fails.
   it('transforms the combined-contracts payload into the correct unified stats', async () => {
@@ -302,6 +303,7 @@ describe('EnhancedDashboard - Lazy Loading', () => {
         contract: {
           id: 'deployed-1',
           chainAddress: '0xdeployed',
+          sellerAddress: '0x1234567890123456789012345678901234567890',
           sellerEmail: 'seller@example.com',
           buyerEmail: 'buyer@example.com',
           amount: '1000000', // contract.amount fallback (ignored when blockchainAmount set)
@@ -332,7 +334,7 @@ describe('EnhancedDashboard - Lazy Loading', () => {
     });
 
     mockUseAuth.mockReturnValue({
-      user: null,
+      user: { walletAddress: '0x1234567890123456789012345678901234567890' },
       isLoading: false,
       isConnected: true,
       isAuthenticated: false,
@@ -387,11 +389,11 @@ describe('EnhancedDashboard - Lazy Loading', () => {
     // Pending card = 1 (the item with no chainAddress).
     expect(statValueFor('Pending')).toBe('1');
 
-    // Total Value = blockchainAmount (2000000) + contract.amount (500000) = 2500000 microUSDC.
-    // Assert against the same formatter the component uses so we lock the
-    // numeric transform without hard-coding the currency display format.
+    // Coming to you = blockchainAmount (2000000), in the contract's own token. The pending request
+    // (500000) has not been paid, so it is in neither money card. There is no "Total Value".
     const { displayCurrency } = require('@/utils/validation');
-    const expectedTotal = displayCurrency(2500000, 'microUSDC');
-    expect(screen.getByText(expectedTotal)).toBeInTheDocument();
+    expect(statValueFor('Coming to you')).toBe(`${displayCurrency(2000000, 'microUSDC')} USDC`);
+    expect(statValueFor('Paid by you, still held')).toBe(displayCurrency(0, 'microUSDC'));
+    expect(screen.queryByText('Total Value')).toBeNull();
   });
 });

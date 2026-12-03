@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/components/auth';
 import { Contract, PendingContract } from '@/types';
+import { formatTokenAmounts, heldTotals } from '@/lib/heldTotals';
 import { transformCombinedContracts } from '@/hooks/useCombinedContracts';
 import Button from '@/components/ui/Button';
 import StatsCard from '@/components/ui/StatsCard';
@@ -324,8 +325,6 @@ export default function EnhancedDashboard() {
       'contractAddress' in c && (c.status === 'CLAIMED' || c.status === 'RESOLVED')
     ).length;
     
-    const totalValue = allContracts.reduce((sum, c) => sum + (c.amount || 0), 0);
-    
     const actionNeededCount = allContracts.filter(c => {
       // Use backend-provided CTA variant only (case-insensitive)
       return c.ctaVariant?.toLowerCase() === 'action';
@@ -335,10 +334,21 @@ export default function EnhancedDashboard() {
       active: activeCount,
       pending: pendingCount,
       completed: completedCount,
-      totalValue,
       actionNeeded: actionNeededCount
     };
   }, [allContracts, user]);
+
+  // The two money figures: exact sums of what contracts hold now, per token (lib/heldTotals.ts).
+  const money = useMemo(() => {
+    const totals = heldTotals(allContracts, user?.walletAddress);
+    const format = (amounts: Record<string, number>) => formatTokenAmounts(amounts, (value) => displayCurrency(value, 'microUSDC'), '');
+    return {
+      coming: format(totals.comingToYou) || displayCurrency(0, 'microUSDC'),
+      comingInDispute: format(totals.comingInDispute),
+      paid: format(totals.paidByYou) || displayCurrency(0, 'microUSDC'),
+      paidInDispute: format(totals.paidInDispute),
+    };
+  }, [allContracts, user?.walletAddress]);
 
   // Filter contracts based on active tab and search
   const filteredContracts = useMemo(() => {
@@ -506,8 +516,23 @@ export default function EnhancedDashboard() {
         </div>
       )}
 
-      {/* Stats Cards - Mobile responsive grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" data-tour="stats-cards">
+      {/* Money held now, by direction. Exact figures only: see lib/heldTotals.ts for what is left
+          out and why (no single total, no guessed share of a dispute). */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-testid="money-cards">
+        <StatsCard
+          title={t('enhancedDashboard.comingToYou')}
+          value={money.coming}
+          sub={[t('enhancedDashboard.comingToYouSub'), money.comingInDispute && t('enhancedDashboard.plusInDispute', { amount: money.comingInDispute })].filter(Boolean).join(' · ')}
+        />
+        <StatsCard
+          title={t('enhancedDashboard.paidByYou')}
+          value={money.paid}
+          sub={[t('enhancedDashboard.paidByYouSub'), money.paidInDispute && t('enhancedDashboard.plusInDispute', { amount: money.paidInDispute })].filter(Boolean).join(' · ')}
+        />
+      </div>
+
+      {/* Counts */}
+      <div className="grid grid-cols-3 gap-4 mb-8">
         <StatsCard
           title={t('enhancedDashboard.active')}
           value={stats.active}
@@ -541,22 +566,10 @@ export default function EnhancedDashboard() {
             </svg>
           }
         />
-        <StatsCard
-          title={t('enhancedDashboard.totalValue')}
-          value={displayCurrency(stats.totalValue, 'microUSDC')}
-          icon={
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          }
-          className="col-span-2 lg:col-span-1"
-        />
       </div>
 
       {/* Search Bar - Mobile optimized */}
-      <div className="mb-6" data-tour="search-bar">
+      <div className="mb-6">
         <div className="relative">
           <input
             type="text"
@@ -620,7 +633,7 @@ export default function EnhancedDashboard() {
       </div>
 
       {/* Tabs */}
-      <div data-tour="filter-tabs">
+      <div>
         <Tabs
           tabs={tabs}
           activeTab={activeTab}

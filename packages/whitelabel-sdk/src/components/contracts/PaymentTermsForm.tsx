@@ -32,7 +32,8 @@ interface PaymentTermsFormProps {
   onArbiterChange?: (value: string) => void;
   /**
    * The fee and "you receive" guidance under the amount — the SELLER's view. Off where the
-   * person filling this in is the payer and the fee is quoted separately (/pay).
+   * person filling this in is the payer and the fee is quoted separately (/pay): they still get
+   * the limits and the free-test button (AmountGuidance's `payer`).
    */
   showFeeGuidance?: boolean;
   /** Headings over the two amount fields; the seller's wording when omitted. */
@@ -107,13 +108,14 @@ export default function PaymentTermsForm({
           </p>
         )}
 
-        {showFeeGuidance && (
-          <AmountGuidance
-            amount={amount}
-            tokenSymbol={tokenSymbol}
-            onUseTestAmount={() => onAmountChange(String(TEST_AMOUNT))}
-          />
-        )}
+        {/* Seller and payer both get the limits and the free-test button; only the seller gets
+            the fee and "you receive" figures. */}
+        <AmountGuidance
+          amount={amount}
+          tokenSymbol={tokenSymbol}
+          payer={!showFeeGuidance}
+          onUseTestAmount={() => onAmountChange(String(TEST_AMOUNT))}
+        />
       </div>
 
       <div className="rounded-xl border border-secondary-200 dark:border-secondary-700 p-4">

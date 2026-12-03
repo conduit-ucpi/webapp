@@ -5,7 +5,6 @@ import Layout from '@/components/layout/Layout';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
-import { TourProvider } from '@/components/onboarding/TourProvider';
 import FarcasterReady from '@/components/farcaster/FarcasterReady';
 import CookieConsent from '@/components/consent/CookieConsent';
 import FeedbackButton from '@/components/feedback/FeedbackButton';
@@ -73,18 +72,16 @@ export default function ClientOnlyApp({ Component, pageProps }: ClientOnlyAppPro
                 <SimpleAuthProvider children={
                     <NavigationProvider children={
                       <ToastProvider children={
-                        <TourProvider children={
-                          <>
-                            <Layout children={
-                              <Component {...pageProps} />
-                            } />
-                            {/* Outside Layout on purpose: every page has it, whichever layout branch it takes. */}
-                            {/* Not in the recorder window, which is itself part of reporting a problem. */}
-                            {router.pathname !== RECORDER_WINDOW_PATH && <FeedbackButton />}
-                            {/* Nor in Shopify's admin iframe. */}
-                            {router.pathname !== RECORDER_WINDOW_PATH && router.pathname !== '/shopify/embedded' && <ZipchatWidget />}
+                        <>
+                          <Layout children={
+                            <Component {...pageProps} />
+                          } />
+                          {/* Outside Layout on purpose: every page has it, whichever layout branch it takes. */}
+                          {/* Not in the recorder window, which is itself part of reporting a problem. */}
+                          {router.pathname !== RECORDER_WINDOW_PATH && <FeedbackButton />}
+                          {/* Nor in Shopify's admin iframe. */}
+                          {router.pathname !== RECORDER_WINDOW_PATH && router.pathname !== '/shopify/embedded' && <ZipchatWidget />}
                           </>
-                        } />
                       } />
                     } />
                   } />

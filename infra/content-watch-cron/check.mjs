@@ -1,4 +1,4 @@
-// node test.mjs — the worker's decisions, with the network faked.
+// node check.mjs — the worker's decisions, with the network faked.
 import assert from 'node:assert/strict';
 import { tick } from './src/index.js';
 

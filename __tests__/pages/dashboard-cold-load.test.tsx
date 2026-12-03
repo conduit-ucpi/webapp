@@ -60,12 +60,6 @@ jest.mock('@/components/auth/ConnectWalletEmbedded', () => {
   };
 });
 
-jest.mock('@/components/onboarding/DashboardTour', () => {
-  return function MockDashboardTour() {
-    return null;
-  };
-});
-
 jest.mock('@/components/ui/ExpandableHash', () => {
   return function MockExpandableHash({ hash }: { hash: string }) {
     return <span data-testid="expandable-hash">{hash}</span>;

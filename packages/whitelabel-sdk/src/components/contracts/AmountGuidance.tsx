@@ -6,6 +6,12 @@ interface AmountGuidanceProps {
   amount: string;
   onUseTestAmount: () => void;
   tokenSymbol?: string;
+  /**
+   * The person typing is the one PAYING (/pay), not the seller. They get the same limits and the
+   * same free-test button, but no fee or "you receive" figures: those are the seller's, and the
+   * payer is quoted separately before they pay.
+   */
+  payer?: boolean;
 }
 
 /**
@@ -18,6 +24,7 @@ export default function AmountGuidance({
   amount,
   onUseTestAmount,
   tokenSymbol = 'USDC',
+  payer = false,
 }: AmountGuidanceProps) {
   const t = useT();
   const parsed = parseAmount(amount);
@@ -26,7 +33,7 @@ export default function AmountGuidance({
   const value = parsed !== null && parsed > 0 ? parsed : null;
   // The fee is the escrow factory's own figure, asked as the amount is typed — never worked
   // out here. Only asked for an amount that can actually be submitted.
-  const quote = useFeeQuote(value !== null && value >= MIN_AMOUNT ? value : null, tokenSymbol);
+  const quote = useFeeQuote(!payer && value !== null && value >= MIN_AMOUNT ? value : null, tokenSymbol);
 
   const testButton = (
     <button
@@ -59,13 +66,18 @@ export default function AmountGuidance({
     return (
       <div className="mt-2 rounded-xl border border-warning-500/30 bg-warning-50 dark:bg-warning-500/10 px-4 py-3">
         <p className="text-sm font-medium text-warning-600 dark:text-warning-500">
-          {t('amount.startsAt', { min: formatUsd(MIN_AMOUNT) })}
+          {t(payer ? 'amount.paymentsStartAt' : 'amount.startsAt', { min: formatUsd(MIN_AMOUNT) })}
         </p>
         <p className="mt-1 text-xs text-warning-600/90 dark:text-warning-500/90">
           {withNodes(t('amount.justTrying'), { button: testButton })}
         </p>
       </div>
     );
+  }
+
+  // A payer's valid amount: nothing to add but the way to a free test.
+  if (value !== null && payer) {
+    return <p className="mt-2 px-1 text-xs text-secondary-400 dark:text-secondary-500">{testButton}</p>;
   }
 
   // An amount the factory says cannot cover its own minimum fee: it would refuse the escrow.
@@ -108,10 +120,12 @@ export default function AmountGuidance({
     <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
       <p className="text-sm text-secondary-500 dark:text-secondary-400">
         {t('amount.minimum', { min: formatUsd(MIN_AMOUNT) })}
-        <span className="text-secondary-400 dark:text-secondary-500">
-          {' '}
-          {t('amount.feeSuffix')}
-        </span>
+        {!payer && (
+          <span className="text-secondary-400 dark:text-secondary-500">
+            {' '}
+            {t('amount.feeSuffix')}
+          </span>
+        )}
       </p>
       <p className="text-xs text-secondary-400 dark:text-secondary-500">{testButton}</p>
     </div>

@@ -11,7 +11,7 @@ anything a user is asked to sign.
 | 1. A page is a file, not code | Released: cherry-v39.03.4 / cloudflareRelease-v39.03.4 |
 | 1a. Separate the builds | Released: cherry-v39.03.5 / cloudflareRelease-v39.03.5 |
 | 2. Move the files to their own repo | Released: cherry-v39.03.7 / cloudflareRelease-v39.03.7 |
-| 3. Content gets its own publish lane | Live since 2 Dec 2026; publishes with no approval. The watcher's timer had not fired by 3 Dec (start it by hand: Actions → Content watch) |
+| 3. Content gets its own publish lane | Live since 2 Dec 2026; publishes with no approval. Timed by a Cloudflare Worker since 3 Dec |
 | 4. The editing screen | Not started |
 | 5. Widen it | Not started |
 
@@ -137,6 +137,8 @@ A merged content change goes live without an app release, a server build or anyt
 1. An editor's pull request on the content repo passes its check and is approved and merged.
 2. Within about ten minutes `content-watch.yml` here notices that the pages on `stabledrop.me`
    are not the pages on the content repo's main branch, and starts `content-publish.yml`.
+   It is started by a Cloudflare Worker on a ten-minute timer (`infra/content-watch-cron`),
+   because GitHub never ran the workflow's own schedule.
 3. Its build job rebuilds the static site and stores it. No approval, no secrets.
 4. Its publish job uploads the stored site to Cloudflare Pages, with no further approval (see
    Approval below).
@@ -155,6 +157,14 @@ must not ship unreleased app code.
 **Why the content repo does not trigger it.** To start a workflow here it would have to hold a
 token that can act on this repo, in a repo people outside engineering can write to. So it holds
 nothing, and a watcher here polls two public things every ten minutes.
+
+**Why the timer is on Cloudflare.** The watcher's own schedule never fired: no scheduled run
+between 2 and 3 Dec 2026, with the workflow active, runs by hand working, GitHub reporting no
+incident, and two re-registering pushes. GitHub gives no reason, and its community forum has the
+same report from others through 2026 with no fix. So a Worker makes the same comparison and
+starts the watcher when the pages differ; each run logs a line (Cloudflare → Workers →
+`stabledrop-content-watch` → Logs). It holds a token that can start workflows in this repo and
+nothing else. If its token expires, content stops publishing by itself until it is replaced.
 
 **Approval.** A publish the watcher starts for the latest pages goes out with no approval in
 this repo (decided 2 Dec 2026): the gate is the pull request on the content repo. So what the

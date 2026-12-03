@@ -15,7 +15,9 @@ name: Content watch
 
 on:
   schedule:
-    # Every ten minutes, off the round marks: GitHub delays or drops schedules that fire on them.
+    # ⚠️ GitHub has never run this schedule (2 to 3 Dec 2026: not once, no reason given). The timer
+    #    that actually starts this workflow is the Cloudflare Worker in infra/content-watch-cron.
+    #    Left here in case GitHub starts honouring it; a second start is harmless.
     - cron: '3-53/10 * * * *'
   workflow_dispatch:
 

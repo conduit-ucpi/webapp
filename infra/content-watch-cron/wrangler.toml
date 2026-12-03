@@ -1,0 +1,24 @@
+# The timer for the content lane. See README.md beside this file.
+name = "stabledrop-content-watch"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# No public address: it only ever runs on its timer.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Each run's log lines are kept and readable in the dashboard (Workers → this worker → Logs).
+[observability]
+enabled = true
+
+[vars]
+SITE = "https://stabledrop.me"
+APP_REPO = "conduit-ucpi/webapp"
+CONTENT_REPO = "conduit-ucpi/site-content"
+WATCH_WORKFLOW = "content-watch.yml"
+
+# Secret, set with `wrangler secret put GITHUB_TOKEN`, never in this file:
+#   GITHUB_TOKEN  a fine-grained token for conduit-ucpi/webapp only, with "Actions: read and write".

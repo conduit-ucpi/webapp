@@ -108,3 +108,47 @@ describe('DisputeRules', () => {
     expect(screen.queryByTestId('rules-section-3')).toBeNull();
   });
 });
+
+describe('DisputeRules with rules put in the page when it was generated', () => {
+  const fetchMock = jest.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    global.fetch = fetchMock as any;
+  });
+
+  it('shows them at once, with no loading line, so they are in the HTML for a reader without scripts', () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    const { container } = render(<DisputeRules initial={rules() as any} />);
+    expect(screen.getByTestId('rules-section-3')).toBeTruthy();
+    expect(screen.getByTestId('rules-version').textContent).toBe(SHA.slice(0, 12));
+    expect(container.textContent).not.toContain('Loading the current rules');
+  });
+
+  it('is in the server-rendered HTML', () => {
+    const html = require('react-dom/server').renderToString(<DisputeRules initial={rules() as any} />);
+    expect(html).toContain('The last substantive filing that nobody answered carries.');
+    expect(html).not.toContain('Loading the current rules');
+  });
+
+  it('replaces them with the current rules once those arrive', async () => {
+    const NEWER = 'a'.repeat(40);
+    fetchMock.mockResolvedValueOnce(json(200, rules({
+      policySha: NEWER,
+      sections: [{ number: '3', title: 'Jurisdiction', markdown: 'The newer text.' }],
+    })));
+    render(<DisputeRules initial={rules() as any} />);
+    await waitFor(() => expect(screen.getByTestId('rules-version').textContent).toBe(NEWER.slice(0, 12)));
+    expect(screen.getByText('The newer text.')).toBeTruthy();
+    expect(screen.queryByTestId('rules-section-4')).toBeNull();
+  });
+
+  it('keeps them, under their own version, when the current rules cannot be fetched', async () => {
+    fetchMock.mockResolvedValueOnce(json(503, { error: 'unavailable' }));
+    render(<DisputeRules initial={rules() as any} />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByTestId('rules-section-3')).toBeTruthy();
+    expect(screen.getByTestId('rules-version').textContent).toBe(SHA.slice(0, 12));
+  });
+});

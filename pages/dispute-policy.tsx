@@ -4,8 +4,10 @@ import { isr } from '@/utils/isr';
 import { lastTextChangeISO } from '@/lib/server/lastTextChange';
 import DisputePolicyText, { DISPUTE_POLICY_FILE } from '@/components/legal/DisputePolicyText';
 import { useBrand } from '@conduit-ucpi/whitelabel-sdk';
+import { disputeRulesAtBuild } from '@/lib/server/disputeRulesAtBuild';
+import { PolicyRules } from '@/types/disputeRules';
 
-export default function DisputePolicy({ dateModified }: { dateModified: string }) {
+export default function DisputePolicy({ dateModified, disputeRules = null }: { dateModified: string; disputeRules?: PolicyRules | null }) {
   const brand = useBrand().name;
   const structuredData = {
     "@context": "https://schema.org",
@@ -28,7 +30,7 @@ export default function DisputePolicy({ dateModified }: { dateModified: string }
       <div className="min-h-screen bg-white dark:bg-secondary-900 py-12 transition-colors">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <DisputePolicyText />
+            <DisputePolicyText rules={disputeRules} />
           </div>
         </div>
       </div>
@@ -40,10 +42,14 @@ export default function DisputePolicy({ dateModified }: { dateModified: string }
 //
 // `dateModified` comes from git, so it changes only when the policy's text does; see
 // lib/server/lastTextChange.ts for why, and for the file-granularity caveat.
+//
+// `disputeRules` are sections 6 and 7.1 to 7.3 as served when this runs, so the page's HTML holds
+// the whole text; null if the service could not be reached (lib/server/disputeRulesAtBuild.ts).
 export const getStaticProps: GetStaticProps = async () => {
   return {
     props: {
       dateModified: lastTextChangeISO(DISPUTE_POLICY_FILE, '2026-10-03'),
+      disputeRules: await disputeRulesAtBuild(),
     },
     ...isr(86400), // Revalidate daily
   };

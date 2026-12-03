@@ -4,14 +4,14 @@
 the engineering team can edit, without being able to affect the app, a signed-in user's session or
 anything a user is asked to sign.
 
-**Status (2 Dec 2026):**
+**Status (3 Dec 2026):**
 
 | Step | State |
 |---|---|
 | 1. A page is a file, not code | Released: cherry-v39.03.4 / cloudflareRelease-v39.03.4 |
 | 1a. Separate the builds | Released: cherry-v39.03.5 / cloudflareRelease-v39.03.5 |
-| 2. Move the files to their own repo | Done in both repos; takes effect at the next cherry release |
-| 3. Content gets its own publish lane | Built; starts working at the next cherry + Cloudflare release |
+| 2. Move the files to their own repo | Released: cherry-v39.03.7 / cloudflareRelease-v39.03.7 |
+| 3. Content gets its own publish lane | Live since 2 Dec 2026; publishes with no approval. The watcher's timer had not fired by 3 Dec (start it by hand: Actions → Content watch) |
 | 4. The editing screen | Not started |
 | 5. Widen it | Not started |
 

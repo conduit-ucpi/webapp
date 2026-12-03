@@ -3,7 +3,7 @@ import DisputePolicy from '@/pages/dispute-policy';
 
 jest.mock('@conduit-ucpi/whitelabel-sdk', () => ({ useBrand: () => ({ name: 'COBRO' }) }));
 jest.mock('@/components/SEO', () => ({ __esModule: true, default: ({ title }: { title: string }) => <span data-testid="seo-title">{title}</span> }));
-jest.mock('@/components/dispute-rules/DisputeRules', () => ({ __esModule: true, default: () => <div data-testid="dispute-rules" /> }));
+jest.mock('@/components/dispute-rules/DisputeRules', () => ({ __esModule: true, default: ({ initial }: { initial?: { policySha: string } | null }) => <div data-testid="dispute-rules" data-initial={initial?.policySha ?? ''} /> }));
 
 /** The Dispute Resolution Rules page: fourteen sections, named from the visitor's brand. */
 describe('dispute policy page', () => {
@@ -50,5 +50,21 @@ describe('dispute policy page', () => {
     const without21 = (container.textContent ?? '').replace('Stabledrop is the trading name of Conduit-UCPI Ltd', '');
     expect(without21).not.toMatch(/StableDrop|Stabledrop|Conduit/);
     expect(container.textContent).toContain('The Smart Contract cannot be changed once it is created, by anyone, including COBRO. It has no owner,');
+  });
+});
+
+describe('dispute policy page: the served sections in its HTML', () => {
+  it('hands the rules it was generated with to both served sections', () => {
+    const rules = { policySha: 'a'.repeat(40), policyCommittedAt: 1, policyModified: false, buildSha: null, sections: [] };
+    render(<DisputePolicy dateModified="2026-10-03" disputeRules={rules} />);
+    expect(screen.getAllByTestId('dispute-rules').map((e) => e.getAttribute('data-initial'))).toEqual([rules.policySha, rules.policySha]);
+  });
+
+  it('asks for them in getStaticProps, and still builds when there are none', async () => {
+    const source = require('fs').readFileSync(require('path').join(process.cwd(), 'pages/dispute-policy.tsx'), 'utf8');
+    expect(source).toMatch(/disputeRules: await disputeRulesAtBuild\(\)/);
+    const { getStaticProps } = require('@/pages/dispute-policy');
+    const result = await getStaticProps({});
+    expect(result.props.disputeRules).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import DisputeRules from '@/components/dispute-rules/DisputeRules';
 import { A, Heading, Items, Section, Sub } from '@/components/legal/LegalParts';
 import { useBrand } from '@conduit-ucpi/whitelabel-sdk';
+import { PolicyRules } from '@/types/disputeRules';
 
 /** The file whose last change is the rules' dateModified: this one, which holds most of their words. */
 export const DISPUTE_POLICY_FILE = 'components/legal/DisputePolicyText.tsx';
@@ -19,8 +20,11 @@ export const DISPUTE_POLICY_FILE = 'components/legal/DisputePolicyText.tsx';
  *
  * English only: the served sections are in English, and the rest stays with them until there is a
  * reviewed translation of the whole text. The page's dateModified is the last change to THIS file.
+ *
+ * @param rules the served sections as they stood when the page was generated, so they are in its
+ *   HTML; the browser still fetches the current ones. Without it they load in the browser only.
  */
-export default function DisputePolicyText() {
+export default function DisputePolicyText({ rules = null }: { rules?: PolicyRules | null }) {
   const brand = useBrand().name;
   return (
     <>
@@ -76,7 +80,7 @@ export default function DisputePolicyText() {
       </Section>
 
       <Section title={`6. How ${brand}'s default Third Voter votes`}>
-        <DisputeRules only={['2a', '3', '4', '4a']} />
+        <DisputeRules only={['2a', '3', '4', '4a']} initial={rules} />
         <Heading>Remember: the Third Voter has one vote of three</Heading>
         <p className="text-secondary-700 dark:text-secondary-200 mb-3">
           The contract has three votes of equal standing: the Buyer&apos;s, the Seller&apos;s, and the Third Voter&apos;s (a party you nominate, or {brand}&apos;s default). Funds are released when any two of the three agree.
@@ -84,7 +88,7 @@ export default function DisputePolicyText() {
       </Section>
 
       <Section title="7. Deadlines and notices">
-        <DisputeRules only={['5']} bare />
+        <DisputeRules only={['5']} bare initial={rules} />
         <Heading>Notices</Heading>
         <Sub n="7.4">Notices are sent by email in English, to the email address verified for your Wallet. It is the Buyer and Seller&apos;s responsibility to keep it up to date.</Sub>
         <Sub n="7.5">Reminders from a partner are a courtesy and do not change any deadline.</Sub>

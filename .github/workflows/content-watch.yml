@@ -1,7 +1,7 @@
 name: Content watch
 
 # Notices a change to the landing pages (conduit-ucpi/site-content) and starts a content publish
-# for it (content-publish.yml), which then waits for approval.
+# for it (content-publish.yml), which publishes with no further approval (see that file).
 #
 # ⚠️ WHY THIS POLLS. The content repository is open to people outside engineering. For it to
 #    start a workflow here it would have to hold a token that can act on this repository, and a
@@ -15,7 +15,8 @@ name: Content watch
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # Every ten minutes, off the round marks: GitHub delays or drops schedules that fire on them.
+    - cron: '7-57/10 * * * *'
   workflow_dispatch:
 
 permissions:

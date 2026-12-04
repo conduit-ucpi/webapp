@@ -74,6 +74,8 @@ interface Prepared {
   /** An object when the escrow is on file and may be funded directly; a reason when not. */
   fund_by_transfer: string | { payment_uri: string };
   dispute: { until?: string };
+  /** The exact settle request. In delivery mode its expiry_timestamp is the backstop ap2service set. */
+  settle?: { request?: { body?: { expiry_timestamp?: unknown } } };
 }
 
 interface Settled {
@@ -286,12 +288,12 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
    * The seller's wallet is the one typed, or — for an email — the one prepare resolved it to;
    * the arbiter the one chosen, or the deployment's default.
    */
-  const quotedTerms = (result: Prepared) => ({
+  const quotedTerms = (result: Prepared, expiry: number = expiryTimestamp) => ({
     token: selectedToken?.address,
     buyer: nominalBuyer ?? payer,
     seller: isValidWalletAddress(seller.trim()) ? seller.trim() : result.parties?.seller?.address,
     amount: BigInt(baseUnits),
-    expiryTimestamp: expiryTimestamp,
+    expiryTimestamp: expiry,
     deliveryDisputeWindow,
     arbiter: arbiter ?? config?.defaultArbiterAddress,
     externalId: result.external_id_bytes32,
@@ -482,9 +484,29 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       //    factory this build pins is asked, through the RPC this build pins, where an escrow
       //    with these terms lives. A compromised backend cannot swap in its own address without
       //    also compromising this build. See lib/escrow/verifyQuotedEscrow.ts.
-      const quoted = await verifyQuotedEscrowAddress(result.escrow_address, quotedTerms(result));
+      //
+      // ⚠️ IN DELIVERY MODE THE BACKSTOP IS ap2service's TO SET, when the address is calculated
+      //    (a request: when its buyer opens it; a payment sent without one: at prepare). The page
+      //    cannot know it beforehand, so it takes the date from prepare's own settle request,
+      //    refuses one that is missing or already past, and checks the factory's address for
+      //    THOSE terms. The date is then what is shown and settled, so nothing derives another
+      //    address from a stale one.
+      const takesBackstop = deliveryDisputeWindow > 0 && (!!request || expiryTimestamp === 0);
+      let termsExpiry = expiryTimestamp;
+      if (takesBackstop) {
+        const given = result.settle?.request?.body?.expiry_timestamp;
+        if (typeof given !== 'number' || !Number.isInteger(given) || given <= Math.floor(Date.now() / 1000)) {
+          return fail(`${t('push.addressUnverified')} ${t('push.backstopMissing')}`);
+        }
+        termsExpiry = given;
+      }
+      const quoted = await verifyQuotedEscrowAddress(result.escrow_address, quotedTerms(result, termsExpiry));
       if (!quoted.ok) return fail(`${t('push.addressUnverified')} ${quoted.detail}`);
-      preparedFor.current = JSON.stringify(terms());
+      if (takesBackstop) {
+        setInstant(false);
+        setPayoutTimestamp(termsExpiry);
+      }
+      preparedFor.current = JSON.stringify({ ...terms(), expiry_timestamp: termsExpiry });
       setPrepared(result);
       setStage('review');
       // Attribution goes to whoever started the payment on our site. A request was started by its

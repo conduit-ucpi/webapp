@@ -711,6 +711,7 @@ export const en = {
   'push.settling': 'Protecting your payment…',
   'push.failed': 'Payment not made',
   'push.addressUnverified': "We couldn't confirm this payment with the payment contract, so we've stopped. Don't send money to the address shown.",
+  'push.backstopMissing': 'The payout date for this delivery-mode payment was missing or already past, so the payment address could not be checked.',
   'push.refusedTitle': 'Payment refused',
   'push.refusedBody': "This payment failed a sanctions check, so it can't go ahead. Don't send any more money to its address: anything already sent is held there and can't be released.",
   // A payment that arrived after its payout date: never started, returned to the buyer.

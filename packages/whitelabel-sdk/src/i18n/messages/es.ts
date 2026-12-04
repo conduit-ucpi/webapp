@@ -810,6 +810,7 @@ export const es: Catalogue = {
   'push.settling': 'Protegiendo tu pago…',
   'push.failed': 'No se realizó el pago',
   'push.addressUnverified': 'No pudimos confirmar este pago con el contrato de pago, así que nos hemos detenido. No envíes dinero a la dirección mostrada.',
+  'push.backstopMissing': 'La fecha de pago de este pago en modo de entrega faltaba o ya había pasado, así que la dirección del pago no se pudo comprobar.',
   'push.refusedTitle': 'Pago rechazado',
   'push.refusedBody': 'Este pago no superó una verificación de sanciones, así que no puede continuar. No envíes más dinero a su dirección: lo ya enviado queda retenido allí y no se puede liberar.',
   'contractActions.refunded': 'Devuelto al comprador: el pago llegó después de la fecha de pago, así que se le devolvió.',

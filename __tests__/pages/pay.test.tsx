@@ -1134,6 +1134,73 @@ describe('/pay for a payment request (/contract-pay)', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  describe('in delivery mode', () => {
+    // dave, 4 Dec 2026: the backstop is set when the address is calculated, which for a request
+    // is when its buyer opens it, so it is ap2service that sets it. The page cannot know it
+    // beforehand, so it takes the date from prepare's settle request, checks the address the
+    // factory gives for THOSE terms, and settles and shows that date.
+    const BACKSTOP_SET = 1_909_000_000;
+    const withBackstop = (expiry: unknown) =>
+      prepared({}, {
+        external_id: '507f1f77bcf86cd799439011',
+        settle: { request: { body: { expiry_timestamp: expiry, delivery_dispute_window: 259_200 } } },
+      });
+
+    it('checks the address with the backstop ap2service set, not the date the request was opened with', async () => {
+      answers(200, withBackstop(BACKSTOP_SET));
+      render(<PayPage request={request({ expiryTimestamp: 0, deliveryDisputeWindow: 259_200 })} />);
+
+      await screen.findByText('Confirm payment');
+      const [, terms] = mockPredict.mock.calls[0];
+      expect(terms.expiryTimestamp).toBe(BigInt(BACKSTOP_SET));
+      expect(terms.deliveryDisputeWindow).toBe(BigInt(259_200));
+    });
+
+    it('settles with that backstop too', async () => {
+      answers(200, withBackstop(BACKSTOP_SET));
+      mockCall.mockResolvedValueOnce({ status: 'settled' });
+      render(<PayPage request={request({ expiryTimestamp: 0, deliveryDisputeWindow: 259_200 })} />);
+      fireEvent.click(await screen.findByRole('button', { name: /from this wallet/ }));
+
+      await screen.findByText('Payment protected', { selector: 'h2' });
+      expect(mockCall.mock.calls[0][1]).toMatchObject({
+        expiry_timestamp: BACKSTOP_SET,
+        delivery_dispute_window: 259_200,
+      });
+    });
+
+    it('replaces a provisional date stored with the request', async () => {
+      answers(200, withBackstop(BACKSTOP_SET));
+      render(<PayPage request={request({ expiryTimestamp: 1_900_000_000, deliveryDisputeWindow: 259_200 })} />);
+
+      await screen.findByText('Confirm payment');
+      expect(mockPredict.mock.calls[0][1].expiryTimestamp).toBe(BigInt(BACKSTOP_SET));
+    });
+
+    it.each([[undefined], [0], [1_000_000_000], ['1909000000']])(
+      'refuses when prepare gives no usable backstop (%p), and shows no address',
+      async (expiry) => {
+        answers(200, withBackstop(expiry));
+        render(<PayPage request={request({ expiryTimestamp: 0, deliveryDisputeWindow: 259_200 })} />);
+
+        expect(await screen.findByText(/could not be checked/i)).toBeInTheDocument();
+        expect(screen.queryByText('Confirm payment')).toBeNull();
+        expect(mockPredict).not.toHaveBeenCalled();
+      }
+    );
+
+    it('outside delivery mode keeps the date it was given', async () => {
+      answers(200, prepared({}, {
+        external_id: '507f1f77bcf86cd799439011',
+        settle: { request: { body: { expiry_timestamp: BACKSTOP_SET } } },
+      }));
+      render(<PayPage request={request()} />);
+
+      await screen.findByText('Confirm payment');
+      expect(mockPredict.mock.calls[0][1].expiryTimestamp).toBe(BigInt(1900000000));
+    });
+  });
+
   it('leaves the arbiter out when the seller did not choose one', async () => {
     answers(200, prepared({}, { external_id: '507f1f77bcf86cd799439011' }));
     mockCall.mockResolvedValueOnce({ status: 'settled' });

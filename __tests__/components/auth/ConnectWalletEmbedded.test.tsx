@@ -43,21 +43,10 @@ describe('ConnectWalletEmbedded - Excessive Re-render Bug', () => {
     jest.clearAllMocks();
     jest.useFakeTimers();
 
-    // Mock window.location
-    delete (global as any).window.location;
-    (global as any).window.location = {
-      search: '',
-      origin: 'http://localhost:3000',
-      pathname: '/',
-      href: 'http://localhost:3000/',
-      replace: jest.fn(),
-    };
-
-    // Mock window.history for URL cleanup tests
-    delete (global as any).window.history;
-    (global as any).window.history = {
-      replaceState: jest.fn(),
-    };
+    // Start every test at a URL with no query string. window.location cannot be replaced with
+    // a stand-in: jsdom defines it as non-configurable, and `delete window.location` throws.
+    // The History API changes the real one, which is what the component reads.
+    window.history.replaceState({}, '', '/');
   });
 
   afterEach(() => {
@@ -67,7 +56,7 @@ describe('ConnectWalletEmbedded - Excessive Re-render Bug', () => {
 
   it('should NOT log when there is no OAuth redirect', async () => {
     // GIVEN: No OAuth redirect parameters in URL
-    (global as any).window.location.search = '';
+    window.history.replaceState({}, '', '/');
 
     // Clear sessionStorage
     sessionStorage.clear();
@@ -96,7 +85,7 @@ describe('ConnectWalletEmbedded - Excessive Re-render Bug', () => {
 
   it('should handle component remounts without issues', async () => {
     // GIVEN: Component is mounted and then remounted (no OAuth redirect)
-    (global as any).window.location.search = '';
+    window.history.replaceState({}, '', '/');
     sessionStorage.clear();
 
     const { unmount } = render(<ConnectWalletEmbedded />);
@@ -137,14 +126,7 @@ describe('ConnectWalletEmbedded - Excessive Re-render Bug', () => {
   it.skip('should log only ONCE per session when OAuth redirect is detected - jsdom URL mocking issue', async () => {
     // GIVEN: OAuth redirect parameters in URL
     // Override location.search in a way that URLSearchParams will pick up
-    delete (global as any).window.location;
-    (global as any).window.location = {
-      search: '?dynamicOauthCode=test123&dynamicOauthState=state456',
-      origin: 'http://localhost:3000',
-      pathname: '/',
-      href: 'http://localhost:3000/?dynamicOauthCode=test123&dynamicOauthState=state456',
-      replace: jest.fn(),
-    };
+    window.history.replaceState({}, '', '/?dynamicOauthCode=test123&dynamicOauthState=state456');
 
     // Clear sessionStorage
     sessionStorage.clear();
@@ -190,7 +172,7 @@ describe('ConnectWalletEmbedded - Excessive Re-render Bug', () => {
 
   it.skip('OAuth authentication test - needs better mocking', async () => {
     // GIVEN: OAuth redirect parameters in URL
-    (global as any).window.location.search = '?dynamicOauthCode=test123&dynamicOauthState=state456';
+    window.history.replaceState({}, '', '/?dynamicOauthCode=test123&dynamicOauthState=state456');
 
     // Mock successful connection after OAuth
     const mockUseAuth = require('@/components/auth').useAuth;

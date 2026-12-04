@@ -1,9 +1,4 @@
-import { ethers } from 'ethers';
-
-const escrowInterface = new ethers.Interface([
-  'function raiseDispute() external',
-  'function submitResolutionVote(uint256 _buyerPercentage) external',
-]);
+import { getEscrowInterface } from '@/lib/abi';
 
 export interface DisputeEntry {
   timestamp: number;
@@ -64,7 +59,7 @@ export async function raiseDisputeAndVote(
 ): Promise<string> {
   const figure = Math.round(params.refundPercent);
   const reason = params.reason || 'Dispute raised on blockchain';
-  const raiseData = escrowInterface.encodeFunctionData('raiseDispute', []);
+  const raiseData = getEscrowInterface().encodeFunctionData('raiseDispute', []);
 
   // By signed message where the contract takes it: chainservice delivers the dispute and writes
   // the record itself, because the service that raised it is the one that knows it happened.
@@ -87,7 +82,7 @@ export async function raiseDisputeAndVote(
       movesFunds: false,
     }));
 
-  const voteData = escrowInterface.encodeFunctionData('submitResolutionVote', [figure]);
+  const voteData = getEscrowInterface().encodeFunctionData('submitResolutionVote', [figure]);
   let voteFailed = false;
   try {
     const voted = await deps.signed?.vote({

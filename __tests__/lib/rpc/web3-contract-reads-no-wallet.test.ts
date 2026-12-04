@@ -56,8 +56,9 @@ describe('Phase 1 behavior change: contract reads no longer require a wallet', (
   it('getContractInfo decodes the tuple without a connected wallet', async () => {
     const { ethers } = require('ethers');
     const encoded = ethers.AbiCoder.defaultAbiCoder().encode(
-      ['address', 'address', 'uint256', 'uint256', 'bytes32', 'uint8', 'uint256'],
-      [USER, SPENDER, BigInt(1_500_000), BigInt(1_900_000_000), '0x' + 'cd'.repeat(32), 2, BigInt(1_800_000_000)]
+      // The nine values EscrowContract.getContractInfo() returns, in its order.
+      ['address', 'address', 'uint256', 'uint256', 'uint8', 'uint256', 'uint256', 'uint256', 'address'],
+      [USER, SPENDER, BigInt(1_500_000), BigInt(1_900_000_000), 2, BigInt(1_800_000_000), BigInt(300_000), BigInt(1_799_000_000), SPENDER]
     );
     mock = installRpcWireMock((req) => (req.method === 'eth_call' ? encoded : undefined));
 
@@ -67,7 +68,7 @@ describe('Phase 1 behavior change: contract reads no longer require a wallet', (
     expect(info.seller.toLowerCase()).toBe(SPENDER.toLowerCase());
     expect(info.amount).toBe('1.5'); // USDC 6-decimal
     expect(info.expiryTimestamp).toBe(1_900_000_000);
-    expect(info.descriptionHash).toBe('0x' + 'cd'.repeat(32));
+    expect(info).not.toHaveProperty('descriptionHash'); // the contract holds none
     expect(info.currentState).toBe(2);
     expect(info.currentTimestamp).toBe(1_800_000_000);
   });

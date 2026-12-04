@@ -10,6 +10,7 @@ import { withWalletPrompt } from '@/lib/auth/walletPromptChannel';
 import { asTokenTransfer, sendsNativeValue } from './tokenTransfer';
 import { asSwapApproval, asSwapConversion } from '@/lib/swapSteps';
 import { buildAuthTokenMessage } from '@/lib/auth/siwe-statement';
+import { getEscrowInterface } from './abi';
 
 // ERC20 ABI for USDC interactions
 import { decodeQuote, decodeSale, decodeSaleQuote, decodeSwap, encodeQuote, encodeSaleQuote, isSwapRouter, type SwapVenue } from './stablecoinSwap';
@@ -23,85 +24,17 @@ export const ERC20_ABI = [
   'function symbol() view returns (string)'
 ];
 
-// Escrow Contract ABI
-export const ESCROW_CONTRACT_ABI = [
-  // The factory that initialized this escrow (whoever called initialize first).
-  'function FACTORY() view returns (address)',
-  'function getContractInfo() view returns (address _buyer, address _seller, uint256 _amount, uint256 _expiryTimestamp, bytes32 _descriptionHash, uint8 _currentState, uint256 _currentTimestamp)',
-  'function isExpired() view returns (bool)',
-  'function canClaim() view returns (bool)',
-  'function canDispute() view returns (bool)',
-  'function isFunded() view returns (bool)',
-  'function canDeposit() view returns (bool)',
-  'function isDisputed() view returns (bool)',
-  'function isClaimed() view returns (bool)',
-  'function raiseDispute()',
-  'function claimFunds()',
-  'function submitResolutionVote(uint256 _buyerPercentage)',
-
-  // ── The §3.3 arbiter surface, and the §3.2 sale approval ────────────────────
-  // Present only on marketplace-capable clones. A legacy escrow reverts on these, which is
-  // why the arbiter screens are driven off chainservice's `can*` flags rather than off
-  // whether a call happens to succeed (MARKETPLACE_OPENSPEC §15.6c).
-  'function BUYER() view returns (address)',
-  'function SELLER() view returns (address)',
-  'function ARBITER() view returns (address)',
-  'function recipient() view returns (address)',
-  'function maturity() view returns (uint256)',
-  'function payoutAmount() view returns (uint256)',
-  'function hasActiveDispute() view returns (bool)',
-  'function hasBeenSold() view returns (bool)',
-  'function token() view returns (address)',
-  // 255 is the "has not voted" sentinel — a real vote is 0..100, and 0 is a valid figure
-  // (everything to the seller), so absence cannot be represented by zero.
-  'function resolutionVotes(address) view returns (uint8)',
-  'function resolvedBuyerPercentage() view returns (uint8)',
-  'function nominateArbiter(address candidate)',
-  'function evictArbiter()',
-  'function resignArbiter()',
-  'function seatDefaultArbiter()',
-  'function approveRecipientTransfer(address operator, address newRecipient)',
-
-  'event FundsDeposited(address buyer, uint256 amount, uint256 timestamp)',
-  'event DisputeRaised(uint256 timestamp)',
-  'event DisputeResolved(address recipient, uint256 timestamp)',
-  'event FundsClaimed(address recipient, uint256 amount, uint256 timestamp)'
-];
-
-/**
- * One LP's offer vault (MARKETPLACE_OPENSPEC §5.0).
- *
- * Each offer is its own contract, so LP capital is never commingled and every party action is
- * addressed to the vault that holds their own money. None of its actions costs a party gas:
- * `fund`, `withdraw` and `releaseHoldback` are permissionless and relayed by chainservice, and
- * the seller's `accept` and `reject` are signed messages chainservice delivers. Only the LP's
- * deposit is sent from their own wallet, as a token transfer whose gas `fund-transfer` gives.
- */
-export const OFFER_VAULT_ABI = [
-  'function escrowContract() view returns (address)',
-  'function seller() view returns (address)',
-  'function lp() view returns (address)',
-  'function token() view returns (address)',
-  'function offerAmount() view returns (uint256)',
-  'function netAmount() view returns (uint256)',
-  'function fee() view returns (uint256)',
-  'function holdback() view returns (uint256)',
-  'function offerExpiry() view returns (uint256)',
-  'function owed() view returns (uint256)',
-  // PENDING=0, OPEN=1, ACCEPTED=2, REJECTED=3, WITHDRAWN=4 — see OFFER_VAULT_STATUS.
-  'function status() view returns (uint8)',
-  'function isOpen() view returns (bool)',
-  'function fund()',
-  'function accept()',
-  'function reject()',
-  'function withdraw()',
-  'function releaseHoldback()',
-  'event OfferFunded(address indexed escrowContract, address indexed lp, address token, uint256 amount)',
-  'event OfferAccepted(address indexed escrowContract, address indexed lp, address seller, uint256 netAmount, uint256 fee, uint256 holdback)',
-  'event OfferRejected(address indexed escrowContract, address indexed lp)',
-  'event FundsWithdrawn(address indexed escrowContract, address indexed lp, address token, uint256 amount)',
-  'event HoldbackReleased(address indexed escrowContract, address funder, address beneficiary, uint256 toFunder, uint256 toBeneficiary)'
-];
+// The escrow and offer vault ABIs are the compiled contracts' own (lib/abi), re-exported here
+// under the names callers have always imported.
+//
+// Two things the ABI cannot say, which every caller needs to know:
+//  - The arbiter functions and the sale approval exist only on marketplace-capable clones. A
+//    legacy escrow reverts on them, which is why the arbiter screens are driven off
+//    chainservice's `can*` flags rather than off whether a call happens to succeed
+//    (MARKETPLACE_OPENSPEC §15.6c).
+//  - resolutionVotes and resolvedBuyerPercentage answer 255 for "has not voted": a real vote
+//    is 0..100, and 0 is a valid figure (everything to the seller), so absence cannot be zero.
+export { ESCROW_CONTRACT_ABI, OFFER_VAULT_ABI } from './abi';
 
 /** The vault's on-chain status enum, in declaration order. */
 export const OFFER_VAULT_STATUS = ['PENDING', 'OPEN', 'ACCEPTED', 'REJECTED', 'WITHDRAWN'] as const;
@@ -2244,17 +2177,18 @@ export class Web3Service {
     // Dynamically calculate function selectors using ethers.js
     try {
       // Define function signatures we want to detect
-      const functionSignatures = {
-        'approve': 'function approve(address,uint256)',
-        'transfer': 'function transfer(address,uint256)',
-        'submitResolutionVote': 'function submitResolutionVote(uint256)',
-        'raiseDispute': 'function raiseDispute()',
-        'claimFunds': 'function claimFunds()'
+      // The token standard's two, and the escrow's three from the compiled contract's ABI.
+      const erc20Interface = new ethers.Interface(ERC20_ABI);
+      const functionSources: Record<string, ethers.Interface> = {
+        'approve': erc20Interface,
+        'transfer': erc20Interface,
+        'submitResolutionVote': getEscrowInterface(),
+        'raiseDispute': getEscrowInterface(),
+        'claimFunds': getEscrowInterface()
       };
 
       // Calculate selectors dynamically
-      for (const [functionName, signature] of Object.entries(functionSignatures)) {
-        const iface = new ethers.Interface([signature]);
+      for (const [functionName, iface] of Object.entries(functionSources)) {
         const func = iface.getFunction(functionName);
         if (func) {
           const calculatedSelector = func.selector;

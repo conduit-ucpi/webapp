@@ -30,7 +30,8 @@
     "validate-api:chain-service": "tsx src/validation/ApiValidationRunner.ts chain-service",
     "validate-api:contract-service": "tsx src/validation/ApiValidationRunner.ts contract-service",
     "test-api-conformance": "tsx src/validation/WebappApiConformanceTest.ts",
-    "check-currency-boundaries": "node scripts/check-currency-boundaries.js"
+    "check-currency-boundaries": "node scripts/check-currency-boundaries.js",
+    "check-abi": "scripts/check-abi-sync.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1165.0",

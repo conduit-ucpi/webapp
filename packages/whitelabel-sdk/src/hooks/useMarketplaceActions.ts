@@ -1,7 +1,8 @@
 import { apiFetch } from '@/lib/apiFetch';
 import { useCallback } from 'react';
 import { ethers } from 'ethers';
-import { ERC20_ABI, ESCROW_CONTRACT_ABI, OFFER_VAULT_ABI, EstimationRevertedError } from '@/lib/web3';
+import { ERC20_ABI, EstimationRevertedError } from '@/lib/web3';
+import { getContractErrorsInterface, getEscrowInterface, getOfferVaultInterface } from '@/lib/abi';
 import { useSimpleEthers } from '@/hooks/useSimpleEthers';
 import type { CreateOfferResponse } from '@/types/marketplace';
 import { isSignedAction, sendSignedAction } from '@/lib/signedActions';
@@ -34,8 +35,8 @@ import { isSignedAction, sendSignedAction } from '@/lib/signedActions';
  * addresses fixed in the vault or read off the escrow.
  */
 
-const escrowInterface = new ethers.Interface(ESCROW_CONTRACT_ABI);
-const vaultInterface = new ethers.Interface(OFFER_VAULT_ABI);
+const escrowInterface = getEscrowInterface();
+const vaultInterface = getOfferVaultInterface();
 const erc20Interface = new ethers.Interface(ERC20_ABI);
 
 /** Which signed actions, if any, a call through [abi] may be. */
@@ -43,28 +44,11 @@ const signedContractOf = (abi: ethers.Interface) =>
   abi === escrowInterface ? 'escrow' : abi === vaultInterface ? 'vault' : null;
 
 /**
- * The refusals a party can actually cause from these screens: the escrow's, and the offer vault's
- * (with the escrow's own that surface through `accept`). The ABIs above carry functions only, so
- * without these a refusal reaches the user as "execution reverted".
+ * Every refusal the contracts can give, from their compiled ABIs: the escrow's, the offer
+ * vault's, and the escrow's own that surface through `accept`. Without it a refusal reaches the
+ * user as "execution reverted".
  */
-const contractErrors = new ethers.Interface([
-  'error InvalidArbiterCandidate(address candidate)',
-  'error NotDisputeParty(address caller)',
-  'error NotFundedOrAlreadyProcessed()',
-  'error NotAuthorizedToVote()',
-  'error ContractMustBeDisputed()',
-  'error ConsensusAlreadyReached()',
-  'error InvalidPercentage()',
-  'error OfferNotOpen()',
-  'error OfferExpiredError()',
-  'error OfferStale()',
-  'error NotEscrowRecipient(address caller)',
-  'error EscrowNotSellable()',
-  'error OffersPaused()',
-  'error NotApprovedOperator()',
-  'error ApprovedTargetMismatch()',
-  'error RecipientApprovalExpired()'
-]);
+const contractErrors = getContractErrorsInterface();
 
 /**
  * A transaction the chain refused, with the escrow's own reason when it gave one we know.

@@ -1,4 +1,4 @@
-import { wrapProviderWithMobileDeepLinks } from '@/utils/mobileDeepLinkProvider';
+import { wrapProviderWithMobileDeepLinks, config } from '@/utils/mobileDeepLinkProvider';
 import { mLog } from '@/utils/mobileLogger';
 
 // Mock device detection
@@ -22,22 +22,22 @@ jest.mock('@/utils/mobileLogger', () => ({
 
 describe('Debug wrapper behavior', () => {
   let capturedHref: string | null;
+  const originalTriggerDeepLink = config.triggerDeepLink;
 
   beforeEach(() => {
     capturedHref = null;
 
-    // Mock window.location with setter
-    delete (window as any).location;
-    (window as any).location = {
-      set href(value: string) {
-        console.log('SETTER CALLED with:', value);
-        capturedHref = value;
-      },
-      get href() {
-        return capturedHref || 'http://localhost/';
-      },
-      toString: () => 'http://localhost/',
+    // The module exposes the step that opens the wallet app so that a test can capture it.
+    // window.location itself cannot be replaced: jsdom defines it as non-configurable, and
+    // `delete window.location` throws.
+    config.triggerDeepLink = (url: string) => {
+      console.log('SETTER CALLED with:', url);
+      capturedHref = url;
     };
+  });
+
+  afterEach(() => {
+    config.triggerDeepLink = originalTriggerDeepLink;
   });
 
   it('should show which layer is failing', async () => {
@@ -60,7 +60,6 @@ describe('Debug wrapper behavior', () => {
     };
 
     console.log('Before wrap - capturedHref:', capturedHref);
-    console.log('Before wrap - window.location.href:', (window.location as any).href);
 
     const wrappedProvider = wrapProviderWithMobileDeepLinks(mockProvider);
 
@@ -82,7 +81,10 @@ describe('Debug wrapper behavior', () => {
     await wrappedProvider.request({ method: 'personal_sign', params: [] });
 
     console.log('After request - capturedHref:', capturedHref);
-    console.log('After request - window.location.href:', (window.location as any).href);
     console.log('Original request called?', originalRequest.mock.calls.length);
+
+    expect(wrappedProvider.request).not.toBe(originalRequest);
+    expect(capturedHref).toBe('metamask://');
+    expect(originalRequest).toHaveBeenCalledTimes(1);
   });
 });

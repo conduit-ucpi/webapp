@@ -44,7 +44,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-     
+
+      # The ABI copies under packages/whitelabel-sdk/src/lib/abi must be the contracts the
+      # contracts repo compiles, or the app calls and decodes against a shape that no longer
+      # exists on chain. A changed return value does not error: it decodes into the wrong
+      # fields. The contracts repo's own CI keeps its root *.abi.json true; this keeps our
+      # copies equal to them.
+      - name: ABI copies match the contracts repo
+        run: scripts/check-abi-sync.sh
+
       - name: Set environment specific variables
         id: env_vars
         env:

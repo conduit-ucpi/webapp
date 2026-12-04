@@ -18,7 +18,8 @@
 import { ethers } from 'ethers';
 import { mLog } from '@/utils/mobileLogger';
 import { RpcRateLimitedError, hostOf, isRateLimited } from './rateLimit';
-import { ERC20_ABI, ESCROW_CONTRACT_ABI, NO_VOTE_SENTINEL, OFFER_VAULT_ABI, OFFER_VAULT_STATUS } from '@/lib/web3';
+import { ERC20_ABI, NO_VOTE_SENTINEL, OFFER_VAULT_STATUS } from '@/lib/web3';
+import { ESCROW_CONTRACT_ABI, ESCROW_FACTORY_ABI, OFFER_VAULT_ABI } from '@/lib/abi';
 
 export interface TokenMetadata {
   address: string;
@@ -32,7 +33,6 @@ export interface EscrowContractInfo {
   seller: string;
   amount: string; // formatted USDC (6 decimals)
   expiryTimestamp: number;
-  descriptionHash: string;
   currentState: number;
   currentTimestamp: number;
 }
@@ -390,13 +390,7 @@ export class RpcClient {
       externalId: string;
     }
   ): Promise<string> {
-    const contract = new ethers.Contract(
-      factory,
-      [
-        'function getContractAddress(address tokenAddress, address buyer, address seller, uint256 amount, uint256 expiryTimestamp, address arbiter, bytes32 externalId) view returns (address)',
-      ],
-      this.provider
-    );
+    const contract = new ethers.Contract(factory, ESCROW_FACTORY_ABI, this.provider);
     return await contract.getContractAddress(
       terms.token,
       terms.buyer,
@@ -452,7 +446,6 @@ export class RpcClient {
       seller: info._seller,
       amount: ethers.formatUnits(info._amount, 6), // USDC has 6 decimals
       expiryTimestamp: Number(info._expiryTimestamp),
-      descriptionHash: info._descriptionHash,
       currentState: Number(info._currentState),
       currentTimestamp: Number(info._currentTimestamp),
     };

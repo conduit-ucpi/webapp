@@ -74,6 +74,12 @@ export const es: Catalogue = {
   'release.auto': 'Los fondos se liberarán automáticamente a esta hora',
   'release.onDate': 'En una fecha',
   'release.instant': 'Al instante',
+  'release.onDelivery': 'Cuando lo marque como entregado',
+  'release.deliverySummary': 'Retenido hasta que lo marques como entregado',
+  'release.deliveryNote': 'Desde entonces el comprador tiene {window} para abrir una disputa. Si no lo hace, puedes cobrar los fondos. Si nunca lo marcas, se te paga {backstop} después de que el comprador abra el enlace de pago, salvo que abra una disputa antes.',
+  'release.deliveryEmail': 'El comprador necesitará una dirección de correo, para avisarle cuando lo marques como entregado.',
+  'release.deliveryUnavailable': 'No se pudieron leer ahora las condiciones de entrega del contrato de pago, así que esta opción no se puede usar. Inténtalo de nuevo en un momento.',
+  'review.ifNeverMarkedFromOpening': 'Se paga al vendedor {backstop} después de que el comprador abra el enlace de pago, salvo que se abra una disputa antes',
   'release.instantSummary': 'Se libera en cuanto el comprador paga',
   'release.instantNote':
     'Los fondos van directo a tu billetera en la misma transacción. No queda nada retenido, así que ninguna de las partes puede abrir una disputa.',

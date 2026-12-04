@@ -16,6 +16,7 @@ import AdvancedOptions from '@/components/contracts/AdvancedOptions';
 import { TEST_AMOUNT } from '@/utils/escrowFees';
 import { canBuyToken } from '@/utils/buyableToken';
 import { useT } from '../../i18n';
+import type { DeliveryTerms } from '@/hooks/useDeliveryTerms';
 
 interface PaymentTermsFormProps {
   amount: string;
@@ -25,6 +26,10 @@ interface PaymentTermsFormProps {
   /** Release on payment rather than at a date - maps to a zero expiry on-chain */
   instantPayment?: boolean;
   onInstantPaymentChange?: (instant: boolean) => void;
+  /** Delivery mode; offered only when onDeliveryModeChange is given. See ReleaseDateField. */
+  deliveryMode?: boolean;
+  onDeliveryModeChange?: (delivery: boolean) => void;
+  deliveryTerms?: DeliveryTerms;
   description: string;
   onDescriptionChange: (value: string) => void;
   /** Omit both to hide the arbiter override, for flows that do not take one (/pay). */
@@ -64,6 +69,9 @@ export default function PaymentTermsForm({
   onPayoutTimestampChange,
   instantPayment,
   onInstantPaymentChange,
+  deliveryMode,
+  onDeliveryModeChange,
+  deliveryTerms,
   description,
   onDescriptionChange,
   arbiterAddress,
@@ -124,6 +132,9 @@ export default function PaymentTermsForm({
           onChange={onPayoutTimestampChange}
           instant={instantPayment}
           onInstantChange={onInstantPaymentChange}
+          delivery={deliveryMode}
+          onDeliveryChange={onDeliveryModeChange}
+          deliveryTerms={deliveryTerms}
           error={errors.expiry}
         />
       </div>

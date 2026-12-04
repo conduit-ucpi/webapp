@@ -58,6 +58,12 @@ export const en = {
   'release.auto': 'Funds will be released automatically at this time',
   'release.onDate': 'On a date',
   'release.instant': 'Instantly',
+  'release.onDelivery': 'When I mark it as delivered',
+  'release.deliverySummary': 'Held until you mark it as delivered',
+  'release.deliveryNote': 'The buyer then has {window} to raise a dispute. If they do not, you can collect the funds. If you never mark it, it is paid to you {backstop} after the buyer opens the payment link, unless they raise a dispute first.',
+  'release.deliveryEmail': 'The buyer will need an email address, so they can be told when you mark it as delivered.',
+  'release.deliveryUnavailable': 'The payment contract\'s delivery terms could not be read just now, so this option cannot be used. Try again shortly.',
+  'review.ifNeverMarkedFromOpening': 'Paid to the seller {backstop} after the buyer opens the payment link, unless a dispute is raised first',
   'release.instantSummary': 'Released the moment the buyer pays',
   'release.instantNote':
     'Funds go straight to your wallet in the same transaction. Nothing is held back, so neither side can raise a dispute.',

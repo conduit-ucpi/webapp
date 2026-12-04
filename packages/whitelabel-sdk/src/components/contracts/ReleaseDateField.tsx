@@ -30,6 +30,8 @@ import {
   getRelativeTime,
 } from '@/utils/validation';
 import { useT } from '../../i18n';
+import { formatDuration } from '@/lib/duration';
+import type { DeliveryTerms } from '@/hooks/useDeliveryTerms';
 
 /**
  * Short name of the browser's current timezone, e.g. "GMT", "PDT".
@@ -57,6 +59,16 @@ interface ReleaseDateFieldProps {
    */
   instant?: boolean;
   onInstantChange?: (instant: boolean) => void;
+  /**
+   * Delivery mode: held until the seller marks it as delivered. Only offered when
+   * onDeliveryChange is supplied. There is then no date to pick: the backstop is set when a
+   * buyer opens the payment link (that is when the payment's address is calculated), to the
+   * payment contract's own minimum from that moment. `deliveryTerms` are those figures, read
+   * from the contract; the explanation states them only when they were read.
+   */
+  delivery?: boolean;
+  onDeliveryChange?: (delivery: boolean) => void;
+  deliveryTerms?: DeliveryTerms;
 }
 
 export default function ReleaseDateField({
@@ -67,6 +79,9 @@ export default function ReleaseDateField({
   className = '',
   instant = false,
   onInstantChange,
+  delivery = false,
+  onDeliveryChange,
+  deliveryTerms,
 }: ReleaseDateFieldProps) {
   const t = useT();
 
@@ -83,7 +98,7 @@ export default function ReleaseDateField({
     <div className={className}>
       <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-2">
         {label ?? t('release.label')}
-        {!instant && (
+        {!instant && !delivery && (
           <span className="ml-2 text-xs font-normal text-secondary-500 dark:text-secondary-400">
             {t('release.timezone', { tz: getUserTimezone() })}
           </span>
@@ -99,17 +114,37 @@ export default function ReleaseDateField({
           <button
             type="button"
             role="radio"
-            aria-checked={!instant}
-            onClick={() => onInstantChange(false)}
-            className={tabClass(!instant)}
+            aria-checked={!instant && !delivery}
+            onClick={() => {
+              onInstantChange(false);
+              onDeliveryChange?.(false);
+            }}
+            className={tabClass(!instant && !delivery)}
           >
             {t('release.onDate')}
           </button>
+          {onDeliveryChange && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={delivery && !instant}
+              onClick={() => {
+                onInstantChange(false);
+                onDeliveryChange(true);
+              }}
+              className={tabClass(delivery && !instant)}
+            >
+              {t('release.onDelivery')}
+            </button>
+          )}
           <button
             type="button"
             role="radio"
             aria-checked={instant}
-            onClick={() => onInstantChange(true)}
+            onClick={() => {
+              onDeliveryChange?.(false);
+              onInstantChange(true);
+            }}
             className={tabClass(instant)}
           >
             {t('release.instant')}
@@ -117,7 +152,26 @@ export default function ReleaseDateField({
         </div>
       )}
 
-      {instant ? (
+      {delivery && !instant ? (
+        // No date input: in delivery mode nobody picks the backstop (see the prop's comment).
+        <div className="rounded-lg border border-secondary-200 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-800 px-4 py-3">
+          <p className="text-sm font-medium text-secondary-900 dark:text-white">{t('release.deliverySummary')}</p>
+          {deliveryTerms?.state === 'read' ? (
+            <p className="mt-1 text-xs text-secondary-600 dark:text-secondary-300 leading-relaxed">
+              {t('release.deliveryNote', {
+                window: formatDuration(deliveryTerms.minDisputeWindowSeconds, t),
+                backstop: formatDuration(deliveryTerms.minBackstopSeconds, t),
+              })}
+            </p>
+          ) : deliveryTerms?.state === 'unavailable' ? (
+            <p className="mt-1 text-xs text-error-600 dark:text-error-400">{t('release.deliveryUnavailable')}</p>
+          ) : null}
+          <p className="mt-1 text-xs text-secondary-600 dark:text-secondary-300 leading-relaxed">
+            {t('release.deliveryEmail')}
+          </p>
+          {error && <p className="text-sm text-error-600 dark:text-error-400 mt-1">{error}</p>}
+        </div>
+      ) : instant ? (
         // No date input at all: an instant transfer has no payout time to pick.
         // The warning is not decoration — losing the dispute window is the whole
         // trade, and it is the one thing the seller cannot undo afterwards.

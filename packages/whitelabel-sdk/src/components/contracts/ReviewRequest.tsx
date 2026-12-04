@@ -29,6 +29,12 @@ interface ReviewRequestProps {
   deliveryDisputeWindow?: number;
   /** Where the buyer will be told the seller has marked delivery, when that is known. */
   notifyEmail?: string;
+  /**
+   * Delivery mode, before the backstop is set: a payment request's backstop is set when a buyer
+   * opens its link, this many seconds from then. The "if never marked" row then says that
+   * instead of a date, and `payoutTimestamp` is not shown.
+   */
+  backstopFromOpening?: number;
   /** The back arrow. Omitted where the terms are not the reader's to edit (a merchant's checkout). */
   onEdit?: () => void;
   /** Heading; defaults to the seller's "Confirm Request Details". */
@@ -60,6 +66,7 @@ export default function ReviewRequest({
   isInstantPayment,
   deliveryDisputeWindow = 0,
   notifyEmail,
+  backstopFromOpening,
   onEdit,
   title,
   extraRows = [],
@@ -88,7 +95,13 @@ export default function ReviewRequest({
           label: t('review.timeToDispute'),
           value: t('review.timeToDisputeValue', { window: formatDuration(deliveryDisputeWindow, t) }),
         },
-        { label: t('review.ifNeverMarked'), value: t('review.ifNeverMarkedValue', { date: releaseText }) },
+        {
+          label: t('review.ifNeverMarked'),
+          value:
+            backstopFromOpening !== undefined
+              ? t('review.ifNeverMarkedFromOpening', { backstop: formatDuration(backstopFromOpening, t) })
+              : t('review.ifNeverMarkedValue', { date: releaseText }),
+        },
         ...(notifyEmail
           ? [{ label: t('review.howYouWillKnow'), value: t('review.howYouWillKnowValue', { email: notifyEmail }) }]
           : []),

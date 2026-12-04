@@ -30,6 +30,7 @@ import AdvancedOptions from '@/components/contracts/AdvancedOptions';
 import PaymentTermsForm from '@/components/contracts/PaymentTermsForm';
 import { convertibleFrom } from '@/lib/stablecoinSwap';
 import CreateProgressSteps from '@/components/contracts/CreateProgressSteps';
+import { useDeliveryTerms } from '@/hooks/useDeliveryTerms';
 import ReviewRequest from '@/components/contracts/ReviewRequest';
 import SendRequestScreen from '@/components/contracts/SendRequestScreen';
 import { useTokenBalance } from '@/hooks/useTokenBalance';
@@ -113,6 +114,13 @@ export default function CreateContractWizard() {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isInstantPayment, setIsInstantPayment] = useState(false);
+  /**
+   * Delivery mode: held until the seller marks it as delivered. The payment is created with the
+   * contract's shortest dispute window and no payout date: its backstop is set when a buyer
+   * opens the link. Never together with an instant payment.
+   */
+  const [deliveryMode, setDeliveryMode] = useState(false);
+  const deliveryTerms = useDeliveryTerms();
   // The buyer is no longer identified by email on the create screen - the
   // request is delivered by share link instead - so this defaults on. The
   // existing gates then skip buyer-email validation and the submit path
@@ -290,8 +298,12 @@ export default function CreateContractWizard() {
           }
         }
 
-        // Only validate timestamp if not instant payment
-        if (!isInstantPayment) {
+        // Delivery mode has no date to check, but cannot be created without the contract's own
+        // figures: the window it sends is the contract's minimum, read, never assumed.
+        if (deliveryMode && !isInstantPayment) {
+          if (deliveryTerms.state !== 'read') newErrors.expiry = t('release.deliveryUnavailable');
+        } else if (!isInstantPayment) {
+          // Only validate timestamp if not instant payment
           const now = Math.floor(Date.now() / 1000);
           const oneYearFromNow = now + (365 * 24 * 60 * 60);
 
@@ -361,7 +373,11 @@ export default function CreateContractWizard() {
         description: form.description,
         // Zero is EscrowContract's instant-transfer sentinel: the deposit pays
         // the seller in the same transaction instead of funding an escrow.
-        expiry_timestamp: isInstantPayment ? 0 : form.payoutTimestamp,
+        // In delivery mode, 0 as well: nobody picks the backstop (ap2service sets it).
+        expiry_timestamp: isInstantPayment || deliveryMode ? 0 : form.payoutTimestamp,
+        // The contract's shortest window, as read. 0: not in delivery mode.
+        delivery_dispute_window:
+          deliveryMode && !isInstantPayment && deliveryTerms.state === 'read' ? deliveryTerms.minDisputeWindowSeconds : 0,
         ...(brandId ? { brand: brandId } : {}),
         // A wallet goes checksummed; an email goes as typed (lower-cased), for contractservice to resolve.
         ...(form.arbiterAddress.trim()
@@ -435,6 +451,9 @@ export default function CreateContractWizard() {
                 onPayoutTimestampChange={(payoutTimestamp) => setForm(prev => ({ ...prev, payoutTimestamp }))}
                 instantPayment={isInstantPayment}
                 onInstantPaymentChange={setIsInstantPayment}
+                deliveryMode={deliveryMode}
+                onDeliveryModeChange={setDeliveryMode}
+                deliveryTerms={deliveryTerms}
                 description={form.description}
                 onDescriptionChange={(description) => setForm(prev => ({ ...prev, description }))}
                 arbiterAddress={form.arbiterAddress}
@@ -462,6 +481,10 @@ export default function CreateContractWizard() {
               description={form.description}
               payoutTimestamp={form.payoutTimestamp}
               isInstantPayment={isInstantPayment}
+              deliveryDisputeWindow={
+                deliveryMode && !isInstantPayment && deliveryTerms.state === 'read' ? deliveryTerms.minDisputeWindowSeconds : 0
+              }
+              backstopFromOpening={deliveryTerms.state === 'read' ? deliveryTerms.minBackstopSeconds : undefined}
               onEdit={() => { setCurrentStep(0); setErrors({}); }}
             />
           } />

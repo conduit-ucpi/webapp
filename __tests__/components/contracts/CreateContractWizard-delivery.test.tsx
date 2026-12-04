@@ -157,8 +157,9 @@ describe('CreateContractWizard - delivery mode', () => {
 
       // Nobody picks the backstop in delivery mode, so no date field is offered.
       expect(dateInput()).not.toBeInTheDocument();
-      expect(screen.getByText('Held until you mark it as delivered')).toBeInTheDocument();
-      expect(screen.getByText(/The buyer then has 72 hours to raise a dispute/)).toBeInTheDocument();
+      expect(screen.getByText('Held until a fixed time after you mark it as delivered')).toBeInTheDocument();
+      expect(screen.getByText(/paid to you 72 hours after you mark it/)).toBeInTheDocument();
+      expect(screen.getByText(/at any time from when they pay until then/)).toBeInTheDocument();
       expect(screen.getByText(/paid to you 100 days after the buyer opens the payment link/)).toBeInTheDocument();
     });
 
@@ -251,6 +252,7 @@ describe('CreateContractWizard - delivery mode', () => {
 
       await waitFor(() => expect(screen.getByText('Held until')).toBeInTheDocument());
       expect(screen.getByText('72 hours after the seller marks it as delivered')).toBeInTheDocument();
+      expect(screen.getByText('From payment until 72 hours after the seller marks it as delivered')).toBeInTheDocument();
       expect(screen.getByText('Paid to the seller 100 days after the buyer opens the payment link, unless a dispute is raised first')).toBeInTheDocument();
     });
   });

@@ -16,11 +16,11 @@ describe('the delivery status line', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("before the mark: held until the seller marks it, the payment's own window, and the backstop date", () => {
+  it("before the mark: held until the payment's own window after the mark, disputable until then, and the backstop date", () => {
     render(<DeliveryStatus payment={{ expiryTimestamp: BACKSTOP, deliveryDisputeWindow: 259_200 }} />);
     const line = screen.getByTestId('delivery-status').textContent!;
-    expect(line).toContain('Held until the seller marks it as delivered');
-    expect(line).toContain('72 hours to raise a dispute');
+    expect(line).toContain('Held until 72 hours after the seller marks it as delivered');
+    expect(line).toContain('can raise a dispute at any time until then');
     expect(line).toContain(`paid to the seller on ${formatDateTimeWithTZ(BACKSTOP)}`);
   });
 

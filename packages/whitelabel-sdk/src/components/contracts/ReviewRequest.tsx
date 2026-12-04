@@ -90,7 +90,7 @@ export default function ReviewRequest({
   const deliveryMode = !isInstantPayment && deliveryDisputeWindow > 0;
   const deliveryRows: { label: string; value: string }[] = deliveryMode
     ? [
-        { label: t('review.heldUntil'), value: t('review.heldUntilDelivered') },
+        { label: t('review.heldUntil'), value: t('review.heldUntilDelivered', { window: formatDuration(deliveryDisputeWindow, t) }) },
         {
           label: t('review.timeToDispute'),
           value: t('review.timeToDisputeValue', { window: formatDuration(deliveryDisputeWindow, t) }),

@@ -36,6 +36,15 @@ if [ -n "${CONTRACTS_REF:-}" ]; then
 else
   ref="main"
   branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)}}"
+  # A release is built from a TAG, and a tag's name is not a branch. Its own branch is the one
+  # whose head is the tagged commit (a release is tagged on its branch's head); a commit at no
+  # branch head is checked against main.
+  if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+    sha="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+    branch="$(git ls-remote --heads origin 2>/dev/null \
+      | awk -v sha="$sha" '$1 == sha { sub("refs/heads/", "", $2); print $2 }' \
+      | grep -vx main | head -1 || true)"
+  fi
   if [ -n "$branch" ] && [ "$branch" != "main" ] && [ -z "${CONTRACTS_DIR:-}" ] \
      && curl -fsSL -o /dev/null "$raw/$branch/EscrowContract.abi.json" 2>/dev/null; then
     ref="$branch"

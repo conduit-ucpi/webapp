@@ -57,6 +57,11 @@ jest.mock('@/components/ui/Toast', () => ({
   ToastProvider: ({ children }: any) => <>{children}</>,
 }));
 jest.mock('@/components/auth/WalletChoiceCards', () => () => <div data-testid="wallet-gate" />);
+// The verification steps are tested on their own (EmailVerificationFlow.test.tsx); here they only
+// need to say the link has gone out.
+jest.mock('@/components/auth/EmailVerificationFlow', () => ({ onSent }: { onSent?: () => void }) => (
+  <button onClick={() => onSent?.()}>Send the link</button>
+));
 
 // The factory this build pins, and the RPC it reads through: every quoted address is checked
 // against what this factory says before the page shows it or anyone signs. The fake factory
@@ -1132,6 +1137,53 @@ describe('/pay for a payment request (/contract-pay)', () => {
     expect(screen.queryByRole('button', { name: 'Make another payment' })).toBeNull();
     expect(screen.getByRole('button', { name: 'View this payment' })).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  describe('when the buyer has no email we may use', () => {
+    // dave, 4 Dec 2026: ask for one, through the email verification we already have.
+    const noEmail = () =>
+      answers(400, {
+        detail: { error: 'buyer_email_required', message: 'A payment in delivery mode needs an email address for the buyer.' },
+      });
+
+    it('asks the buyer to confirm an email instead of failing, and shows no address', async () => {
+      noEmail();
+      render(<PayPage request={request({ deliveryDisputeWindow: 259_200 })} />);
+
+      expect(await screen.findByText('Confirm your email to pay')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Send the link' })).toBeInTheDocument();
+      // Nothing to pay with: no address was quoted, so none was checked or offered.
+      expect(screen.queryByRole('button', { name: /from this wallet/ })).toBeNull();
+      expect(mockPredict).not.toHaveBeenCalled();
+    });
+
+    it('prepares again once the buyer says they have confirmed it', async () => {
+      noEmail();
+      render(<PayPage request={request({ deliveryDisputeWindow: 259_200 })} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Send the link' }));
+
+      answers(200, prepared({}, {
+        external_id: '507f1f77bcf86cd799439011',
+        settle: { request: { body: { expiry_timestamp: 1_909_000_000, delivery_dispute_window: 259_200 } } },
+      }));
+      fireEvent.click(screen.getByRole('button', { name: "I've confirmed my email, continue" }));
+
+      expect(await screen.findByRole('button', { name: /from this wallet/ })).toBeInTheDocument();
+      expect(screen.queryByText('Confirm your email to pay')).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('says so when the confirmation has not arrived yet', async () => {
+      noEmail();
+      render(<PayPage request={request({ deliveryDisputeWindow: 259_200 })} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Send the link' }));
+
+      noEmail();
+      fireEvent.click(screen.getByRole('button', { name: "I've confirmed my email, continue" }));
+
+      expect(await screen.findByText(/haven't seen the confirmation yet/)).toBeInTheDocument();
+      expect(screen.getByText('Confirm your email to pay')).toBeInTheDocument();
+    });
   });
 
   describe('in delivery mode', () => {

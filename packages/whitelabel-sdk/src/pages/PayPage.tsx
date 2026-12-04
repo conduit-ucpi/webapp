@@ -30,6 +30,7 @@ import { callAp2Tool, isAp2ToolError, type Ap2ToolError } from '../lib/ap2Mcp';
 import { askRequestPrepare, type RequestPrepareAnswer } from '../lib/requestPrepare';
 import { attachAnalyticsClientId } from '../lib/analyticsClientId';
 import { setFundingContract } from '../lib/fundingContract';
+import EmailVerificationFlow from '../components/auth/EmailVerificationFlow';
 import { verifyQuotedEscrowAddress } from '../lib/escrow/verifyQuotedEscrow';
 import { decodePayResume, encodePayResume, withPayResume } from '../lib/payResume';
 import { useT } from '../i18n';
@@ -303,6 +304,14 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   /*
+   * A delivery-mode request whose buyer has no email we may use (dave, 4 Dec 2026). They are
+   * asked to confirm one through the email verification the site already has, then prepare runs
+   * again. `emailStep` is null when not needed; `asked` once the buyer has pressed continue and
+   * the confirmation still was not there.
+   */
+  const [emailStep, setEmailStep] = useState<null | { sent: boolean; asked: boolean }>(null);
+
+  /*
    * Paying with the wallet's other stablecoin (lib/stablecoinSwap): short of the token asked for,
    * the wallet converts exactly the shortfall and then pays the ordinary way. Looked at only on
    * the review screen of a payment that can be made, so nothing is read or quoted before then.
@@ -417,6 +426,11 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     const early = await request?.takeEarlyPrepare?.(id);
     const { ok, body } = early ?? (await askRequestPrepare(authenticatedFetch, id));
     if (!ok) {
+      // A delivery-mode buyer with no email we may use: named by kind, because it is answered by
+      // asking them to confirm one, not by failing.
+      if (body.detail && typeof body.detail === 'object' && body.detail.error === 'buyer_email_required') {
+        return { error: 'buyer_email_required', message: body.detail.message };
+      }
       // ap2service says why in `detail`; the proxy's own refusals use `error`.
       return { error: 'request_refused', message: typeof body.detail === 'string' ? body.detail : body.error };
     }
@@ -470,6 +484,11 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
             // No `payer`, for the reason prepareRequest gives: nothing here signs.
             ...(externalId ? { external_id: externalId } : {}),
           }, { fetcher: authenticatedFetch });
+      if (isAp2ToolError(result) && result.error === 'buyer_email_required') {
+        setEmailStep((step) => ({ sent: step?.sent ?? false, asked: step !== null }));
+        return;
+      }
+      setEmailStep(null);
       if (isAp2ToolError(result)) {
         // An amount ap2service will not escrow (below its minimum, or its fee floor) is said
         // against the amount, and the buyer stays on the form: they never get an address to
@@ -991,7 +1010,22 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
             />
           </div>
         )}
-        {stage === 'details' && locked && !ownRequest && (
+        {stage === 'details' && locked && !ownRequest && emailStep && (
+          <div className="rounded-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 p-6 sm:p-8">
+            <h2 className="text-lg font-medium text-secondary-900 dark:text-white">{t('push.emailNeededTitle')}</h2>
+            <p className="mt-2 mb-6 text-sm text-secondary-600 dark:text-secondary-300">{t('push.emailNeededBody')}</p>
+            {emailStep.asked && (
+              <p role="status" className="mb-4 text-sm text-error-600 dark:text-error-400">{t('push.emailNotYetConfirmed')}</p>
+            )}
+            <EmailVerificationFlow onSent={() => setEmailStep((step) => (step ? { ...step, sent: true } : step))} />
+            {emailStep.sent && (
+              <div className="mt-6">
+                <Button onClick={() => handlePrepare()} disabled={busy !== null}>{t('push.emailConfirmedContinue')}</Button>
+              </div>
+            )}
+          </div>
+        )}
+        {stage === 'details' && locked && !ownRequest && !emailStep && (
           <div className="rounded-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 p-6 sm:p-8 text-center">
             {checkoutError ? (
               <>

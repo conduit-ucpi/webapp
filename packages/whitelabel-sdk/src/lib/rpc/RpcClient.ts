@@ -388,6 +388,8 @@ export class RpcClient {
       expiryTimestamp: bigint;
       arbiter: string;
       externalId: string;
+      /** Seconds; 0 when the payment is not in delivery mode. Part of the address. */
+      deliveryDisputeWindow: bigint;
     }
   ): Promise<string> {
     const contract = new ethers.Contract(factory, ESCROW_FACTORY_ABI, this.provider);
@@ -398,7 +400,8 @@ export class RpcClient {
       terms.amount,
       terms.expiryTimestamp,
       terms.arbiter,
-      terms.externalId
+      terms.externalId,
+      terms.deliveryDisputeWindow
     );
   }
 

@@ -34,6 +34,7 @@ const escrow = new ethers.Interface([
   'function nominateArbiter(address candidate)',
   'function evictArbiter()',
   'function resignArbiter()',
+  'function markDelivered()',
   'function changeRecipient(address newSeller)',
   'function approveRecipientTransfer(address operator, address newRecipient)',
   // OfferVault.sol's
@@ -48,6 +49,7 @@ const CONTRACT_TYPES: Record<SignedActionName, string> = {
   nominateArbiter: 'NominateArbiter(address candidate,uint256 nonce,uint256 deadline)',
   evictArbiter: 'EvictArbiter(uint256 nonce,uint256 deadline)',
   resignArbiter: 'ResignArbiter(uint256 nonce,uint256 deadline)',
+  markDelivered: 'MarkDelivered(uint256 nonce,uint256 deadline)',
   changeRecipient: 'ChangeRecipient(address newRecipient,uint256 nonce,uint256 deadline)',
   approveRecipientTransfer: 'ApproveRecipientTransfer(address operator,address newRecipient,uint256 nonce,uint256 deadline)',
   accept: 'AcceptOffer(uint256 nonce,uint256 deadline)',
@@ -60,6 +62,7 @@ const ARGS: Record<SignedActionName, unknown[]> = {
   nominateArbiter: [OTHER],
   evictArbiter: [],
   resignArbiter: [],
+  markDelivered: [],
   changeRecipient: [OTHER],
   approveRecipientTransfer: [OTHER, BUYER],
   accept: [],
@@ -244,6 +247,7 @@ describe('sending a signed action', () => {
     ['nominateArbiter', [OTHER], 'nominate-arbiter', { candidate: OTHER }],
     ['evictArbiter', [], 'evict-arbiter', {}],
     ['resignArbiter', [], 'resign-arbiter', {}],
+    ['markDelivered', [], 'mark-delivered', {}],
     ['changeRecipient', [OTHER], 'change-recipient', { newRecipient: OTHER }],
     ['approveRecipientTransfer', [OTHER, BUYER], 'approve-recipient-transfer', { operator: OTHER, newRecipient: BUYER }]
   ] as const)('%s goes to its own endpoint with its own named arguments', async (action, args, endpoint, fields) => {

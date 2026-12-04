@@ -26,6 +26,7 @@ describe('Enhanced Dashboard Pending Contract Bug Fix', () => {
     currency: 'USDC', // Legacy field from database
     sellerAddress: '0xSellerAddress',
     expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+    deliveryDisputeWindow: 0,
     description: 'Test pending contract',
     createdAt: Math.floor(Date.now() / 1000),
     createdBy: 'test-user',
@@ -104,6 +105,7 @@ describe('Enhanced Dashboard Pending Contract Bug Fix', () => {
         sellerAddress: '0xSeller',
         amount: 5000000, // Same amount in microUSDC
         expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+        deliveryDisputeWindow: 0,
         description: 'Test active contract',
         status: 'ACTIVE' as const,
         createdAt: Math.floor(Date.now() / 1000),

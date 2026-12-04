@@ -265,6 +265,7 @@ export default function AdminPage() {
                           sellerAddress: detailedContract.sellerAddress,
                           amount: detailedContract.amount,
                           expiryTimestamp: detailedContract.expiryTimestamp,
+                          deliveryDisputeWindow: detailedContract.deliveryDisputeWindow,
                           description: detailedContract.description,
                           status: detailedContract.status || 'PENDING',
                           createdAt: normalizeTimestamp(detailedContract.createdAt) / 1000,

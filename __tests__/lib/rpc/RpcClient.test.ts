@@ -127,10 +127,10 @@ describe('RpcClient', () => {
 
   describe('getContractInfo', () => {
     it('decodes the escrow getContractInfo tuple with USDC 6-decimal amount and numeric fields', async () => {
-      // Encode the nine values EscrowContract.getContractInfo() returns, in its order.
+      // Encode the twelve values EscrowContract.getContractInfo() returns, in its order.
       const { ethers } = require('ethers');
       const encoded = ethers.AbiCoder.defaultAbiCoder().encode(
-        ['address', 'address', 'uint256', 'uint256', 'uint8', 'uint256', 'uint256', 'uint256', 'address'],
+        ['address', 'address', 'uint256', 'uint256', 'uint8', 'uint256', 'uint256', 'uint256', 'address', 'uint64', 'uint64', 'uint256'],
         [
           USER,
           SPENDER,
@@ -141,6 +141,9 @@ describe('RpcClient', () => {
           BigInt(300_000), // creatorFee
           BigInt(1_799_000_000), // createdAt
           TOKEN,
+          0, // deliveryDisputeWindow: not in delivery mode
+          0, // deliveredAt
+          BigInt(1_900_000_000), // payoutTime: the payout date
         ]
       );
 

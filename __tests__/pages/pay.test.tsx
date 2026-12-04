@@ -698,6 +698,7 @@ describe('/pay', () => {
       seller: SELLER_WALLET, // the email's wallet, as prepare resolved it
       amount: BigInt(10_000_000),
       expiryTimestamp: expect.any(BigInt),
+      deliveryDisputeWindow: BigInt(0),
       arbiter: DEFAULT_ARBITER,
       externalId: EXTERNAL_ID_BYTES32,
     });
@@ -738,6 +739,7 @@ describe('/pay', () => {
       seller: 'seller@example.com',
       amount: '10',
       expiryTimestamp: 1893456000,
+      deliveryDisputeWindow: 0,
       description: 'Logo design',
       tokenSymbol: 'USDC',
       externalId: 'mcp-123',
@@ -774,7 +776,7 @@ describe('/pay', () => {
     });
 
     it('comes back to an instant payment as instant', async () => {
-      mockRouter.query = { resume: encodePayResume({ ...RESUME, expiryTimestamp: 0 }) };
+      mockRouter.query = { resume: encodePayResume({ ...RESUME, expiryTimestamp: 0, deliveryDisputeWindow: 0 }) };
       mockCall.mockResolvedValueOnce(prepared());
       render(<PayPage />);
 
@@ -820,7 +822,7 @@ describe('/pay', () => {
 describe('/pay from a request link', () => {
   // Made by ap2service's mcp_server._pay_link — the two sides must agree on the format.
   const FROM_PYTHON =
-    'eyJzZWxsZXIiOiJtZXJjaGFudEBleGFtcGxlLmNvbSIsImFtb3VudCI6IjEyLjUiLCJleHBpcnlUaW1lc3RhbXAiOjE3OTM1MDAwMDAsImRlc2NyaXB0aW9uIjoiTG9nbyBkZXNpZ24gXHUyMDE0IGRyYWZ0IDIiLCJ0b2tlblN5bWJvbCI6IlVTREMiLCJleHRlcm5hbElkIjoibWNwLTFmMDQiLCJub21pbmFsQnV5ZXIiOiIweDM5QzMyMzZBMkY3RkNFNENjMjE1YTI0ZkZiMzJhQzQ4NjQ2YjIyODgifQ';
+    'eyJzZWxsZXIiOiJtZXJjaGFudEBleGFtcGxlLmNvbSIsImFtb3VudCI6IjEyLjUiLCJleHBpcnlUaW1lc3RhbXAiOjE3OTM1MDAwMDAsImRlbGl2ZXJ5RGlzcHV0ZVdpbmRvdyI6MCwiZGVzY3JpcHRpb24iOiJMb2dvIGRlc2lnbiBcdTIwMTQgZHJhZnQgMiIsInRva2VuU3ltYm9sIjoiVVNEQyIsImV4dGVybmFsSWQiOiJtY3AtMWYwNCIsIm5vbWluYWxCdXllciI6IjB4MzlDMzIzNkEyRjdGQ0U0Q2MyMTVhMjRmRmIzMmFDNDg2NDZiMjI4OCJ9';
   const NAMED_BUYER = '0x39C3236A2F7FCE4Cc215a24fFb32aC48646b2288';
 
   it("reads ap2service's link exactly", () => {
@@ -828,6 +830,7 @@ describe('/pay from a request link', () => {
       seller: 'merchant@example.com',
       amount: '12.5',
       expiryTimestamp: 1793500000,
+      deliveryDisputeWindow: 0,
       description: 'Logo design — draft 2',
       tokenSymbol: 'USDC',
       externalId: 'mcp-1f04',
@@ -875,6 +878,7 @@ describe('/pay in a checkout', () => {
     amount: '10',
     description: 'Order 456',
     expiryTimestamp: 1900000000,
+    deliveryDisputeWindow: 0,
     ...overrides,
   });
   const receipt = {
@@ -992,6 +996,7 @@ describe('/pay in a checkout', () => {
         seller: SELLER,
         amount: '10',
         expiryTimestamp: 1900000000,
+        deliveryDisputeWindow: 0,
         description: 'Order 456',
         tokenSymbol: 'USDC',
         externalId: 'mcp-123',
@@ -1022,7 +1027,7 @@ describe('/pay in a checkout', () => {
 
   it('says an instant payment is instant', async () => {
     mockCall.mockResolvedValueOnce(prepared());
-    render(<PayPage checkout={{ terms: terms({ expiryTimestamp: 0 }), ...handlers() }} />);
+    render(<PayPage checkout={{ terms: terms({ expiryTimestamp: 0, deliveryDisputeWindow: 0 }), ...handlers() }} />);
 
     await screen.findByText('Confirm payment');
     expect(mockCall.mock.calls[0][1]).toMatchObject({ expiry_timestamp: 0 });
@@ -1040,6 +1045,7 @@ describe('/pay for a payment request (/contract-pay)', () => {
       amountBaseUnits: 10_000_000,
       description: 'Logo design',
       expiryTimestamp: 1900000000,
+      deliveryDisputeWindow: 0,
       tokenSymbol: 'USDC',
       arbiter: ARBITER,
       ...overrides,
@@ -1247,6 +1253,7 @@ describe('a /pay link carrying a chosen arbiter', () => {
       seller: '0x742d35cc6634c0532925a3b844bc9e7595f0beb0',
       amount: '10',
       expiryTimestamp: 1900000000,
+      deliveryDisputeWindow: 0,
       description: 'Logo design',
       tokenSymbol: 'USDC',
       externalId: 'mcp-1',

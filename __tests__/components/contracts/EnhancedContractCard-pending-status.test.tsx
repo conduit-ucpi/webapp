@@ -30,6 +30,7 @@ const PENDING: PendingContract = {
   currency: 'USDC',
   sellerAddress: '0xseller',
   expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+  deliveryDisputeWindow: 0,
   description: 'Pending contract',
   createdAt: Math.floor(Date.now() / 1000),
   createdBy: '0xbuyer',

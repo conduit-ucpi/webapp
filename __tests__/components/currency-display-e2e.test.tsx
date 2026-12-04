@@ -31,6 +31,7 @@ describe('Currency Display E2E Test - Real Components with Real Functions', () =
     currency: 'USDC', // Legacy field from database
     sellerAddress: '0xSellerAddress',
     expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+    deliveryDisputeWindow: 0,
     description: 'Test contract description',
     createdAt: Math.floor(Date.now() / 1000),
     createdBy: 'test-user',

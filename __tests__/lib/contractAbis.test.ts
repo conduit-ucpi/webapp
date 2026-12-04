@@ -103,8 +103,10 @@ const LEGACY_ERRORS = [
   'error RecipientApprovalExpired()',
 ];
 
-const LEGACY_GET_CONTRACT_ADDRESS =
-  'function getContractAddress(address tokenAddress, address buyer, address seller, uint256 amount, uint256 expiryTimestamp, address arbiter, bytes32 externalId) view returns (address)';
+// The factory's address view, from the Solidity source. Since delivery mode it takes the delivery
+// dispute window as its last argument: the window is part of the address.
+const GET_CONTRACT_ADDRESS =
+  'function getContractAddress(address tokenAddress, address buyer, address seller, uint256 amount, uint256 expiryTimestamp, address arbiter, bytes32 externalId, uint64 deliveryDisputeWindow) view returns (address)';
 
 const outputTypes = (fn: ethers.FunctionFragment) => fn.outputs.map((o) => o.type);
 
@@ -147,8 +149,21 @@ describe('every escrow call the app makes', () => sameCalls(LEGACY_ESCROW_FUNCTI
 
 describe('every offer vault call the app makes', () => sameCalls(LEGACY_VAULT_FUNCTIONS, offerVaultInterface));
 
+describe('delivery mode', () => {
+  it('the escrow has the seller\'s mark-delivered call and the reads that go with it', () => {
+    expect(escrowInterface.getFunction('markDelivered')!.inputs).toHaveLength(0);
+    expect(outputTypes(escrowInterface.getFunction('payoutTime')!)).toEqual(['uint256']);
+    expect(outputTypes(escrowInterface.getFunction('deliveredAt')!)).toEqual(['uint64']);
+    expect(outputTypes(escrowInterface.getFunction('deliveryDisputeWindow')!)).toEqual(['uint64']);
+  });
+
+  it('DeliveryMarked has the topic the contract emits', () => {
+    expect(escrowInterface.getEvent('DeliveryMarked')!.topicHash).toBe(ethers.id('DeliveryMarked(address,uint256,uint256)'));
+  });
+});
+
 describe('the factory address read', () => {
-  it('sends the same call data for the same terms', () => {
+  it('sends the call the contract defines, with the delivery window last', () => {
     const terms = [
       '0x00000000000000000000000000000000000000D3',
       '0x00000000000000000000000000000000000000B1',
@@ -157,8 +172,9 @@ describe('the factory address read', () => {
       BigInt(1_900_000_000),
       '0x00000000000000000000000000000000000000A4',
       ethers.id('contract-id'),
+      BigInt(259_200),
     ];
-    const old = new ethers.Interface([LEGACY_GET_CONTRACT_ADDRESS]);
+    const old = new ethers.Interface([GET_CONTRACT_ADDRESS]);
     expect(escrowFactoryInterface.encodeFunctionData('getContractAddress', terms)).toBe(
       old.encodeFunctionData('getContractAddress', terms)
     );
@@ -167,7 +183,7 @@ describe('the factory address read', () => {
 });
 
 describe('getContractInfo, which the legacy fragment had wrong', () => {
-  it('returns the nine values the contract returns, in the contract\'s order', () => {
+  it('returns the twelve values the contract returns, in the contract\'s order', () => {
     const fn = escrowInterface.getFunction('getContractInfo')!;
     expect(fn.outputs.map((o) => `${o.type} ${o.name}`)).toEqual([
       'address _buyer',
@@ -179,6 +195,9 @@ describe('getContractInfo, which the legacy fragment had wrong', () => {
       'uint256 _creatorFee',
       'uint256 _createdAt',
       'address _tokenAddress',
+      'uint64 _deliveryDisputeWindow',
+      'uint64 _deliveredAt',
+      'uint256 _payoutTime',
     ]);
   });
 });
@@ -229,6 +248,13 @@ describe('refusals', () => {
       expect(Array.from(parsed!.args)).toEqual(args);
     });
   });
+
+  it.each(['OnlyOriginalSeller', 'DeliveryModeOff', 'CannotMarkDeliveredDuringDispute', 'CannotMarkDeliveredAfterPayoutTime'])(
+    'recognises the delivery-mode refusal %s',
+    (name) => {
+      expect(contractErrorsInterface.parseError(escrowInterface.encodeErrorResult(name, []))!.name).toBe(name);
+    }
+  );
 
   it('recognises a refusal the legacy list did not carry', () => {
     const data = escrowInterface.encodeErrorResult('CannotDisputeAfterExpiry', []);

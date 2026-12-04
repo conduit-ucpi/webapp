@@ -33,6 +33,9 @@ export function transformCombinedContractItem(item: any): UnifiedContract | null
       currency: contract.currency || 'USDC',
       sellerAddress: contract.sellerAddress || '',
       expiryTimestamp: contract.expiryTimestamp || 0,
+      deliveryDisputeWindow: contract.deliveryDisputeWindow,
+      deliveredAt: contract.deliveredAt,
+      deliveryPayoutTime: contract.deliveryPayoutTime,
       chainId: contract.chainId,
       chainAddress: contract.chainAddress,
       description: contract.description || '',
@@ -57,6 +60,9 @@ export function transformCombinedContractItem(item: any): UnifiedContract | null
     sellerAddress: item.blockchainSellerAddress || contract.sellerAddress || '',
     amount: parseFloat(item.blockchainAmount || contract.amount || '0'), // microUSDC
     expiryTimestamp: item.blockchainExpiryTimestamp || contract.expiryTimestamp || 0,
+    deliveryDisputeWindow: contract.deliveryDisputeWindow,
+    deliveredAt: contract.deliveredAt,
+    deliveryPayoutTime: contract.deliveryPayoutTime,
     // Which token it holds: what any figure put in front of the user has to be stated in.
     tokenAddress: item.blockchainTokenAddress || contract.tokenAddress || undefined,
     currencySymbol: contract.currencySymbol || undefined,

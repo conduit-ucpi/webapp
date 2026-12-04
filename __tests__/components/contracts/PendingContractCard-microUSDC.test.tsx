@@ -34,6 +34,7 @@ describe('PendingContractCard - microUSDC Amount Display', () => {
     currency: 'USDC',
     sellerAddress: '0xSellerAddress',
     expiryTimestamp: Math.floor(Date.now() / 1000) + 86400, // 24 hours from now
+    deliveryDisputeWindow: 0,
     description: 'Test contract description',
     createdAt: Math.floor(Date.now() / 1000),
     createdBy: 'test-user',

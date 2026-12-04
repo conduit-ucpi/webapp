@@ -1,3 +1,5 @@
+import DeliveryStatus from './DeliveryStatus';
+import { payoutTimeOf } from '@/lib/deliveryMode';
 import { useState, useEffect } from 'react';
 import { contractStatusDisplay, isInstantPayment } from '@/utils/contractStatusDisplay';
 import { Contract, PendingContract } from '@/types';
@@ -72,7 +74,8 @@ export default function ContractDetailsModal({ isOpen, onClose, contract, onRefr
     if (isPending || instant) return null;
 
     const now = Date.now() / 1000;
-    const expiry = contract.expiryTimestamp;
+    // The payout time: in delivery mode, once delivery is marked, the end of the dispute window.
+    const expiry = payoutTimeOf(contract);
     const remaining = expiry - now;
     
     if (remaining <= 0) return { text: t('contractList.expired'), isExpired: true };
@@ -149,10 +152,11 @@ export default function ContractDetailsModal({ isOpen, onClose, contract, onRefr
               <div className="text-right">
                 <p className="text-sm text-blue-600">{t('contractDetailsModal.expires')}</p>
                 <p className="font-medium text-blue-900">
-                  {formatDateTimeWithTZ(contract.expiryTimestamp)}
+                  {formatDateTimeWithTZ(payoutTimeOf(contract))}
                 </p>
               </div>
             </div>
+            <DeliveryStatus payment={contract} className="mt-3" />
           </div>
         )}
 

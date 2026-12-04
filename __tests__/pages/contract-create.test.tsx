@@ -101,6 +101,8 @@ describe('/contract-create: parameters in', () => {
       amount: '100.00',
       description: 'Order 456',
       expiryTimestamp: 1900000000,
+      // A merchant checkout names a payout date only: it is not in delivery mode.
+      deliveryDisputeWindow: 0,
       tokenSymbol: 'USDT',
     });
   });

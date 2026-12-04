@@ -223,6 +223,18 @@ export function useMarketplaceActions() {
   );
 
   /**
+   * Delivery mode: the seller marks a funded payment as delivered, which starts the buyer's
+   * dispute window. Only the seller named when the payment was created can send it, even after
+   * the payout has been assigned to someone else; the contract refuses anyone else, a second
+   * mark, and a mark during a dispute or after the payout time. It moves no funds.
+   */
+  const markDelivered = useCallback(
+    (escrowAddress: string, prompt?: { walletDescription?: string; movesFunds?: boolean }) =>
+      send(escrowAddress, escrowInterface, 'markDelivered', [], prompt),
+    [send]
+  );
+
+  /**
    * Fire the permissionless fallback from the platform relayer — the one dispute action the
    * platform sends itself, because it needs no signature and can only seat the Safe.
    *
@@ -420,6 +432,7 @@ export function useMarketplaceActions() {
     resolveArbiterEmail,
     evictArbiter,
     resignArbiter,
+    markDelivered,
     seatDefaultArbiter,
     createOfferVault,
     fundOffer,

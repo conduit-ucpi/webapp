@@ -87,6 +87,7 @@ const mockContracts: PendingContract[] = [
     currency: 'USDC',
     sellerAddress: '0xseller1',
     expiryTimestamp: 1753749402,
+    deliveryDisputeWindow: 0,
     chainAddress: '0x123',
     description: 'Test contract 1',
     createdAt: 1735689600, // 2025-01-01T00:00:00Z
@@ -100,6 +101,7 @@ const mockContracts: PendingContract[] = [
     currency: 'USDC',
     sellerAddress: '0xseller2',
     expiryTimestamp: 1753749402,
+    deliveryDisputeWindow: 0,
     description: 'Test contract 2',
     createdAt: 1735776000, // 2025-01-02T00:00:00Z
     createdBy: 'user2',
@@ -134,6 +136,7 @@ const createCombinedMockData = (contracts = mockContracts, withBlockchainData = 
           status: 'ACTIVE',
           amount: contract.amount,
           expiryTimestamp: contract.expiryTimestamp,
+          deliveryDisputeWindow: 0,
           funded: true
         },
         status: 'ACTIVE'
@@ -210,6 +213,7 @@ describe('AdminContractList', () => {
           status: 'ACTIVE',
           amount: 1000000000,
           expiryTimestamp: 1753749402,
+          deliveryDisputeWindow: 0,
           funded: true
         }
       },
@@ -248,6 +252,7 @@ describe('AdminContractList', () => {
           status: 'ACTIVE',
           amount: 1000000000,
           expiryTimestamp: 1753749402,
+          deliveryDisputeWindow: 0,
           funded: true
         }
       },
@@ -673,6 +678,7 @@ describe('AdminContractList', () => {
       ...mockContracts[0],
       chainAddress: undefined,
       expiryTimestamp: Math.floor(Date.now() / 1000) - 3600, // 1 hour ago
+      deliveryDisputeWindow: 0,
     };
 
     mockFetch.mockResolvedValueOnce({

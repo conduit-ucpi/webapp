@@ -1,3 +1,5 @@
+import DeliveryStatus from './DeliveryStatus';
+import { payoutTimeOf } from '@/lib/deliveryMode';
 import Link from 'next/link';
 import { contractStatusDisplay, isInstantPayment } from '@/utils/contractStatusDisplay';
 import { Contract, PendingContract } from '@/types';
@@ -40,7 +42,9 @@ export default function EnhancedContractCard({
   // Calculate time remaining
   const timeRemaining = useMemo(() => {
     const now = Date.now() / 1000;
-    const expiry = contract.expiryTimestamp;
+    // When the seller can be paid: the payout date, or in delivery mode, once the seller has
+    // marked delivery, the end of the dispute window as the escrow reported it.
+    const expiry = payoutTimeOf(contract);
     const remaining = expiry - now;
     
     if (remaining <= 0) return { text: t('contractList.expired'), percentage: 100, isExpired: true };
@@ -214,6 +218,9 @@ export default function EnhancedContractCard({
         </div>
       </div>
 
+      {/* Delivery mode: waiting for the seller to mark it as delivered, or marked and by when to dispute */}
+      {!isPending && contract.status === 'ACTIVE' && <DeliveryStatus payment={contract} className="mb-4" />}
+
       {/* Progress bar for active contracts */}
       {!isPending && contract.status === 'ACTIVE' && !timeRemaining.isExpired && (
         <div className="mb-4">
@@ -222,7 +229,7 @@ export default function EnhancedContractCard({
               {timeRemaining.text}
             </span>
             <span className="text-xs text-secondary-500">
-              {t('contractCard.expiresOn', { date: formatDateTimeWithTZ(contract.expiryTimestamp) })}
+              {t('contractCard.expiresOn', { date: formatDateTimeWithTZ(payoutTimeOf(contract)) })}
             </span>
           </div>
           <div className="w-full bg-secondary-200 rounded-full h-2">

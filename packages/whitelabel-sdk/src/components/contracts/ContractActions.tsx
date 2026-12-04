@@ -10,6 +10,7 @@ import Modal from '@/components/ui/Modal';
 import DisputeModal from './DisputeModal';
 import { SETTLED_IN_CASH_REASON } from '@/lib/cashSettlement';
 import DisputeManagementModal from './DisputeManagementModal';
+import MarkDeliveredAction from './MarkDeliveredAction';
 import { formatDateTimeWithTZ } from '@/utils/validation';
 import { useBrandedHref } from '../../theme';
 import { payHref } from '../../utils/payHref';
@@ -307,6 +308,18 @@ export default function ContractActions({ contract, isBuyer, isSeller, onAction,
             </div>
           </Modal>
         </div>
+      );
+
+    // Delivery mode: a funded payment waiting for its seller to mark it as delivered.
+    case 'MARK_DELIVERED':
+      if (isPending || !isSeller) return null;
+      return (
+        <MarkDeliveredAction
+          contractAddress={(contract as Contract).contractAddress}
+          description={described}
+          windowSeconds={contract.deliveryDisputeWindow}
+          onDone={onAction}
+        />
       );
 
     case 'CLAIM_FUNDS':

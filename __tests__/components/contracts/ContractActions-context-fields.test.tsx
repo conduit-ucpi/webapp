@@ -127,6 +127,7 @@ describe('ContractActions - Context Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 2500000, // 2.5 USDC in microUSDC
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Digital Marketing Services Package',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -180,6 +181,7 @@ describe('ContractActions - Context Fields for Dispute', () => {
             buyerEmail: 'buyer@test.com',
             sellerEmail: 'seller@test.com',
             expiryTimestamp: contract.expiryTimestamp,
+            deliveryDisputeWindow: 0,
             amount: contract.amount,
             description: contract.description
           }),
@@ -202,6 +204,7 @@ describe('ContractActions - Context Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1000000, // 1.0 USDC in microUSDC
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Test Product',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -262,6 +265,7 @@ describe('ContractActions - Context Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1500000, // 1.5 USDC in microUSDC
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Consulting Service',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -322,6 +326,7 @@ describe('ContractActions - Context Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 750000, // 0.75 USDC in microUSDC
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Custom Web Development',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),

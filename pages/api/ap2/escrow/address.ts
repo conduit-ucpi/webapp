@@ -21,11 +21,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     amount,
     expiry_timestamp,
     arbiter,
-    contractservice_id
+    contractservice_id,
+    delivery_dispute_window
   } = req.body ?? {};
-  if (!factory || !token_address || !buyer || !seller || !arbiter || !contractservice_id) {
+  // The delivery window is one of the terms and part of the address: it is required, even when
+  // it is 0 (not in delivery mode). Leaving it out would ask about a different escrow.
+  const windowGiven = Number.isInteger(delivery_dispute_window) && delivery_dispute_window >= 0;
+  if (!factory || !token_address || !buyer || !seller || !arbiter || !contractservice_id || !windowGiven) {
     return res.status(400).json({
-      error: 'Give factory, token_address, buyer, seller, amount, expiry_timestamp, arbiter and contractservice_id'
+      error:
+        'Give factory, token_address, buyer, seller, amount, expiry_timestamp, arbiter, contractservice_id ' +
+        'and delivery_dispute_window (seconds, 0 when the payment is not in delivery mode)'
     });
   }
 
@@ -33,7 +39,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     service: 'ap2',
     path: '/escrow/address',
     method: 'POST',
-    body: { factory, token_address, buyer, seller, amount, expiry_timestamp, arbiter, contractservice_id },
+    body: { factory, token_address, buyer, seller, amount, expiry_timestamp, arbiter, contractservice_id, delivery_dispute_window },
     requiresAuth: false
   });
 }

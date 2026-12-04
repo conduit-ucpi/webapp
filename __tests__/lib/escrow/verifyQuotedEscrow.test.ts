@@ -17,6 +17,8 @@ const terms = {
   expiryTimestamp: 1_900_000_000,
   arbiter: '0x9bB8e809EA6F5A74f46027D8016641D9cE9A149C',
   externalId: '0x' + 'ef'.repeat(32),
+  // Not in delivery mode. The window is one of the terms: it moves the address.
+  deliveryDisputeWindow: 0,
 };
 const factorySays = (answer: string | Error) => ({
   predictEscrowAddress: jest.fn(async () => {
@@ -33,7 +35,28 @@ describe('verifyQuotedEscrowAddress', () => {
       ...terms,
       amount: BigInt(10_000_000),
       expiryTimestamp: BigInt(1_900_000_000),
+      deliveryDisputeWindow: BigInt(0),
     });
+  });
+
+  it('asks the factory with the delivery window, which is part of the address', async () => {
+    const reader = factorySays(ESCROW);
+    await verifyQuotedEscrowAddress(ESCROW, { ...terms, deliveryDisputeWindow: 259_200 }, reader, FACTORY);
+    expect(reader.predictEscrowAddress).toHaveBeenCalledWith(
+      FACTORY,
+      expect.objectContaining({ deliveryDisputeWindow: BigInt(259_200) })
+    );
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['negative', -1],
+    ['not a whole number', 1.5],
+  ])('refuses when the delivery window is %s, rather than checking a different escrow', async (_why, window) => {
+    const reader = factorySays(ESCROW);
+    const v = await verifyQuotedEscrowAddress(ESCROW, { ...terms, deliveryDisputeWindow: window as any }, reader, FACTORY);
+    expect(v.ok).toBe(false);
+    expect(reader.predictEscrowAddress).not.toHaveBeenCalled();
   });
 
   it('refuses an address the factory does not give', async () => {

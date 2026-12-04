@@ -74,6 +74,7 @@ const request = () => ({
     amountBaseUnits: 20_000_000,
     description: 'Logo design',
     expiryTimestamp: 1900000000,
+    deliveryDisputeWindow: 0,
     tokenSymbol: 'USDT',
   },
   sellerLabel: 'seller@example.com',

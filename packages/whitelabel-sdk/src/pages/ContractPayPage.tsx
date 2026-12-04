@@ -49,6 +49,7 @@ function requestFrom(contract: PendingContract, decimals: number | undefined): P
       amountBaseUnits: baseUnits,
       description: contract.description,
       expiryTimestamp: contract.expiryTimestamp,
+      deliveryDisputeWindow: contract.deliveryDisputeWindow,
       tokenSymbol: contract.currencySymbol || 'USDC',
       ...(contract.arbiterAddress ? { arbiter: contract.arbiterAddress } : {}),
     },

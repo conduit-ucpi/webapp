@@ -273,7 +273,9 @@ function Checkout({ seller, amount, description }: { seller: string; amount: str
 
   const checkout = useMemo<PayCheckout>(
     () => ({
-      terms: { seller, amount, description, expiryTimestamp, tokenSymbol: str(q.tokenSymbol) },
+      // A merchant checkout (Shopify, WooCommerce) names a payout date and nothing else, so it
+      // is not in delivery mode.
+      terms: { seller, amount, description, expiryTimestamp, deliveryDisputeWindow: 0, tokenSymbol: str(q.tokenSymbol) },
       onPaid,
       onFailed,
       onCancel,

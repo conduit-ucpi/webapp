@@ -34,6 +34,12 @@ export interface QuotedTerms {
   arbiter: string;
   /** The externalId (bytes32) the factory was asked with, as prepare returned it. */
   externalId: string;
+  /**
+   * Delivery mode: the seconds the buyer has to dispute after the seller marks the payment as
+   * delivered. 0 for a payment that is not in delivery mode. One of the terms: it is part of
+   * the address, so it is required here, and a missing one is a refusal, never a zero.
+   */
+  deliveryDisputeWindow: number;
 }
 
 export interface FactoryReader {
@@ -47,6 +53,7 @@ export interface FactoryReader {
       expiryTimestamp: bigint;
       arbiter: string;
       externalId: string;
+      deliveryDisputeWindow: bigint;
     }
   ): Promise<string>;
 }
@@ -98,6 +105,7 @@ export async function verifyQuotedEscrowAddress(
 
   const amount = terms.amount === undefined ? null : toBigInt(terms.amount);
   const expiry = terms.expiryTimestamp;
+  const window = terms.deliveryDisputeWindow;
   if (
     !isAddress(terms.token) ||
     !isAddress(terms.buyer) ||
@@ -107,7 +115,10 @@ export async function verifyQuotedEscrowAddress(
     amount === null ||
     typeof expiry !== 'number' ||
     !Number.isInteger(expiry) ||
-    expiry < 0
+    expiry < 0 ||
+    typeof window !== 'number' ||
+    !Number.isInteger(window) ||
+    window < 0
   ) {
     return {
       ok: false,
@@ -125,6 +136,7 @@ export async function verifyQuotedEscrowAddress(
       expiryTimestamp: BigInt(expiry),
       arbiter: terms.arbiter,
       externalId: terms.externalId,
+      deliveryDisputeWindow: BigInt(window),
     });
   } catch (error: any) {
     return {

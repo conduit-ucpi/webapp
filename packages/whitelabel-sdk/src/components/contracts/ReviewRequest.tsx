@@ -8,6 +8,7 @@
 
 import { useExchangeRate } from '@/hooks/useExchangeRate';
 import { formatDateTimeWithTZ } from '@/utils/validation';
+import { formatDuration } from '@/lib/duration';
 import { useT } from '../../i18n';
 
 interface ReviewRequestProps {
@@ -19,6 +20,15 @@ interface ReviewRequestProps {
   /** Unix seconds; ignored when isInstantPayment */
   payoutTimestamp: number;
   isInstantPayment: boolean;
+  /**
+   * Delivery mode: the seconds the buyer has to dispute after the seller marks the payment as
+   * delivered. Above zero, the payment is not released on `payoutTimestamp`: it is held until
+   * the seller marks it as delivered, and `payoutTimestamp` is when it is paid if they never
+   * do. The rows then say that. Zero or absent: a payment released on its date, as before.
+   */
+  deliveryDisputeWindow?: number;
+  /** Where the buyer will be told the seller has marked delivery, when that is known. */
+  notifyEmail?: string;
   /** The back arrow. Omitted where the terms are not the reader's to edit (a merchant's checkout). */
   onEdit?: () => void;
   /** Heading; defaults to the seller's "Confirm Request Details". */
@@ -48,6 +58,8 @@ export default function ReviewRequest({
   description,
   payoutTimestamp,
   isInstantPayment,
+  deliveryDisputeWindow = 0,
+  notifyEmail,
   onEdit,
   title,
   extraRows = [],
@@ -67,6 +79,21 @@ export default function ReviewRequest({
   const releaseText = moneyFirst
     ? new Date(payoutTimestamp * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : formatDateTimeWithTZ(payoutTimestamp);
+
+  const deliveryMode = !isInstantPayment && deliveryDisputeWindow > 0;
+  const deliveryRows: { label: string; value: string }[] = deliveryMode
+    ? [
+        { label: t('review.heldUntil'), value: t('review.heldUntilDelivered') },
+        {
+          label: t('review.timeToDispute'),
+          value: t('review.timeToDisputeValue', { window: formatDuration(deliveryDisputeWindow, t) }),
+        },
+        { label: t('review.ifNeverMarked'), value: t('review.ifNeverMarkedValue', { date: releaseText }) },
+        ...(notifyEmail
+          ? [{ label: t('review.howYouWillKnow'), value: t('review.howYouWillKnowValue', { email: notifyEmail }) }]
+          : []),
+      ]
+    : [];
 
   const parsedAmount = parseFloat(amount || '0');
   const usdEquivalent = rate && rate > 0 ? parsedAmount / rate : parsedAmount;
@@ -119,14 +146,23 @@ export default function ReviewRequest({
         </div>
 
         <div className={`border-t border-secondary-200 dark:border-secondary-700 ${compact ? 'mt-4 pt-4 space-y-2' : 'mt-7 pt-6 space-y-4'}`}>
-          <div className="flex items-start justify-between gap-6">
-            <span className="text-sm text-secondary-500 dark:text-secondary-400">{t('review.release')}</span>
-            <span className="text-sm font-semibold text-secondary-900 dark:text-white text-right">
-              {isInstantPayment
-                ? t('pay.instantOnConfirm')
-                : releaseText}
-            </span>
-          </div>
+          {deliveryMode ? (
+            deliveryRows.map((row) => (
+              <div key={row.label} className="flex items-start justify-between gap-6">
+                <span className="text-sm text-secondary-500 dark:text-secondary-400">{row.label}</span>
+                <span className="text-sm font-semibold text-secondary-900 dark:text-white text-right">{row.value}</span>
+              </div>
+            ))
+          ) : (
+            <div className="flex items-start justify-between gap-6">
+              <span className="text-sm text-secondary-500 dark:text-secondary-400">{t('review.release')}</span>
+              <span className="text-sm font-semibold text-secondary-900 dark:text-white text-right">
+                {isInstantPayment
+                  ? t('pay.instantOnConfirm')
+                  : releaseText}
+              </span>
+            </div>
+          )}
           <div className="flex items-start justify-between gap-6">
             <span className="text-sm text-secondary-500 dark:text-secondary-400">{t('review.description')}</span>
             <span className="text-sm font-semibold text-secondary-900 dark:text-white text-right break-words">

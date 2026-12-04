@@ -126,6 +126,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1000000,
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Test contract',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -180,6 +181,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
             buyerEmail: 'buyer@test.com',
             sellerEmail: 'seller@test.com',
             expiryTimestamp: contract.expiryTimestamp,
+            deliveryDisputeWindow: 0,
             amount: contract.amount,
             description: contract.description
           }),
@@ -228,6 +230,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1000000,
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Test contract without buyer email',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -282,6 +285,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
             buyerEmail: 'currentuser@test.com', // Falls back to user email  
             sellerEmail: 'seller@test.com',
             expiryTimestamp: contractWithoutBuyerEmail.expiryTimestamp,
+            deliveryDisputeWindow: 0,
             amount: contractWithoutBuyerEmail.amount,
             description: contractWithoutBuyerEmail.description
           }),
@@ -328,6 +332,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1000000,
       expiryTimestamp: Math.floor(Date.now() / 1000) + 86400,
+      deliveryDisputeWindow: 0,
       description: 'Test contract without emails',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -381,6 +386,7 @@ describe('ContractActions - Email Fields for Dispute', () => {
             buyerEmail: '', // Falls back to empty string when no buyer email and no user email
             sellerEmail: contractWithoutEmails.sellerEmail,
             expiryTimestamp: contractWithoutEmails.expiryTimestamp,
+            deliveryDisputeWindow: 0,
             amount: contractWithoutEmails.amount,
             description: contractWithoutEmails.description
           }),

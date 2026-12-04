@@ -130,6 +130,7 @@ describe('ContractActions - PayoutDateTime', () => {
       sellerAddress: '0xSellerAddress',
       amount: 1000000,
       expiryTimestamp: expiryTimestamp,
+      deliveryDisputeWindow: 0,
       description: 'Test contract',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),
@@ -183,6 +184,7 @@ describe('ContractActions - PayoutDateTime', () => {
             buyerEmail: 'buyer@test.com',
             sellerEmail: 'seller@test.com',
             expiryTimestamp: contract.expiryTimestamp,
+            deliveryDisputeWindow: 0,
             amount: contract.amount,
             description: contract.description
           }),
@@ -247,6 +249,7 @@ describe('ContractActions - PayoutDateTime', () => {
       sellerAddress: '0xSellerAddress',
       amount: 2000000,
       expiryTimestamp: expiryTimestamp,
+      deliveryDisputeWindow: 0,
       description: 'Test contract with specific date',
       status: 'ACTIVE',
       createdAt: Math.floor(Date.now() / 1000),

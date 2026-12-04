@@ -27,6 +27,7 @@ export type SignedActionName =
   | 'nominateArbiter'
   | 'evictArbiter'
   | 'resignArbiter'
+  | 'markDelivered'
   | 'changeRecipient'
   | 'approveRecipientTransfer'
   | 'accept'
@@ -66,6 +67,8 @@ export const SIGNED_ACTIONS: Record<SignedActionName, ActionSpec> = {
   },
   evictArbiter: { contract: 'escrow', primaryType: 'EvictArbiter', fields: [], endpoint: 'evict-arbiter' },
   resignArbiter: { contract: 'escrow', primaryType: 'ResignArbiter', fields: [], endpoint: 'resign-arbiter' },
+  // Delivery mode: the seller named on the payment marks it as delivered, once.
+  markDelivered: { contract: 'escrow', primaryType: 'MarkDelivered', fields: [], endpoint: 'mark-delivered' },
   changeRecipient: {
     contract: 'escrow',
     primaryType: 'ChangeRecipient',

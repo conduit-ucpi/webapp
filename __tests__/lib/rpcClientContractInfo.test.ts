@@ -15,7 +15,7 @@ const TOKEN = ethers.getAddress('0x00000000000000000000000000000000000000d3');
 
 // EscrowContract.getContractInfo() and token(), from the Solidity source.
 const onChain = new ethers.Interface([
-  'function getContractInfo() view returns (address _buyer, address _seller, uint256 _amount, uint256 _expiryTimestamp, uint8 _currentState, uint256 _currentTimestamp, uint256 _creatorFee, uint256 _createdAt, address _tokenAddress)',
+  'function getContractInfo() view returns (address _buyer, address _seller, uint256 _amount, uint256 _expiryTimestamp, uint8 _currentState, uint256 _currentTimestamp, uint256 _creatorFee, uint256 _createdAt, address _tokenAddress, uint64 _deliveryDisputeWindow, uint64 _deliveredAt, uint256 _payoutTime)',
   'function token() view returns (address)',
 ]);
 
@@ -33,6 +33,8 @@ function clientAnswering(): RpcClient {
     if (selector === onChain.getFunction('getContractInfo')!.selector) {
       return onChain.encodeFunctionResult('getContractInfo', [
         BUYER, SELLER, AMOUNT, EXPIRY, STATE_DISPUTED, NOW, FEE, CREATED_AT, TOKEN,
+        // Not in delivery mode: no window, delivery never marked, paid on the payout date.
+        0, 0, EXPIRY,
       ]);
     }
     if (selector === onChain.getFunction('token')!.selector) {

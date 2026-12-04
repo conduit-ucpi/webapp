@@ -33,6 +33,7 @@ const ACTIONS: Record<string, Record<string, Field>> = {
   'nominate-arbiter': { candidate: 'address' },
   'evict-arbiter': {},
   'resign-arbiter': {},
+  'mark-delivered': {},
   'change-recipient': { newRecipient: 'address' },
   'approve-recipient-transfer': { operator: 'address', newRecipient: 'address' },
   'accept-offer': {},

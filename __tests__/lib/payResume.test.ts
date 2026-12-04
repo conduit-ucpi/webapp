@@ -9,6 +9,7 @@ const RESUME: PayResume = {
   seller: 'señora@example.com',
   amount: '12.50',
   expiryTimestamp: 1793500000,
+  deliveryDisputeWindow: 0,
   description: 'Logo design — final files',
   tokenSymbol: 'USDC',
   externalId: 'mcp-9ca9d47e-4cea-491d-acb6-2ece2a178968',
@@ -29,7 +30,7 @@ describe('pay resume links', () => {
     ['not base64 JSON', 'not-a-payment'],
     ['no external id', encodePayResume({ ...RESUME, externalId: '' })],
     ['an amount that is not a number', encodePayResume({ ...RESUME, amount: '1e6' })],
-    ['a fractional expiry', encodePayResume({ ...RESUME, expiryTimestamp: 1.5 })],
+    ['a fractional expiry', encodePayResume({ ...RESUME, expiryTimestamp: 1.5, deliveryDisputeWindow: 0 })],
     ['no seller', encodePayResume({ ...RESUME, seller: ' ' })],
   ])('ignores a resume that is %s', (_why, value) => {
     expect(decodePayResume(value)).toBeNull();

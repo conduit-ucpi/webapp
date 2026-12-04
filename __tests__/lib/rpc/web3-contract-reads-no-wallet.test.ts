@@ -56,9 +56,9 @@ describe('Phase 1 behavior change: contract reads no longer require a wallet', (
   it('getContractInfo decodes the tuple without a connected wallet', async () => {
     const { ethers } = require('ethers');
     const encoded = ethers.AbiCoder.defaultAbiCoder().encode(
-      // The nine values EscrowContract.getContractInfo() returns, in its order.
-      ['address', 'address', 'uint256', 'uint256', 'uint8', 'uint256', 'uint256', 'uint256', 'address'],
-      [USER, SPENDER, BigInt(1_500_000), BigInt(1_900_000_000), 2, BigInt(1_800_000_000), BigInt(300_000), BigInt(1_799_000_000), SPENDER]
+      // The twelve values EscrowContract.getContractInfo() returns, in its order.
+      ['address', 'address', 'uint256', 'uint256', 'uint8', 'uint256', 'uint256', 'uint256', 'address', 'uint64', 'uint64', 'uint256'],
+      [USER, SPENDER, BigInt(1_500_000), BigInt(1_900_000_000), 2, BigInt(1_800_000_000), BigInt(300_000), BigInt(1_799_000_000), SPENDER, 0, 0, BigInt(1_900_000_000)]
     );
     mock = installRpcWireMock((req) => (req.method === 'eth_call' ? encoded : undefined));
 

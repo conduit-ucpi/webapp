@@ -21,6 +21,8 @@ export interface PayResume {
   /** In whole tokens, as typed ("12.50"). */
   amount: string;
   expiryTimestamp: number;
+  /** Seconds; 0 when the payment is not in delivery mode. A term: it moves the address. */
+  deliveryDisputeWindow: number;
   description: string;
   tokenSymbol: string;
   externalId: string;
@@ -60,17 +62,19 @@ export function decodePayResume(encoded: unknown): PayResume | null {
       typeof value?.seller === 'string' && value.seller.trim() !== '' &&
       typeof value.amount === 'string' && /^\d+(\.\d+)?$/.test(value.amount) &&
       Number.isInteger(value.expiryTimestamp) && value.expiryTimestamp >= 0 &&
+      Number.isInteger(value.deliveryDisputeWindow) && value.deliveryDisputeWindow >= 0 &&
       typeof value.description === 'string' &&
       typeof value.tokenSymbol === 'string' && value.tokenSymbol !== '' &&
       typeof value.externalId === 'string' && value.externalId !== '' &&
       (value.nominalBuyer === undefined || (typeof value.nominalBuyer === 'string' && value.nominalBuyer.trim() !== '')) &&
       (value.arbiter === undefined || (typeof value.arbiter === 'string' && /^0x[0-9a-fA-F]{40}$/.test(value.arbiter)));
     if (!ok) return null;
-    const { seller, amount, expiryTimestamp, description, tokenSymbol, externalId, nominalBuyer, arbiter } = value;
+    const { seller, amount, expiryTimestamp, deliveryDisputeWindow, description, tokenSymbol, externalId, nominalBuyer, arbiter } = value;
     return {
       seller,
       amount,
       expiryTimestamp,
+      deliveryDisputeWindow,
       description,
       tokenSymbol,
       externalId,

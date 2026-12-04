@@ -99,7 +99,15 @@ export interface PaidEscrow {
  * checkout's business, so it is handed back through these.
  */
 export interface PayCheckout {
-  terms: { seller: string; amount: string; description: string; expiryTimestamp: number; tokenSymbol?: string };
+  terms: {
+    seller: string;
+    amount: string;
+    description: string;
+    expiryTimestamp: number;
+    /** Seconds; 0 when the payment is not in delivery mode. One of the terms. */
+    deliveryDisputeWindow: number;
+    tokenSymbol?: string;
+  };
   onPaid: (paid: PaidEscrow) => void;
   /** `prepare`: the payment could not be set up, and the buyer can try again here. `pay`: paying failed. */
   onFailed: (message: string, phase: 'prepare' | 'pay') => void;
@@ -123,6 +131,8 @@ export interface PayRequest {
     amountBaseUnits: number;
     description: string;
     expiryTimestamp: number;
+    /** Seconds; 0 when the request is not in delivery mode. One of the terms. */
+    deliveryDisputeWindow: number;
     tokenSymbol?: string;
     /** Only when the seller chose one; absent means the default arbiter. */
     arbiter?: string;
@@ -195,6 +205,13 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
   const [instant, setInstant] = useState(locked?.expiryTimestamp === 0);
   /** Zero is EscrowContract's instant-transfer sentinel. */
   const expiryTimestamp = instant ? 0 : payoutTimestamp;
+  /**
+   * Delivery mode: the seconds the buyer has to dispute after the seller marks delivery, 0 when
+   * the payment is not in the mode. A term, like the payout date: it comes from whoever set the
+   * payment up (a request, a checkout, or a link being resumed) and is part of the address.
+   * A payment typed in on this page is not in delivery mode.
+   */
+  const [deliveryDisputeWindow, setDeliveryDisputeWindow] = useState(locked?.deliveryDisputeWindow ?? 0);
   const [description, setDescription] = useState(locked?.description ?? '');
   /** Who decides a dispute, when not the default arbiter. A term: it moves the address. */
   const [arbiter, setArbiter] = useState<string | undefined>(request?.terms.arbiter);
@@ -257,6 +274,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     seller: seller.trim(),
     amount: baseUnits,
     expiry_timestamp: expiryTimestamp,
+    delivery_dispute_window: deliveryDisputeWindow,
     nominal_buyer: nominalBuyer ?? payer,
     token_symbol: selectedTokenSymbol,
     description: description.trim(),
@@ -274,6 +292,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     seller: isValidWalletAddress(seller.trim()) ? seller.trim() : result.parties?.seller?.address,
     amount: BigInt(baseUnits),
     expiryTimestamp: expiryTimestamp,
+    deliveryDisputeWindow,
     arbiter: arbiter ?? config?.defaultArbiterAddress,
     externalId: result.external_id_bytes32,
   });
@@ -761,6 +780,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
         seller: seller.trim(),
         amount: amount.trim(),
         expiryTimestamp,
+        deliveryDisputeWindow,
         description: description.trim(),
         tokenSymbol: selectedTokenSymbol,
         externalId: prepared.external_id,
@@ -789,6 +809,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     setAmount(resume.amount);
     setInstant(resume.expiryTimestamp === 0);
     if (resume.expiryTimestamp !== 0) setPayoutTimestamp(resume.expiryTimestamp);
+    setDeliveryDisputeWindow(resume.deliveryDisputeWindow);
     setDescription(resume.description);
     setTokenSymbol(resume.tokenSymbol);
     setNominalBuyer(resume.nominalBuyer);
@@ -935,6 +956,8 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
               description={description}
               payoutTimestamp={expiryTimestamp}
               isInstantPayment={instant}
+              deliveryDisputeWindow={deliveryDisputeWindow}
+              notifyEmail={user?.email || undefined}
               extraRows={[
                 { label: t('push.paying'), value: request?.sellerLabel || seller.trim() },
                 { label: t('push.sellerReceives'), value: previewFigure((fee) => amountInTokens - fee) },
@@ -1047,6 +1070,8 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
               description={description}
               payoutTimestamp={expiryTimestamp}
               isInstantPayment={instant}
+              deliveryDisputeWindow={deliveryDisputeWindow}
+              notifyEmail={user?.email || undefined}
               onEdit={locked ? undefined : () => setStage('details')}
               extraRows={[
                 { label: t('push.paying'), value: request?.sellerLabel || seller.trim() },

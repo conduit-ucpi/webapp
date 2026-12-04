@@ -77,6 +77,7 @@ export default function EnhancedDashboard() {
         sellerAddress: user?.walletAddress || '0xseller456',
         amount: 500000000, // $500 in microUSDC
         expiryTimestamp: now + 7 * 24 * 60 * 60, // 7 days from now
+        deliveryDisputeWindow: 0,
         description: t('enhancedDashboard.demo1Description'),
         status: 'ACTIVE',
         createdAt: now - 24 * 60 * 60, // 1 day ago
@@ -95,6 +96,7 @@ export default function EnhancedDashboard() {
         currency: 'USDC',
         sellerAddress: user?.walletAddress || '0xseller456',
         expiryTimestamp: now + 3 * 24 * 60 * 60, // 3 days from now
+        deliveryDisputeWindow: 0,
         chainId: '43113',
         chainAddress: undefined,
         description: t('enhancedDashboard.demo2Description'),
@@ -110,6 +112,7 @@ export default function EnhancedDashboard() {
         sellerAddress: user?.walletAddress || '0xseller456',
         amount: 250000000, // $250 in microUSDC
         expiryTimestamp: now - 24 * 60 * 60, // Expired (1 day ago)
+        deliveryDisputeWindow: 0,
         description: t('enhancedDashboard.demo3Description'),
         status: 'CLAIMED',
         createdAt: now - 10 * 24 * 60 * 60, // 10 days ago

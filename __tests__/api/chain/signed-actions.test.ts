@@ -81,6 +81,7 @@ describe('signed-action routes', () => {
       ['nominate-arbiter', { candidate: OTHER }],
       ['evict-arbiter', {}],
       ['resign-arbiter', {}],
+      ['mark-delivered', {}],
       ['change-recipient', { newRecipient: OTHER }],
       ['approve-recipient-transfer', { operator: OTHER, newRecipient: BUYER }],
       // The offer vault's: contractAddress is the vault, and they take no fields of their own.

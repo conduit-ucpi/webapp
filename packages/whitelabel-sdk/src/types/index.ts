@@ -94,6 +94,17 @@ export interface Contract {
   arbiterAddress?: string;
   amount: number;
   expiryTimestamp: number;
+  /**
+   * Delivery mode: the seconds the buyer has to dispute after the seller marks the payment as
+   * delivered. 0 when the payment is not in delivery mode, and it is then paid on its payout
+   * date. Above zero, `expiryTimestamp` is the backstop: the day the seller is paid if
+   * delivery is never marked.
+   */
+  deliveryDisputeWindow: number;
+  /** Unix seconds when the seller marked the payment as delivered, as the escrow reports it. */
+  deliveredAt?: number | null;
+  /** Unix seconds when the delivery dispute window closes and the seller can be paid. */
+  deliveryPayoutTime?: number | null;
   /** The token the contract holds, when the record says: its address on chain, and its symbol. */
   tokenAddress?: string;
   currencySymbol?: string;
@@ -151,6 +162,17 @@ export interface PendingContract {
   currencySymbol?: string;
   sellerAddress: string;
   expiryTimestamp: number;
+  /**
+   * Delivery mode: the seconds the buyer has to dispute after the seller marks the payment as
+   * delivered. 0 when the payment is not in delivery mode, and it is then paid on its payout
+   * date. Above zero, `expiryTimestamp` is the backstop: the day the seller is paid if
+   * delivery is never marked.
+   */
+  deliveryDisputeWindow: number;
+  /** Unix seconds when the seller marked the payment as delivered, as the escrow reports it. */
+  deliveredAt?: number | null;
+  /** Unix seconds when the delivery dispute window closes and the seller can be paid. */
+  deliveryPayoutTime?: number | null;
   chainId?: string;
   chainAddress?: string;
   /**

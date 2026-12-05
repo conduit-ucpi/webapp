@@ -36,7 +36,7 @@ const ERC20_ABI = [
  * Synthetic Ethers Provider for Farcaster
  * Combines JSON-RPC for reads and Wagmi for signing
  */
-class FarcasterSyntheticProvider {
+export class FarcasterSyntheticProvider {
   private rpcClient: RpcClient;
   private jsonRpcProvider: ethers.JsonRpcProvider;
   private rpcUrl: string;
@@ -74,8 +74,10 @@ class FarcasterSyntheticProvider {
     return this.jsonRpcProvider.getBalance(address);
   }
 
-  async getTransactionCount(address: string) {
-    return this.rpcClient.getTransactionCount(address);
+  // The block is passed on: the nonce is read at "pending" (lib/web3.ts), and dropping it here
+  // would read "latest" and hand out a nonce a transfer still in flight already holds.
+  async getTransactionCount(address: string, blockTag?: string) {
+    return this.rpcClient.getTransactionCount(address, blockTag);
   }
 
   async estimateGas(tx: any) {

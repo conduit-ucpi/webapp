@@ -362,7 +362,11 @@ export class Web3Service {
     if (!this.readProvider) {
       throw new Error('Read provider not initialized');
     }
-    const nonce = txParams.nonce ?? await this.readProvider.getTransactionCount(fromAddress);
+    // ⚠️ AT "pending", NOT "latest". A transfer this wallet sent moments ago is not yet in the
+    //    latest block (and the public read RPC can lag behind it), so "latest" hands out its nonce
+    //    again and the node refuses the new transaction as an underpriced replacement (seen
+    //    2026-12-05: two payments two minutes apart from one wallet).
+    const nonce = txParams.nonce ?? await this.readProvider.getTransactionCount(fromAddress, 'pending');
 
     // Use reliable gas price sources instead of trusting unknown providers
     let gasPrice = txParams.gasPrice;

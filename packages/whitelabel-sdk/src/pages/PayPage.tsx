@@ -30,6 +30,8 @@ import { callAp2Tool, isAp2ToolError, type Ap2ToolError } from '../lib/ap2Mcp';
 import { askRequestPrepare, type RequestPrepareAnswer } from '../lib/requestPrepare';
 import { attachAnalyticsClientId } from '../lib/analyticsClientId';
 import { setFundingContract } from '../lib/fundingContract';
+import { reportFundingEvent } from '../lib/reportFundingEvent';
+import { isWalletRejection } from '../lib/walletRejection';
 import EmailVerificationFlow from '../components/auth/EmailVerificationFlow';
 import { verifyQuotedEscrowAddress } from '../lib/escrow/verifyQuotedEscrow';
 import { decodePayResume, encodePayResume, withPayResume } from '../lib/payResume';
@@ -568,6 +570,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     // ⚠️ ONLY TO AN ADDRESS ON FILE. If settle fails after the money has moved, the sweep is what
     //    finishes the payment, and it only knows about escrows on file.
     if (!prepared || !transferOffered || !selectedToken?.address) return fail(t('push.cannotPay'));
+    reportPay('pay-pressed', prepared.escrow_address);
     const payment =
       conversion?.status === 'ready' && venue && otherToken
         ? convertThenPay(prepared, { address: selectedToken.address, symbol: selectedTokenSymbol, decimals: selectedToken.decimals }, otherToken, venue)
@@ -581,6 +584,18 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       void refetchBalance();
       void refetchOtherBalance();
     }
+  };
+
+  /**
+   * What the wallet payment did, as a funding-event line: the only record of a transfer that was
+   * declined or failed, which no server sees. detail starts with the stage it got to.
+   */
+  const reportPay = (event: 'pay-pressed' | 'pay-sent' | 'pay-rejected' | 'pay-failed', escrow: string, detail?: string) => {
+    void reportFundingEvent(event, { wallet: escrow, amount: String(amountInTokens), route: 'wallet', detail });
+  };
+  const reportPayProblem = (escrow: string, stage: 'convert' | 'transfer' | 'settle', error: unknown) => {
+    const words = error instanceof Error ? error.message : String(error ?? '');
+    reportPay(isWalletRejection(error) ? 'pay-rejected' : 'pay-failed', escrow, `${stage}: ${words}`);
   };
 
   /**
@@ -599,7 +614,8 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       { id: 'transfer', label: t('push.signing'), status: 'pending' },
       { id: 'settle', label: t('push.settling'), status: 'pending' },
     ]);
-    const stop = (message: string) => {
+    const stop = (message: string, error: unknown = new Error(message)) => {
+      reportPayProblem(prepared.escrow_address, 'convert', error);
       updateStep('convert', 'error');
       fail(message);
       setBusy(null);
@@ -652,7 +668,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       }
       updateStep('convert', 'completed');
     } catch (error: any) {
-      return stop(error.message);
+      return stop(error.message, error);
     }
     return payFromWallet(prepared, token.address, true);
   };
@@ -688,6 +704,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
         { id: 'transfer', label: t('push.signing'), status: 'active' },
         { id: 'settle', label: t('push.settling'), status: 'pending' },
       ]);
+    let stage: 'transfer' | 'settle' = 'transfer';
     try {
       // ⚠️ NEVER SENT TWICE. A settle that failed after the transfer leaves the money at the
       //    address and this button live again; pressing it must finish that payment, not send
@@ -703,11 +720,14 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
           token: selectedTokenSymbol,
           seller: isValidWalletAddress(paying) ? `${paying.slice(0, 6)}…${paying.slice(-4)}` : paying,
         });
-        await transferToContract(tokenAddress, prepared.escrow_address, String(baseUnits), says);
+        const hash = await transferToContract(tokenAddress, prepared.escrow_address, String(baseUnits), says);
+        reportPay('pay-sent', prepared.escrow_address, `transfer: ${hash}`);
+        stage = 'settle';
         updateStep('settle', 'active');
         await waitForEscrowFunds(prepared.escrow_address, tokenAddress);
       }
 
+      stage = 'settle';
       updateStep('settle', 'active');
       const result = await callAp2Tool<Settled>('settle_escrow_payment', {
         ...terms(),
@@ -715,6 +735,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
         external_id: prepared.external_id,
       }, { fetcher: authenticatedFetch });
       if (isAp2ToolError(result)) {
+        reportPayProblem(prepared.escrow_address, 'settle', new Error(result.message ?? result.error));
         updateStep('settle', 'error');
         if (result.error === 'sanctioned_party') refuse(result.message);
         else fail(result.message);
@@ -725,6 +746,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       setStage('done');
       return true;
     } catch (error: any) {
+      reportPayProblem(prepared.escrow_address, stage, error);
       fail(error.message);
       return false;
     } finally {
@@ -788,6 +810,10 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
     onActivated: useCallback(() => setStage('done'), []),
     activation: { endpoint: 'settle_escrow_payment', run: settleTransfer },
     existingContractAddress: transferOffered ? prepared!.escrow_address : null,
+    // Paid in the wrong one of these? Said in the log of the payment's address (address-polled).
+    otherTokens: availableTokens
+      .filter((token) => token.address && !addressesEqual(token.address, selectedToken?.address ?? ''))
+      .map((token) => ({ address: token.address!, symbol: token.symbol })),
   });
 
   // How much is where a purchase delivers, read now, for a buyer just back from buying

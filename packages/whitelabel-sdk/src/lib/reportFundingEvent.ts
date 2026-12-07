@@ -24,7 +24,17 @@ export type FundingEvent =
   | 'address-polled'
   | 'trouble-shown'
   | 'trouble-reason'
-  | 'trouble-action';
+  | 'trouble-action'
+  | 'step-opened'
+  | 'add-more-shown'
+  | 'add-more-pressed'
+  | 'pay-ready'
+  | 'pay-pressed'
+  | 'pay-sent'
+  | 'pay-rejected'
+  | 'pay-failed'
+  | 'came-back'
+  | 'privy-session';
 
 /** Where a purchase was to land: straight into the payment, or into the wallet to pay from. */
 export type FundingRoute = 'payment' | 'wallet';

@@ -240,10 +240,9 @@ describe('a USDT request, wallet holding neither', () => {
 
     fireEvent.click(step(2));
     expect(opened()).toEqual(['2Step 2: Convert and pay']);
-    expect(convertAndPay()).toBeDisabled();
-    expect(convertAndPay()).toHaveTextContent('Your USDC is converted as you pay');
-    expect(screen.getByRole('status')).toHaveTextContent('Finish step 1 first. This button works once the USDC is in your wallet.');
-    fireEvent.click(convertAndPay());
+    // Short of USDC: the button says how much more, rather than a greyed Pay.
+    expect(screen.getByRole('button', { name: 'Add 15.19 USDC more' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /Pay 20 USDT with your USDC/ })).toBeNull();
     expect(onPay).not.toHaveBeenCalled();
     // The companies belong to step 1, which is still where the buyer is.
     expect(provider(/Continue with Kraken/)).toBeNull();
@@ -338,10 +337,10 @@ describe('a USDT request, wallet holding neither', () => {
     const url = new URL(open.mock.calls[0][0]);
     expect(url.searchParams.get('crypto')).toBe('USDC');
     expect(url.searchParams.get('amount')).toBe('15.19');
-    // On to step 2: the button that will convert and pay, greyed, and where the USDC has to land.
+    // On to step 2: how much more USDC, while it is on its way, and where it has to land.
     expect(opened()).toEqual(['2Step 2: Convert and pay']);
-    expect(convertAndPay()).toBeDisabled();
-    expect(stepBody()).toHaveTextContent('Finish step 1 first. This button works once the USDC is in your wallet.');
+    expect(within(stepBody()).getByRole('button', { name: 'Add 15.19 USDC more' })).toBeEnabled();
+    expect(stepBody()).toHaveTextContent('Waiting for USDC to arrive · 0:00');
     expect((within(stepBody()).getByLabelText('Your wallet address') as HTMLInputElement).value).toBe('0x1234567890abcdef1234567890abcdef12345678');
   });
 

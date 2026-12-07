@@ -44,6 +44,12 @@ export function forgetPurchaseOpened(wallet: string): void {
 
 /** The way of buying opened here recently that never reported back, if any. Reading it clears it. */
 export function takePurchaseLeftOpen(wallet: string, now = Date.now()): { provider: OpenedProvider; held?: number } | null {
+  const left = takePurchaseLeftOpenAt(wallet, now);
+  return left && { provider: left.provider, held: left.held };
+}
+
+/** takePurchaseLeftOpen, with when it was opened (epoch ms), for the log of the buyer's return. */
+export function takePurchaseLeftOpenAt(wallet: string, now = Date.now()): { provider: OpenedProvider; held?: number; openedAt: number } | null {
   try {
     const raw = window.localStorage.getItem(key(wallet));
     window.localStorage.removeItem(key(wallet));
@@ -53,6 +59,7 @@ export function takePurchaseLeftOpen(wallet: string, now = Date.now()): { provid
     return {
       provider: { logged: note.logged, name: typeof note.name === 'string' ? note.name : undefined, route: note.route },
       held: typeof note.held === 'number' ? note.held : undefined,
+      openedAt: note.at,
     };
   } catch {
     return null;

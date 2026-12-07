@@ -251,10 +251,10 @@ describe('paying a USDT request with USDC', () => {
 
     expect(await screen.findByText('About 15.19 USDC by card or exchange, converted to USDT as you pay')).toBeInTheDocument();
     expect(screen.getByText(/USDT can't be bought by card or bank on .*so you buy USDC and it is converted as you pay/)).toBeInTheDocument();
-    // Paying is on screen from the start, as step 2. Opened now, its button is there to see, greyed, with why.
+    // Paying is on screen from the start, as step 2. Opened now, it says how much more USDC is needed.
     fireEvent.click(screen.getByRole('button', { name: 'Step 2: Convert and pay' }));
-    expect(screen.getByRole('button', { name: /Pay 20 USDT with your USDC/ })).toBeDisabled();
-    expect(screen.getByRole('status')).toHaveTextContent('Finish step 1 first.');
+    expect(screen.getByRole('button', { name: 'Add 15.19 USDC more' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /Pay 20 USDT with your USDC/ })).toBeNull();
     expect(mockSwap).not.toHaveBeenCalled();
     expect(mockTransfer).not.toHaveBeenCalled();
   });

@@ -3,7 +3,7 @@
  * same list /buy-token and the payment screen show), cash it out (Coinbase, or by hand through an
  * exchange) and send it on.
  */
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import Wallet from '@/pages/wallet';
 
 const WALLET = '0x1234567890abcdef1234567890abcdef12345678';
@@ -102,5 +102,54 @@ describe('the wallet page', () => {
     expect(send.getByRole('heading', { name: 'Send to another wallet' })).toBeInTheDocument();
     expect(send.getByText(/an exchange's deposit address/)).toBeInTheDocument();
     expect(send.getByLabelText('Recipient Address')).toBeInTheDocument();
+  });
+});
+
+/*
+ * "Add USDC" is the longest thing on the page, and what is under it (convert, cash out, send) is
+ * a long scroll away. It opens every time the page is opened, with an obvious button to hide it.
+ */
+describe('the "Add" section can be hidden', () => {
+  const hide = () => screen.getByRole('button', { name: 'Hide Add USDC' });
+  const show = () => screen.getByRole('button', { name: 'Show Add USDC' });
+
+  it('is open when the page opens, with a button saying it can be hidden', () => {
+    render(<Wallet />);
+    expect(hide()).toHaveAttribute('aria-expanded', 'true');
+    expect(within(section('add')).getByRole('button', { name: /Add from Coinbase/ })).toBeInTheDocument();
+  });
+
+  it('hides everything but its heading, leaving what is underneath, and shows it again', () => {
+    render(<Wallet />);
+    fireEvent.click(hide());
+    const add = within(section('add'));
+    expect(add.getByRole('heading', { name: 'Add USDC' })).toBeInTheDocument();
+    expect(add.queryByRole('button', { name: /Add from Coinbase/ })).toBeNull();
+    expect(add.queryByLabelText('Token to add')).toBeNull();
+    expect(show()).toHaveAttribute('aria-expanded', 'false');
+    expect(section('convert')).toBeInTheDocument();
+    expect(section('send')).toBeInTheDocument();
+
+    fireEvent.click(show());
+    expect(add.getByRole('button', { name: /Add from Coinbase/ })).toBeInTheDocument();
+  });
+
+  it('opens again when the page is opened again', () => {
+    const { unmount } = render(<Wallet />);
+    fireEvent.click(hide());
+    unmount();
+    render(<Wallet />);
+    expect(hide()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('opens again from the "Add money" link at the top', () => {
+    render(<Wallet />);
+    fireEvent.click(hide());
+    act(() => {
+      window.location.hash = '#add';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(hide()).toHaveAttribute('aria-expanded', 'true');
+    window.location.hash = '';
   });
 });

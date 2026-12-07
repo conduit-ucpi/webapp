@@ -66,6 +66,28 @@ const EVENTS = new Set([
   'trouble-shown',
   'trouble-reason',
   'trouble-action',
+  // What the buyer does on the pay screen's steps (PaymentActionPanel), where buyers get stuck:
+  // a step box pressed (detail: the flow, the step, and how long they were on the one they left);
+  // the "Add <shortfall> more" button shown and pressed (amount: the shortfall; detail: the flow and
+  // the waiting timer as it read); and the wallet becoming able to pay after it was shown (amount:
+  // the balance; detail: how long the wait was).
+  'step-opened',
+  'add-more-shown',
+  'add-more-pressed',
+  'pay-ready',
+  // Paying from the signed-in wallet (PayPage), after the button: pressed; the transfer sent
+  // (detail: the stage and the transaction hash); declined in the wallet; or failed (detail: the
+  // stage, convert, transfer or settle, and the error's words). wallet is the payment's own address.
+  'pay-pressed',
+  'pay-sent',
+  'pay-rejected',
+  'pay-failed',
+  // Back on this page from a company's own page (provider: its name): how long away, or on a page
+  // reloaded meanwhile how long since it was opened, and what the page then found (useFundingTrouble).
+  'came-back',
+  // Inside Privy's card purchase, watched from outside it (lib/auth/providers/privy/onrampWatch):
+  // the provider, the session, how long Privy polled it, and its status read after the window closed.
+  'privy-session',
 ]);
 
 /** A provider's name as the page lists it (MoonPay, Crypto.com, Onramp.money) or our own word for one. */

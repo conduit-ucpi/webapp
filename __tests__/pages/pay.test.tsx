@@ -1382,3 +1382,82 @@ describe('a /pay link carrying a chosen arbiter', () => {
     expect(decodePayResume(encodePayResume({ ...base, arbiter: 'the usual one' }))).toBeNull();
   });
 });
+
+/**
+ * What happens after "Pay from this wallet" is pressed, as funding-event lines. Seen 2026-12-07 on
+ * test: the gas top-up succeeded and the transfer was never sent, and nothing in any log said so;
+ * only the wallet's nonce on chain showed it. Each line names the payment's own address, and the
+ * stage (convert, transfer, settle) is the start of its detail.
+ */
+describe('/pay: what the wallet payment did, for the logs', () => {
+  const realFetch = global.fetch;
+  let sent: Array<Record<string, any>>;
+  beforeEach(() => {
+    sent = [];
+    global.fetch = jest.fn(async (url: any, init: any) => {
+      if (String(url).endsWith('/api/funding-event')) sent.push(JSON.parse(init.body));
+      return { ok: true, status: 204, json: async () => ({}), text: async () => '' } as any;
+    }) as any;
+  });
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+  const events = () => sent.map((e) => e.event);
+
+  async function pressPay() {
+    render(<PayPage />);
+    fill();
+    fireEvent.click(await screen.findByRole('button', { name: /from this wallet/ }));
+  }
+
+  it('logs the press, then the transfer sent with its hash', async () => {
+    mockCall.mockResolvedValueOnce(prepared()).mockResolvedValueOnce({ status: 'settled' });
+    await pressPay();
+
+    await screen.findByText('Payment protected', { selector: 'h2' });
+    await waitFor(() => expect(events()).toEqual(expect.arrayContaining(['pay-pressed', 'pay-sent'])));
+    expect(events().indexOf('pay-pressed')).toBeLessThan(events().indexOf('pay-sent'));
+    const pressed = sent.find((e) => e.event === 'pay-pressed')!;
+    expect(pressed).toMatchObject({ wallet: ESCROW, amount: '10', route: 'wallet' });
+    expect(sent.find((e) => e.event === 'pay-sent')).toMatchObject({ wallet: ESCROW, amount: '10', route: 'wallet', detail: `transfer: ${TRANSFER_HASH}` });
+    expect(events()).not.toContain('pay-failed');
+    expect(events()).not.toContain('pay-rejected');
+  });
+
+  it.each([
+    ['ethers', Object.assign(new Error('user rejected action (action="sendTransaction")'), { code: 'ACTION_REJECTED' })],
+    ['EIP-1193', Object.assign(new Error('The user rejected the request.'), { code: 4001 })],
+  ])('logs a transfer the buyer declined in the wallet (%s) as rejected, not failed', async (_kind, error) => {
+    mockTransfer.mockRejectedValueOnce(error);
+    mockCall.mockResolvedValueOnce(prepared());
+    await pressPay();
+
+    await waitFor(() => expect(events()).toContain('pay-rejected'));
+    expect(sent.find((e) => e.event === 'pay-rejected')!.detail).toMatch(/^transfer: /);
+    expect(events()).not.toContain('pay-failed');
+    expect(events()).not.toContain('pay-sent');
+  });
+
+  it("logs a transfer that failed for any other reason, with the error's words", async () => {
+    mockTransfer.mockRejectedValueOnce(new Error('insufficient funds for intrinsic transaction cost'));
+    mockCall.mockResolvedValueOnce(prepared());
+    await pressPay();
+
+    await waitFor(() => expect(events()).toContain('pay-failed'));
+    expect(sent.find((e) => e.event === 'pay-failed')).toMatchObject({
+      wallet: ESCROW,
+      route: 'wallet',
+      detail: 'transfer: insufficient funds for intrinsic transaction cost',
+    });
+    expect(events()).not.toContain('pay-sent');
+  });
+
+  it('logs a settle refused after the money was sent as a failure at settle', async () => {
+    mockCall.mockResolvedValueOnce(prepared()).mockResolvedValueOnce({ error: 'not_funded', message: 'The address holds 0 of 10 USDC' });
+    await pressPay();
+
+    await waitFor(() => expect(events()).toContain('pay-failed'));
+    expect(events()).toContain('pay-sent');
+    expect(sent.find((e) => e.event === 'pay-failed')!.detail).toBe('settle: The address holds 0 of 10 USDC');
+  });
+});

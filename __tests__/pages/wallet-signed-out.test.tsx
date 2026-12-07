@@ -75,6 +75,11 @@ describe('/wallet as the server writes it', () => {
     expect(html).not.toContain('<button>Connect</button>');
   });
 
+  it('writes "Add USDC" open, with the button that hides it', () => {
+    expect(html).toMatch(/<button[^>]*aria-expanded="true"[^>]*>.*?Hide.*?Add USDC.*?<\/button>/s);
+    expect(page).toContain('Add from Coinbase');
+  });
+
   it('leaves out the providers this deployment does not have', () => {
     const without = text(renderToString(<Wallet ramps={{ ...BASE, coinbase: false, card: false }} />));
     expect(without).not.toContain('Add from Coinbase');

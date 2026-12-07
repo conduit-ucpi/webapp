@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { reportFundingEvent } from '@/lib/reportFundingEvent';
+import { nextPollDelay, startWatch, type PollPhase } from '@/lib/balanceWatch';
 
 /**
  * QR-payment subsystem shared by /pay (and /contract-create, which renders it) and the
@@ -31,12 +32,6 @@ import { reportFundingEvent } from '@/lib/reportFundingEvent';
  */
 export type QrActivationStatus = 'idle' | 'checking' | 'success' | 'waiting' | 'refunded';
 
-/** Poll every `everyMs` until `untilMs` after the run started. */
-interface PollPhase {
-  untilMs: number;
-  everyMs: number;
-}
-
 /**
  * How often to look for the payment. Briskly while the payer is most likely mid-transfer,
  * tapering off, then not at all: after seven minutes the page waits for "I have paid".
@@ -53,11 +48,6 @@ const INITIAL_POLL_SCHEDULE: readonly PollPhase[] = [
  */
 const AFTER_PRESS_POLL_SCHEDULE: readonly PollPhase[] = [{ untilMs: 2 * 60_000, everyMs: 20_000 }];
 
-/** The wait before the next poll, or null when the schedule has run out. */
-function nextPollDelay(schedule: readonly PollPhase[], elapsedMs: number): number | null {
-  const phase = schedule.find((p) => elapsedMs + p.everyMs <= p.untilMs);
-  return phase ? phase.everyMs : null;
-}
 
 interface PollRun {
   schedule: readonly PollPhase[];
@@ -104,6 +94,12 @@ interface UseQrPaymentParams {
    * create and the balance poll should start against this address immediately.
    */
   existingContractAddress?: string | null;
+  /**
+   * The other stablecoins the payment could have been sent in by mistake (USDT to a USDC payment).
+   * Read only for the log, and only when the token asked for is short at a moment that matters:
+   * the buyer back from buying, the "I have paid" run, and the last check of a run.
+   */
+  otherTokens?: ReadonlyArray<{ address: string; symbol: string }>;
 }
 
 interface UseQrPaymentResult {
@@ -143,6 +139,7 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
     onActivated,
     activation,
     existingContractAddress = null,
+    otherTokens,
   } = params;
 
   const [qrContractAddress, setQrContractAddress] = useState<string | null>(existingContractAddress);
@@ -175,7 +172,8 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
   const [hasCheckedBalance, setHasCheckedBalance] = useState(false);
   const [isCreatingContract, setIsCreatingContract] = useState(false);
   const [pollRun, setPollRun] = useState<PollRun>({ schedule: INITIAL_POLL_SCHEDULE, pollFirst: true });
-  const qrPollingRef = useRef<NodeJS.Timeout | null>(null);
+  /** Stops this hook's watch, when it is the one running (lib/balanceWatch). */
+  const stopWatchRef = useRef<() => void>(() => undefined);
 
   // getTokenBalance comes from useSimpleEthers, which returns a fresh object
   // each render. Held in a ref so activate below does not have to take
@@ -184,6 +182,29 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
   useEffect(() => {
     getTokenBalanceRef.current = getTokenBalance;
   });
+
+  const otherTokensRef = useRef(otherTokens);
+  otherTokensRef.current = otherTokens;
+  /**
+   * What else is at the address, for the address-polled line: "; also holds 10.00 USDT", or
+   * nothing. Only for the log: a token that cannot be read is left out, and nothing waits on it
+   * failing.
+   */
+  const alsoHolds = useCallback(async (address: string): Promise<string> => {
+    const others = otherTokensRef.current ?? [];
+    const read = await Promise.all(
+      others.map(async ({ address: token, symbol }) => {
+        try {
+          const held = parseFloat(await getTokenBalanceRef.current(address, token));
+          return Number.isFinite(held) && held >= 0.005 ? `${held.toFixed(2)} ${symbol}` : null;
+        } catch {
+          return null;
+        }
+      })
+    );
+    const holds = read.filter((entry): entry is string => entry !== null);
+    return holds.length ? `; also holds ${holds.join(', ')}` : '';
+  }, []);
 
   // Same treatment, same reason: callers pass this as an object literal, so a fresh identity
   // every render would make activate unstable.
@@ -256,14 +277,14 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
       if (refunded) {
         outcomeRef.current = 'refunded';
         setQrActivationStatus('refunded');
-        if (qrPollingRef.current) clearTimeout(qrPollingRef.current);
+        stopWatchRef.current();
         return false;
       }
 
       if (activated) {
         outcomeRef.current = 'activated';
         setQrActivationStatus('success');
-        if (qrPollingRef.current) clearTimeout(qrPollingRef.current);
+        stopWatchRef.current();
         onActivated(qrContractAddress);
         return true;
       }
@@ -337,27 +358,26 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
   useEffect(() => {
     if (!qrContractAddress || !selectedTokenAddress || isActivated || isRefunded) return;
 
-    let cancelled = false;
     const startedAt = Date.now();
     // Each look at the payment's address, and what it found, goes to the log (address-polled):
     // a buyer who bought straight into the payment and is still waiting shows up there.
     let checks = 0;
     const when = pollRun.schedule === AFTER_PRESS_POLL_SCHEDULE ? 'after "I have paid"' : 'since opening';
 
-    const scheduleNext = () => {
-      if (cancelled) return;
-      const delay = nextPollDelay(pollRun.schedule, Date.now() - startedAt);
-      if (delay !== null) qrPollingRef.current = setTimeout(pollBalance, delay);
-    };
-
-    const pollBalance = async () => {
+    /** One look at the address: 'done' once the amount is there, which ends the watch. */
+    const pollBalance = async (): Promise<'done' | 'again'> => {
       checks += 1;
       let found = 'read failed';
+      let arrived = false;
       try {
         const balance = await getTokenBalance(qrContractAddress, selectedTokenAddress);
         const balanceNum = parseFloat(balance);
-        const arrived = balanceNum >= requiredAmount && requiredAmount > 0;
+        arrived = balanceNum >= requiredAmount && requiredAmount > 0;
         found = `${balanceNum.toFixed(2)} of ${requiredAmount.toFixed(2)}, ${arrived ? 'arrived' : 'short'}`;
+        // Sent in the wrong stablecoin? Looked at after "I have paid" and on a run's last check.
+        if (!arrived && (pollRun.schedule === AFTER_PRESS_POLL_SCHEDULE || nextPollDelay(pollRun.schedule, Date.now() - startedAt) === null)) {
+          found += await alsoHolds(qrContractAddress);
+        }
 
         if (arrived) {
           console.log('useQrPayment: QR payment detected! Balance:', balance);
@@ -389,17 +409,15 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
           route: 'payment',
           detail: `check ${checks}, ${Math.round((Date.now() - startedAt) / 1000)}s ${when}: ${found}${last ? ', last check: waiting for "I have paid"' : ''}`,
         });
-        scheduleNext();
       }
+      // The money is there: nothing more to look for (lib/balanceWatch).
+      return arrived ? 'done' : 'again';
     };
 
-    if (pollRun.pollFirst) pollBalance();
-    else scheduleNext();
-
-    return () => {
-      cancelled = true;
-      if (qrPollingRef.current) clearTimeout(qrPollingRef.current);
-    };
+    // Read from the page's one polling timer (lib/balanceWatch), beside the wallet's own watch.
+    const stop = startWatch({ name: 'payment', schedule: pollRun.schedule, readFirst: pollRun.pollFirst, read: pollBalance });
+    stopWatchRef.current = stop;
+    return stop;
     // NOTE: getTokenBalance is intentionally NOT a dependency. useSimpleEthers
     // returns a fresh object each render, so including it re-creates the
     // polling interval (and immediately re-polls) on every render — a loop.
@@ -419,11 +437,12 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
       const held = parseFloat(await getTokenBalanceRef.current(qrContractAddress, selectedTokenAddress));
       if (!Number.isFinite(held)) return null;
       const arrived = held >= requiredAmount && requiredAmount > 0;
+      const also = arrived ? '' : await alsoHolds(qrContractAddress);
       void reportFundingEvent('address-polled', {
         wallet: qrContractAddress,
         amount: String(requiredAmount),
         route: 'payment',
-        detail: `on the buyer's return: ${held.toFixed(2)} of ${requiredAmount.toFixed(2)}, ${arrived ? 'arrived' : 'short'}`,
+        detail: `on the buyer's return: ${held.toFixed(2)} of ${requiredAmount.toFixed(2)}, ${arrived ? 'arrived' : 'short'}${also}`,
       });
       if (arrived) {
         setQrPaymentDetected(true);
@@ -438,7 +457,7 @@ export function useQrPayment(params: UseQrPaymentParams): UseQrPaymentResult {
     } catch {
       return null;
     }
-  }, [qrContractAddress, selectedTokenAddress, requiredAmount]);
+  }, [qrContractAddress, selectedTokenAddress, requiredAmount, alsoHolds]);
 
   const buildEip681Uri = useCallback((): string => {
     if (!qrContractAddress || !selectedTokenAddress || chainId === undefined) return '';

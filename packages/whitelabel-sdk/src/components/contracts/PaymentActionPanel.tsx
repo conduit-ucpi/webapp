@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -14,6 +14,7 @@ import { detectUserCurrency } from '@/utils/currencyDetection';
 import { convertibleFrom, purchaseAmountFor } from '@/lib/stablecoinSwap';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import { reportFundingEvent, type FundingRoute } from '@/lib/reportFundingEvent';
+import { startWatch } from '@/lib/balanceWatch';
 import { reportOnrampStatus } from '@/lib/reportOnrampStatus';
 import { useOnrampMinimum } from '@/hooks/useOnrampMinimum';
 import { useCoinbaseAvailability } from '@/hooks/useCoinbaseAvailability';
@@ -181,6 +182,15 @@ interface CardRow {
 /** How often, and how many times, the wallet's balance is read once a purchase into it is under way: half an hour. */
 const PROCESSING_POLL_MS = 30_000;
 const PROCESSING_POLL_LIMIT = 60;
+/** The wallet's poll, as one phase of the page's single balance watcher (lib/balanceWatch). */
+const WALLET_POLL_SCHEDULE = [{ untilMs: PROCESSING_POLL_MS * PROCESSING_POLL_LIMIT, everyMs: PROCESSING_POLL_MS }];
+/** The waiting timer stops when the page stops checking. */
+const WAITING_LIMIT_MS = PROCESSING_POLL_MS * PROCESSING_POLL_LIMIT;
+/** A length of time as minutes and seconds: 3:42. */
+const clock = (ms: number) => {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
 
 export default function PaymentActionPanel({
   amountLabel,
@@ -537,6 +547,12 @@ export default function PaymentActionPanel({
   /** Topping the wallet up buys this: the token itself, or the one that converts into it. */
   const walletToken = previewOther ?? fundingSymbol;
   // The routes that deliver into this wallet, shared with the "add funds" list.
+  /** A purchase into the wallet being watched for, and by which company; see the poll below. */
+  const [watching, setWatching] = useState<{ provider: string | undefined; run: number } | null>(null);
+  const thirdPartySaysSent = useCallback(() => {
+    onRefreshBalance?.();
+    if (!preview) setWatching((current) => ({ provider: lastOpened.current ?? 'unknown', run: (current?.run ?? 0) + 1 }));
+  }, [onRefreshBalance, preview]);
   const walletFunding = useWalletFunding({
     walletAddress,
     tokenSymbol: walletToken,
@@ -548,7 +564,9 @@ export default function PaymentActionPanel({
     shortfall: Math.max(Math.ceil((preview ? amountInTokens : fundingShortfall) * 100 - 1e-7) / 100, 0),
     minimumPurchase: minimum?.inTokens,
     returnPath: addFundsReturnPath,
-    onFunded: onRefreshBalance,
+    // A company saying the money is sent (Privy "completed", Coinbase's window coming back)
+    // proves nothing: read now, and watch until a read shows it.
+    onFunded: thirdPartySaysSent,
     // Not on "not short" alone, which is also what a balance not yet read looks like.
     funded: !hasInsufficientBalance && !isLoadingBalance && balanceFloat > 0,
     troubleOff: preview,
@@ -563,9 +581,11 @@ export default function PaymentActionPanel({
   /*
    * ⚠️ A PURCHASE INTO THE WALLET IS WATCHED BY THE CLOCK, NOT ONLY BY THE BUYER COMING BACK.
    *    Once the buyer has opened a way of buying into this wallet (Privy, Coinbase or Kraken into
-   *    the wallet, or any company in the lists; Privy once it says "processing", since its own
-   *    screen reports a cancel or a completed purchase), the page reads the balance every 30 seconds
-   *    until it covers the payment, for half an hour at most. Coming back to the tab (the refresh
+   *    the wallet, or any company in the lists; Privy once it says "processing" or "completed",
+   *    since its own screen reports a cancel), the page reads the balance every 30 seconds until
+   *    the wallet can pay, for half an hour at most. It is also watched from page open while it is
+   *    short. What a company says (cancelled, completed) ends nothing: only a read does. It runs
+   *    on the page's one polling timer (lib/balanceWatch), beside the look at the payment's address. Coming back to the tab (the refresh
    *    effect above) misses a purchase that lands after they came back, and Privy's screen sits
    *    over this one so it never changes focus at all. Opening another starts the half hour again.
    *    Purchases straight into the payment are watched by useQrPayment instead.
@@ -574,8 +594,7 @@ export default function PaymentActionPanel({
    *    server. Each one, and what it found, is logged (balance-polled), so a buyer stuck between
    *    buying and paying can be seen in the logs; a rise is also logged as wallet-funded.
    */
-  const [watching, setWatching] = useState<{ provider: string; run: number } | null>(null);
-  const watchWallet = (provider: string) => {
+  const watchWallet = (provider: string | undefined) => {
     if (!preview) setWatching((current) => ({ provider, run: (current?.run ?? 0) + 1 }));
   };
   const cardProcessing = walletFunding.card.processing;
@@ -583,29 +602,93 @@ export default function PaymentActionPanel({
     if (cardProcessing && !preview) setWatching((current) => ({ provider: 'Privy', run: (current?.run ?? 0) + 1 }));
   }, [cardProcessing, preview]);
   const covered = !hasInsufficientBalance;
-  // Covered, however it was seen: watching ends, or paying (which lowers the balance) would restart it.
+  /** The wallet can pay: it holds the amount, or, for a token paid by converting, enough to convert. */
+  const canPayNow = flow ? canConvertAndPay : covered;
+  // Able to pay, however it was seen: watching ends, or paying (which lowers the balance) would restart it.
   useEffect(() => {
-    if (covered) setWatching(null);
-  }, [covered]);
+    if (canPayNow) setWatching(null);
+  }, [canPayNow]);
+  /*
+   * Watched from page open while it is short: money can arrive from anywhere, not only from a
+   * company opened here. Once per visit: after paying the balance is short again, and that is not
+   * a purchase to wait for.
+   */
+  const watchedFromOpen = useRef(false);
+  const shortHere = !preview && !isSameAddress && !isLoadingBalance && !canPayNow;
+  useEffect(() => {
+    if (!shortHere || watchedFromOpen.current) return;
+    watchedFromOpen.current = true;
+    setWatching((current) => current ?? { provider: undefined, run: 1 });
+  }, [shortHere]);
+
+  /*
+   * ⚠️ HOW LONG THE BUYER HAS BEEN WAITING FOR A PURCHASE INTO THE WALLET, SHOWN AS A TIMER.
+   *    From when they opened a way of buying into this wallet (a company in step 1, or one from the
+   *    lists) until the wallet can pay, the purchase is cancelled or fails, or half an hour has gone
+   *    and the page stops checking. Opening another starts it again. On the page only: a reload
+   *    loses it. Shown above step 2's "Add … more" button, and logged with what the buyer did.
+   */
+  const [waitingSince, setWaitingSince] = useState<number | null>(null);
+  const waitingSinceRef = useRef<number | null>(null);
+  waitingSinceRef.current = waitingSince;
+  const startWaiting = () => {
+    if (!preview) setWaitingSince(Date.now());
+  };
+  /**
+   * The wallet's poll ran its half hour without the money arriving, and stopped. Shown in place of
+   * the timer after a purchase; "check my balance" starts the poll, and the timer, again.
+   */
+  const [pollOver, setPollOver] = useState(false);
+  const pollOverRef = useRef(false);
+  pollOverRef.current = pollOver;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (waitingSince === null || pollOver) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waitingSince, pollOver]);
+  const waitedMs = waitingSince === null ? null : Math.max(now - waitingSince, 0);
+  const waitingShown = waitedMs !== null && !pollOver;
+  const stoppedShown = waitedMs !== null && pollOver;
+  /** The timer as it reads now, for a log line: "timer 3:42", "checking stopped after 31:00", or "no timer". */
+  const timerNow = () => {
+    const since = waitingSinceRef.current;
+    if (since === null) return 'no timer';
+    return pollOverRef.current ? `checking stopped after ${clock(Date.now() - since)}` : `timer ${clock(Date.now() - since)}`;
+  };
   const pollCount = useRef(0);
   const pollPending = useRef(false);
   const watchRun = watching?.run;
+  // Read from the page's one polling timer (lib/balanceWatch), beside its look at the payment's
+  // address. Ends only when the wallet can pay (the canPayNow effect) or its half hour is up.
   useEffect(() => {
     if (watchRun === undefined || !onRefreshBalance) return;
     pollCount.current = 0;
-    const timer = window.setInterval(() => {
-      if (pollCount.current >= PROCESSING_POLL_LIMIT) return window.clearInterval(timer);
-      pollCount.current += 1;
-      pollPending.current = true;
-      onRefreshBalance();
-    }, PROCESSING_POLL_MS);
-    return () => window.clearInterval(timer);
+    setPollOver(false);
+    const stop = startWatch({
+      name: 'wallet',
+      schedule: WALLET_POLL_SCHEDULE,
+      readFirst: false,
+      read: () => {
+        pollCount.current += 1;
+        pollPending.current = true;
+        onRefreshBalance();
+        // Whether it is there comes back as props; the canPayNow effect above ends the watch.
+        return 'again';
+      },
+      // Its half hour is up: say so, and let "check my balance" start it again.
+      onEnd: (why) => {
+        if (why === 'schedule-over') setPollOver(true);
+      },
+    });
+    return stop;
   }, [watchRun, onRefreshBalance]);
   const watchedProvider = watching?.provider;
   useEffect(() => {
     if (!pollPending.current || isLoadingBalance) return;
     pollPending.current = false;
-    const outcome = covered ? 'covered' : pollCount.current >= PROCESSING_POLL_LIMIT ? 'short, giving up' : 'short';
+    const outcome = canPayNow ? 'covered' : pollCount.current >= PROCESSING_POLL_LIMIT ? 'short, giving up' : 'short';
     void reportFundingEvent('balance-polled', {
       wallet: walletAddress,
       amount: balanceFloat.toFixed(2),
@@ -613,7 +696,7 @@ export default function PaymentActionPanel({
       route: 'wallet',
       detail: `check ${pollCount.current} of ${PROCESSING_POLL_LIMIT}: ${balanceFloat.toFixed(2)} ${walletToken}, needs ${amountInTokens.toFixed(2)}, ${outcome}`,
     });
-  }, [isLoadingBalance, balanceFloat, covered, walletAddress, walletToken, amountInTokens, watchedProvider]);
+  }, [isLoadingBalance, balanceFloat, canPayNow, walletAddress, walletToken, amountInTokens, watchedProvider]);
 
   /*
    * ⚠️ A PURCHASE THAT DID NOT GO THROUGH IS SAID, AND ANSWERED, WHICHEVER COMPANY IT WAS WITH
@@ -629,6 +712,7 @@ export default function PaymentActionPanel({
   useEffect(() => {
     if (troubleKind !== 'cancelled' && troubleKind !== 'failed') return;
     setStarted((current) => (current?.id === 'card' ? null : current));
+    setWaitingSince(null);
     setBuyView(null);
     setFlowView(null);
   }, [troubleKind]);
@@ -639,9 +723,11 @@ export default function PaymentActionPanel({
 
   const startWalletRoute = (id: CardRow['id'], start: () => void) => () => {
     setStarted({ id, route: 'wallet' });
+    startWaiting();
     lastOpened.current = LOGGED_NAME[id];
-    // Privy says for itself how it went: watching starts on its "processing" (above), not here.
-    if (id !== 'card') watchWallet(LOGGED_NAME[id]);
+    // Every company, Privy's card window too: what it later says (cancelled, processing,
+    // completed) does not decide whether the wallet is read. Only the balance does.
+    watchWallet(LOGGED_NAME[id]);
     // On to step 2 in whichever flow this is: where the purchase lands and what is pressed next.
     setBuyView(null);
     setFlowView(2);
@@ -861,6 +947,8 @@ export default function PaymentActionPanel({
           });
           if (lastOpened.current === 'Coinbase') void reportOnrampStatus('balance-checked');
           onRefreshBalance();
+          // And keep looking for another half hour: the poll may have run out (or never started).
+          if (!canPayNow) watchWallet(lastOpened.current ?? undefined);
         }}
         disabled={isLoadingBalance}
         className={quietLink}
@@ -880,7 +968,22 @@ export default function PaymentActionPanel({
    *    cannot be pressed yet greyed, and why.
    */
   type StepNumber = 1 | 2 | 3;
+  /** Which three steps are on screen: buying the token, buying one to convert, or sending crypto. */
+  type FlowName = 'buy' | 'convert' | 'send';
+  /** The step on screen and when it was opened, for how long the buyer spent on it (step-opened). */
+  const stepShownSince = useRef<{ key: string; since: number } | null>(null);
+  const openStepLogged = (flowName: FlowName, n: StepNumber, left: StepNumber, onOpen: (n: StepNumber) => void) => {
+    const since = stepShownSince.current?.since;
+    if (!preview) {
+      void reportFundingEvent('step-opened', {
+        wallet: walletAddress,
+        detail: `${flowName} flow, step ${n}, left step ${left}${since === undefined ? '' : ` after ${clock(Date.now() - since)}`}`,
+      });
+    }
+    onOpen(n);
+  };
   const stepRow = (
+    flowName: FlowName,
     steps: { n: StepNumber; title: string; done?: boolean }[],
     current: StepNumber,
     open: StepNumber,
@@ -891,7 +994,7 @@ export default function PaymentActionPanel({
         <li key={step.n} className="flex-1 min-w-0 flex items-stretch gap-2">
           <button
             type="button"
-            onClick={() => onOpen(step.n)}
+            onClick={() => openStepLogged(flowName, step.n, open, onOpen)}
             aria-expanded={open === step.n}
             aria-current={current === step.n ? 'step' : undefined}
             className={`flex-1 min-w-0 rounded-xl border p-3 text-left transition-colors ${
@@ -931,6 +1034,7 @@ export default function PaymentActionPanel({
   const openedFromList = (name: string, url: string) => {
     lastOpened.current = name;
     watchWallet(name);
+    startWaiting();
     walletFunding.trouble.opened({ logged: name, name, route: 'wallet', reopen: () => window.open(url, '_blank', 'noopener,noreferrer') });
   };
 
@@ -1087,6 +1191,47 @@ export default function PaymentActionPanel({
    */
   const flowFrom = conversion?.fromSymbol ?? previewOther ?? '';
   const step1Done = canConvertAndPay;
+  /** Short of what converting costs, and that cost known: step 2 can say how much more to buy. */
+  const convertShort = !preview && converting && conversion.status === 'short';
+
+  /*
+   * ⚠️ STEP 2'S MAIN BUTTON IS NEVER A DEAD END WHILE THE WALLET IS SHORT. It was a greyed Pay
+   *    saying "Finish step 1 first" under a step 1 already ticked, and a buyer who had bought a
+   *    little too little had no way on but to notice the step 1 box could be pressed (2026-12-07).
+   *    Now it says what is missing, "Add 0.62 USDC more", and opens step 1 to buy it. While a
+   *    purchase is on its way the line above says so, with the timer; it stays pressable then too,
+   *    and the "still waiting" help above the steps warns against buying twice. Once the wallet can
+   *    pay, the button is Pay. Shown, pressed and paid-after are each logged (add-more-shown,
+   *    add-more-pressed, pay-ready), with the timer as it read.
+   */
+  const addMore = (flowName: FlowName, openStep1: () => void) => (
+    <>
+      {waitingShown && (
+        <p className={stepHint}>{t('paymentActionPanel.waitingToArrive', { token: walletToken, elapsed: clock(waitedMs ?? 0) })}</p>
+      )}
+      {stoppedShown && (
+        <p className={stepHint}>{t('paymentActionPanel.stoppedChecking', { token: walletToken, minutes: WAITING_LIMIT_MS / 60_000 })}</p>
+      )}
+      <Button
+        type="button"
+        size="lg"
+        onClick={() => {
+          void reportFundingEvent('add-more-pressed', {
+            wallet: walletAddress,
+            amount: cents(fundingShortfall),
+            provider: lastOpened.current ?? undefined,
+            route: 'wallet',
+            detail: `${flowName} flow, ${timerNow()}`,
+          });
+          openStep1();
+        }}
+        disabled={isPaymentInProgress}
+        className={actionButton}
+      >
+        {t('paymentActionPanel.addMore', { amount: cents(fundingShortfall), token: walletToken })}
+      </Button>
+    </>
+  );
   /*
    * ⚠️ THE THREE STEPS ARE ONE ROW ACROSS THE TOP, AND ONE OF THEM IS OPENED BENEATH.
    *    First built as three boxes down the page, with the companies inside the first: that list
@@ -1118,7 +1263,7 @@ export default function PaymentActionPanel({
       <p className={small}>
         {t('paymentActionPanel.flowWhy', { token: tokenSymbol, from: flowFrom, network: networkName })}
       </p>
-      {stepRow(flowSteps, currentStep, openStep, setFlowView)}
+      {stepRow('convert', flowSteps, currentStep, openStep, setFlowView)}
 
       {openStep === 1 &&
         (step1Done ? (
@@ -1142,9 +1287,21 @@ export default function PaymentActionPanel({
           </div>
         ))}
 
-      {openStep === 2 && (
+      {openStep === 2 && convertShort && (
         <div className="space-y-3">
-          {/* The real button, shown as it will be. Greyed and not pressable until step 1 is done. */}
+          {/* Short of what converting costs: the button says how much more, and opens step 1 to buy it. */}
+          {addMore('convert', () => setFlowView(1))}
+          {/* Where the purchase has to land, to check against at the company, and the way to look again. */}
+          {walletDestination}
+          <p className={onNetwork}>{t('addFunds.sendOnly', { token: walletToken, network: networkName })}</p>
+          {checkBalance}
+        </div>
+      )}
+
+      {openStep === 2 && !convertShort && (
+        <div className="space-y-3">
+          {/* The real button, shown as it will be. Greyed and not pressable until step 1 is done:
+              here, while the price is being checked or the conversion cannot be made. */}
           <Button
             type="button"
             size="lg"
@@ -1218,8 +1375,11 @@ export default function PaymentActionPanel({
     <div className="space-y-4">
       {troubleBox}
       {stepRow(
+        'buy',
         [
-          { n: 1, title: t('paymentActionPanel.flowBuy', { from: walletToken }), done: !!started },
+          // Into the payment, buying is done once the company has it. Into the wallet, only once
+          // the wallet can pay, and then this row is gone: step 1 is never ticked while still short.
+          { n: 1, title: t('paymentActionPanel.flowBuy', { from: walletToken }), done: started?.route === 'payment' },
           { n: 2, title: t('paymentActionPanel.flowFinish') },
           { n: 3, title: t('paymentActionPanel.flowProtected') },
         ],
@@ -1232,15 +1392,13 @@ export default function PaymentActionPanel({
 
       {buyOpen === 2 && (
         <div className="space-y-3">
-          {!started || preview ? (
-            <>
-              <Button type="button" size="lg" disabled className={actionButton}>
-                {t('paymentActionPanel.flowFinish')}
-              </Button>
-              {!preview && (
-                <p role="status" className={stepHint}>{t('paymentActionPanel.flowNeedCompany', { token: walletToken })}</p>
-              )}
-            </>
+          {preview ? (
+            <Button type="button" size="lg" disabled className={actionButton}>
+              {t('paymentActionPanel.flowFinish')}
+            </Button>
+          ) : !started ? (
+            // No company chosen yet: the button says how much is missing and opens step 1 to buy it.
+            addMore('buy', () => setBuyView(1))
           ) : started.route === 'payment' ? (
             <>
               <p className={stepHint}>{t('paymentActionPanel.afterCard')}</p>
@@ -1252,7 +1410,7 @@ export default function PaymentActionPanel({
                 <p role="status" className={cardProcessingNote}>{t('addFunds.cardProcessing', { token: walletToken })}</p>
               )}
               <p className={stepHint}>{thenPay}</p>
-              {greyedPayFromWallet}
+              {addMore('buy', () => setBuyView(1))}
               {walletDestination}
               <p className={onNetwork}>{t('addFunds.sendOnly', { token: walletToken, network: networkName })}</p>
               {checkBalance}
@@ -1307,6 +1465,7 @@ export default function PaymentActionPanel({
   const sendFlowBlock = (
     <div className="space-y-4">
       {stepRow(
+        'send',
         [
           {
             n: 1,
@@ -1410,6 +1569,61 @@ export default function PaymentActionPanel({
       {sendOpen === 3 && <p className={stepHint}>{t('paymentActionPanel.flowNeedPay')}</p>}
     </div>
   );
+
+  /*
+   * What the buyer is shown and does on the steps, logged because this is where buyers get stuck.
+   * The step on screen, from when it was opened (step-opened says how long they stayed); the
+   * shortfall button appearing (add-more-shown, once each time it appears); and the wallet becoming
+   * able to pay after it was shown (pay-ready, with how long the wait was).
+   */
+  const shownStepKey =
+    shownChoice === 'card' ? (flow ? `convert ${openStep}` : `buy ${buyOpen}`) : shownChoice === 'crypto' ? `send ${sendOpen}` : 'none';
+  useEffect(() => {
+    stepShownSince.current = { key: shownStepKey, since: Date.now() };
+  }, [shownStepKey]);
+  const addMoreFlow: FlowName | null =
+    preview || !showWays || shownChoice !== 'card'
+      ? null
+      : flow
+        ? openStep === 2 && convertShort
+          ? 'convert'
+          : null
+        : buyOpen === 2 && (!started || started.route === 'wallet')
+          ? 'buy'
+          : null;
+  /** The flow the shortfall button was last shown in, until the wallet can pay. */
+  const addMoreSeen = useRef<FlowName | null>(null);
+  // Logged as it appears, with what it offered then: not again for the amount or timer changing.
+  const addMoreLine = useRef({ amount: '', provider: undefined as string | undefined });
+  addMoreLine.current = { amount: cents(fundingShortfall), provider: lastOpened.current ?? undefined };
+  useEffect(() => {
+    if (!addMoreFlow) return;
+    addMoreSeen.current = addMoreFlow;
+    void reportFundingEvent('add-more-shown', {
+      wallet: walletAddress,
+      amount: addMoreLine.current.amount,
+      provider: addMoreLine.current.provider,
+      route: 'wallet',
+      detail: `${addMoreFlow} flow, ${timerNow()}`,
+    });
+  }, [addMoreFlow]); // eslint-disable-line react-hooks/exhaustive-deps
+  const paidWith = flow ? (conversion?.fromBalance ?? 0) : balanceFloat;
+  useEffect(() => {
+    if (!canPayNow) return;
+    const seen = addMoreSeen.current;
+    const since = waitingSinceRef.current;
+    if (seen) {
+      void reportFundingEvent('pay-ready', {
+        wallet: walletAddress,
+        amount: paidWith.toFixed(2),
+        provider: lastOpened.current ?? undefined,
+        route: 'wallet',
+        detail: `${seen} flow, ${since === null ? 'no timer' : `after ${clock(Date.now() - since)} waiting`}`,
+      });
+    }
+    addMoreSeen.current = null;
+    setWaitingSince(null);
+  }, [canPayNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="rounded-xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 p-5">

@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import FundingOptions from '@/components/funding/FundingOptions';
+import CollapsibleCard from '@/components/ui/CollapsibleCard';
 import ExchangeDirectory from '@/components/funding/ExchangeDirectory';
 import WalletAddressBox from '@/components/funding/WalletAddressBox';
 import { useCoinbaseAvailability } from '@/hooks/useCoinbaseAvailability';
@@ -305,8 +306,13 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
             )}
           </section>
 
-          <section id="add" className={`${card} scroll-mt-4`} aria-labelledby="add-heading">
-            <h2 id="add-heading" className={sectionHeading}>{t('walletPage.add.title', { token: defaultTokenSymbol })}</h2>
+          {/* The longest section on the page: open each time, and can be hidden to get past it. */}
+          <CollapsibleCard
+            id="add"
+            className={`${card} scroll-mt-4`}
+            headingClassName={sectionHeading}
+            heading={t('walletPage.add.title', { token: defaultTokenSymbol })}
+          >
             <p className={`${sectionBlurb} mb-5`}>{t('walletPage.add.blurb')}</p>
             <FundingOptions
               walletAddress=""
@@ -317,7 +323,7 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
               lookOnly
               catalogue={catalogue}
             />
-          </section>
+          </CollapsibleCard>
 
           {canConvert && (
             <section id="convert" className={`${card} scroll-mt-4`} aria-labelledby="convert-heading">
@@ -477,10 +483,14 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
         </div>
 
         {/* Add: the same list /buy-token and the payment screen show, asking how much. */}
-        <section id="add" className={`${card} scroll-mt-4`} aria-labelledby="add-heading">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 id="add-heading" className={sectionHeading}>{t('walletPage.add.title', { token: addTokenSymbol })}</h2>
-            {(config?.supportedTokens?.length ?? 0) > 1 && (
+        {/* The longest section on the page: open each time, and can be hidden to get past it. */}
+        <CollapsibleCard
+          id="add"
+          className={`${card} scroll-mt-4`}
+          headingClassName={sectionHeading}
+          heading={t('walletPage.add.title', { token: addTokenSymbol })}
+          headerExtra={
+            (config?.supportedTokens?.length ?? 0) > 1 && (
               <select
                 aria-label={t('walletPage.add.token')}
                 value={addTokenSymbol}
@@ -491,8 +501,9 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
                   <option key={token.symbol} value={token.symbol}>{token.symbol}</option>
                 ))}
               </select>
-            )}
-          </div>
+            )
+          }
+        >
           <p className={`${sectionBlurb} mb-5`}>{t('walletPage.add.blurb')}</p>
           <FundingOptions
             // A fresh one per token, so nothing chosen for one is carried to the other.
@@ -517,7 +528,7 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
             purpose="guide"
             onFunded={loadBalances}
           />
-        </section>
+        </CollapsibleCard>
 
         {/* Convert: out of the stablecoin that cannot be cashed out here and into the one that can.
             It shows itself only where this network has a pool for the pair. A conversion that

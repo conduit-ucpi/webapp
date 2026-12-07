@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { forgetPurchaseOpened, markPurchaseOpened, takePurchaseLeftOpen, type OpenedProvider } from '@/lib/purchaseMarker';
+import { forgetPurchaseOpened, markPurchaseOpened, takePurchaseLeftOpenAt, type OpenedProvider } from '@/lib/purchaseMarker';
+import { reportFundingEvent } from '@/lib/reportFundingEvent';
 
 /**
  * How the buyer came to need help:
@@ -51,6 +52,21 @@ const LOOK_AGAIN_MS = 2_000;
 /** Less than this is not a purchase arriving. */
 const DUST = 0.005;
 
+/** A length of time as the log line says it: 4:32. */
+const minutes = (ms: number) => {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+/** What the look on the buyer's return found, for the came-back line. */
+function found(seen: Seen | null, arrived: number): string {
+  if (!seen) return 'could not look';
+  if (seen.needed === undefined) return `${arrived >= DUST ? 'arrived' : 'nothing new'} (${seen.held.toFixed(2)} held)`;
+  const figures = `(${seen.held.toFixed(2)} of ${seen.needed.toFixed(2)})`;
+  if (seen.needed > 0 && seen.held >= seen.needed - 1e-6) return `all there ${figures}`;
+  return `${arrived >= DUST ? 'short' : 'nothing new'} ${figures}`;
+}
+
 /**
  * What went wrong with buying stablecoins, for EVERY way of buying, and the one place it is worked
  * out. It lives inside useWalletFunding, so each screen that offers ways of buying has it, and the
@@ -74,6 +90,10 @@ const DUST = 0.005;
  * ⚠️ LOOK BEFORE ASKING. First built (2026-11-26) to ask "did your purchase go through?" of everyone
  *    coming back, including those whose money was already sitting there. A buyer who has just paid
  *    should not be offered help with paying. A screen that cannot look (no `look`) still asks.
+ *
+ * Every return from a company's own page is logged (came-back): how long the buyer was away, or
+ * how long since it was opened on a reloaded page, and what the look found. A return too quick to
+ * have tried is logged as that. The card window and Coinbase's report-back have lines of their own.
  *
  * `funded`: the money is known to be in the wallet, which ends all of it. Leave it undefined on a
  * screen that cannot tell; nothing is ever 'stuck' there.
@@ -101,13 +121,18 @@ export function useFundingTrouble({
   const turn = useRef(0);
   const lookRef = useRef(look);
   lookRef.current = look;
+  const walletRef = useRef(walletAddress);
+  walletRef.current = walletAddress;
+  const logReturn = useCallback((provider: OpenedProvider, detail: string) => {
+    void reportFundingEvent('came-back', { wallet: walletRef.current, provider: provider.logged, route: provider.route, detail });
+  }, []);
 
   /**
    * Looks at where the purchase delivers and says what that means. `said`: the company itself
    * said the purchase was made, so one not arrived yet is waited for. `onLoad`: the page has
    * only just loaded and may not be able to look for a moment.
    */
-  const judge = useCallback(async (provider: TroubledProvider, before: number | undefined, how: { said?: boolean; onLoad?: boolean } = {}) => {
+  const judge = useCallback(async (provider: TroubledProvider, before: number | undefined, how: { said?: boolean; onLoad?: boolean; returned?: string } = {}) => {
     const mine = ++turn.current;
     let seen: Seen | null = null;
     for (let tries = how.onLoad ? LOOK_TRIES_ON_LOAD : 1; tries > 0 && lookRef.current; tries--) {
@@ -118,6 +143,7 @@ export function useFundingTrouble({
     }
     if (mine !== turn.current) return;
     if (seen && seen.needed !== undefined && seen.needed > 0 && seen.held >= seen.needed - 1e-6) {
+      if (how.returned) logReturn(provider, `${how.returned}: ${found(seen, 0)}`);
       // All there: the screen's own reading of it takes the buyer on.
       setCurrent(null);
       return;
@@ -125,13 +151,14 @@ export function useFundingTrouble({
     // More than was there when it was opened; with nothing to compare against, anything at a
     // payment's own address, which holds nothing until somebody pays it.
     const arrived = seen ? (before !== undefined ? seen.held - before : provider.route === 'payment' ? seen.held : 0) : 0;
+    if (how.returned) logReturn(provider, `${how.returned}: ${found(seen, arrived)}`);
     // With nothing it has to add up to, something arriving is the purchase arriving.
     if (seen && arrived >= DUST) setCurrent(seen.needed === undefined ? null : { kind: 'short', provider, seen });
     else if (how.said) {
       setCurrent(null);
       if (provider.route === 'wallet') setAwaiting(provider);
     } else setCurrent({ kind: 'returned', provider, seen: seen ?? undefined });
-  }, []);
+  }, [logReturn]);
 
   /** A way of buying was opened. `inPage`: it reports back itself (the card window), so nothing is looked for. */
   const opened = useCallback(
@@ -204,14 +231,19 @@ export function useFundingTrouble({
     };
     const back = () => {
       if (document.visibilityState !== 'visible') return;
-      const gone = leftAt === null ? 0 : Date.now() - leftAt;
+      // Focus and visibility both say "back": only the first of the pair is a return.
+      if (leftAt === null) return;
+      const gone = Date.now() - leftAt;
       leftAt = null;
-      if (gone < AWAY_AT_LEAST_MS) return;
+      if (gone < AWAY_AT_LEAST_MS) {
+        logReturn(asking, `away ${minutes(gone)}: too soon to have tried`);
+        return;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         forgetPurchaseOpened(walletAddress);
         setAsking(null);
-        void judge(asking, heldAtOpen.current);
+        void judge(asking, heldAtOpen.current, { returned: `away ${minutes(gone)}` });
       }, ASK_AFTER_MS);
     };
     const seen = () => (document.visibilityState === 'visible' ? back() : away());
@@ -224,7 +256,7 @@ export function useFundingTrouble({
       window.removeEventListener('focus', back);
       document.removeEventListener('visibilitychange', seen);
     };
-  }, [asking, walletAddress, judge]);
+  }, [asking, walletAddress, judge, logReturn]);
 
   // On its way for five minutes and not here.
   useEffect(() => {
@@ -246,11 +278,11 @@ export function useFundingTrouble({
   // A page loaded while a way of buying was open (a phone reloading it, or the link reopened).
   useEffect(() => {
     if (off || !walletAddress) return;
-    const left = takePurchaseLeftOpen(walletAddress);
+    const left = takePurchaseLeftOpenAt(walletAddress);
     if (!left) return;
     last.current = left.provider;
     heldAtOpen.current = left.held;
-    void judge(left.provider, left.held, { onLoad: true });
+    void judge(left.provider, left.held, { onLoad: true, returned: `page reloaded ${minutes(Date.now() - left.openedAt)} after opening` });
   }, [off, walletAddress, judge]);
 
   return { current: off ? null : current, opened, notOpened, cardEnded, reportedBack, awaitArrival, close };

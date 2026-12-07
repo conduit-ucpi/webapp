@@ -8,6 +8,8 @@ import { getWalletPrompt, walletSaysIt } from '@/lib/auth/walletPromptChannel';
 import type { AuthConfig } from '@/lib/auth/types';
 import { isInIframe } from '@/utils/deviceDetection';
 import { depositFundsOptions, fundWalletResult } from './fundingRequest';
+import { watchPrivyOnramp } from './onrampWatch';
+import { reportFundingEvent } from '@/lib/reportFundingEvent';
 import { keepModalInView } from './keepModalInView';
 import { privyBridge, type PrivyUserInfo } from './privyBridge';
 
@@ -208,7 +210,7 @@ export function withTransactionPrompt(
 }
 
 function PrivyBridge({ config }: { config: AuthConfig }) {
-  const { ready, authenticated, user, exportWallet } = usePrivy();
+  const { ready, authenticated, user, exportWallet, getAccessToken } = usePrivy();
   const { wallets, ready: walletsReady } = useWallets();
   const { login } = useLogin({
     onComplete: () => privyBridge.loginCompleted(),
@@ -241,12 +243,20 @@ function PrivyBridge({ config }: { config: AuthConfig }) {
         if (active) await active.switchChain(chainId);
       },
       // Not useFundWallet, which Privy deprecated and which does not surface its Stripe onramp.
+      // Watched from outside (onrampWatch): the answer is handed back untouched; what Privy's card
+      // session did is logged after the window closes.
       fundWallet: (address, request) =>
-        fundWalletResult(depositFunds(depositFundsOptions(address, request, chain.id))),
+        watchPrivyOnramp(() => fundWalletResult(depositFunds(depositFundsOptions(address, request, chain.id))), {
+          appId: config.privyAppId ?? '',
+          getAccessToken,
+          Observer: typeof PerformanceObserver === 'undefined' ? undefined : PerformanceObserver,
+          report: ({ detail }) =>
+            void reportFundingEvent('privy-session', { wallet: address, provider: 'Privy', route: 'wallet', detail }),
+        }),
       exportWallet: (address) => exportWallet({ address })
     });
     return () => privyBridge.registerApi(null);
-  }, [login, logout, wallets, active, depositFunds, exportWallet, chain, signTypedData, sendTransaction]);
+  }, [login, logout, wallets, active, depositFunds, exportWallet, chain, signTypedData, sendTransaction, getAccessToken, config.privyAppId]);
 
   // In a partner's frame Privy's modal can open in a part of the frame that is scrolled out of
   // sight. Only there: on our own site the frame's viewport is the window.

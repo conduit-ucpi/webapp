@@ -120,10 +120,11 @@ it("polls nothing on a seller's preview", () => {
   expect(onRefreshBalance).not.toHaveBeenCalled();
 });
 
-it('does not poll when Privy reports anything but processing', async () => {
+// What Privy says is not what decides: a window closed as "cancelled" may still have bought.
+it('keeps polling when Privy reports cancelled, until the balance covers it or the half hour is up', async () => {
   await startCard('cancelled');
   act(() => {
     jest.advanceTimersByTime(5 * 60_000);
   });
-  expect(onRefreshBalance).not.toHaveBeenCalled();
+  expect(onRefreshBalance).toHaveBeenCalledTimes(10);
 });

@@ -90,6 +90,11 @@ describe('POST /api/funding-event', () => {
     }
   );
 
+  // What the buyer does on the pay screen's steps, where buyers get stuck (PaymentActionPanel).
+  it.each(['step-opened', 'add-more-shown', 'add-more-pressed', 'pay-ready'])('accepts the step event %s', async (event) => {
+    expect((await post({ event }))._getStatusCode()).toBe(204);
+  });
+
   it('names the signed-in user from the session, with the wallet on their account masked', async () => {
     (extractAuthToken as jest.Mock).mockReturnValue('token');
     (fetchIdentity as jest.Mock).mockResolvedValue({ userId: '6b07b09c585c425535b6e48d', walletAddress: '0x15BAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa863E' });
@@ -120,5 +125,37 @@ describe('POST /api/funding-event', () => {
     const { req, res } = createMocks({ method: 'GET' });
     await handler(req as any, res as any);
     expect(res._getStatusCode()).toBe(405);
+  });
+});
+
+describe('POST /api/funding-event: the wallet payment itself', () => {
+  let log: jest.SpyInstance;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    (extractAuthToken as jest.Mock).mockReturnValue(null);
+  });
+  afterEach(() => log.mockRestore());
+
+  it.each(['pay-pressed', 'pay-sent', 'pay-rejected', 'pay-failed'])('logs %s', async (event) => {
+    const res = await post({ event, wallet: WALLET, amount: '2', route: 'wallet', detail: 'transfer: 0xabc' });
+    expect(res._getStatusCode()).toBe(204);
+    expect(String(log.mock.calls[0][0])).toMatch(new RegExp(`^FUNDING EVENT ${event}: .* route wallet detail "transfer: 0xabc"$`));
+  });
+});
+
+describe("POST /api/funding-event: what Privy's card session did", () => {
+  let log: jest.SpyInstance;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    (extractAuthToken as jest.Mock).mockReturnValue(null);
+  });
+  afterEach(() => log.mockRestore());
+
+  it('logs privy-session with its detail', async () => {
+    const res = await post({ event: 'privy-session', wallet: WALLET, provider: 'Privy', route: 'wallet', detail: 'meld session sess_1; status failed (raw DECLINED)' });
+    expect(res._getStatusCode()).toBe(204);
+    expect(String(log.mock.calls[0][0])).toMatch(/^FUNDING EVENT privy-session: .* provider "Privy" route wallet detail "meld session sess_1; status failed \(raw DECLINED\)"$/);
   });
 });

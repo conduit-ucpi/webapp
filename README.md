@@ -504,7 +504,24 @@ writing `COINBASE ONRAMP RETURNED: contract <id>`, and `/api/coinbase/session-to
 whether anything was bought: that is Coinbase's transaction record, filed under the same user id
 (`partnerUserRef`), and the chain. `POST /api/funding-event` writes `FUNDING EVENT <event>` for steps only
 the browser sees: `privy-started`, `privy-completed`, `privy-cancelled`, `privy-failed` (with the provider's
-message), `transfer-opened` and `other-wallet-opened`. It is public, so a line is only what a browser reported.
+message), `transfer-opened` and `other-wallet-opened`, among others (the full list is `EVENTS` in
+`pages/api/funding-event.ts`). On the pay screen's steps it logs `step-opened` (which step, and how long the
+buyer spent on the one they left), `add-more-shown` and `add-more-pressed` (the "Add … more" button: the
+shortfall, and the waiting timer as it read) and `pay-ready` (the wallet able to pay after that button was
+shown, and how long the wait was). Paying from the signed-in wallet logs `pay-pressed`, then `pay-sent`
+(detail `transfer: <hash>`), or `pay-rejected` (declined in the wallet) or `pay-failed` (detail: the stage,
+`convert`, `transfer` or `settle`, and the error's words); each names the payment's own address. Coming
+back from a company's own page (MoonPay, Banxa, an exchange, Kraken, Link) logs `came-back`: how long the
+buyer was away (or, on a page reloaded meanwhile, how long since it was opened) and what the page then
+found (`all there`, `short`, `nothing new`, `could not look`, or `too soon to have tried`). When the
+token asked for is short at the payment's address, `address-polled` also says what other supported
+stablecoin is there (`; also holds 10.00 USDT`), on the buyer's return, after "I have paid" and on a
+run's last check. Privy's card purchase logs `privy-session` after its window closes: the card provider
+and Privy's session id (read from the browser's record of Privy's own status requests, never by touching
+them), how long Privy polled, and the session's status, raw provider status and provider transaction id,
+read from the same status address at once and, while not final, at 2 and 10 minutes
+(`lib/auth/providers/privy/onrampWatch.ts`; the routes are Privy's own and undocumented, so "no session
+seen" on every purchase means Privy moved them). It is public, so a line is only what a browser reported.
 
 **Report a problem (screen recordings).** A button on every page lets someone send us a recording of
 their screen, which shows what our logs cannot: the inside of the Privy and Stripe windows. Where the

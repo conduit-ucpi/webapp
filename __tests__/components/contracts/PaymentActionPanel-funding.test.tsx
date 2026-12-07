@@ -226,12 +226,12 @@ describe('PaymentActionPanel', () => {
       expect(provider(/Continue with Kraken/)).toBeEnabled();
     });
 
-    it('step 2 can be opened before a company is chosen: a greyed button, and what to do first', () => {
+    it('step 2 can be opened before a company is chosen: a live button saying how much more is needed', () => {
       render(<PaymentActionPanel {...props()} />);
       fireEvent.click(step(2));
       expect(opened()).toEqual(['2Step 2: Finish the payment']);
-      expect(within(stepBody()).getByRole('button', { name: 'Finish the payment' })).toBeDisabled();
-      expect(screen.getByRole('status')).toHaveTextContent('Finish step 1 first: choose a company and buy the USDC.');
+      expect(within(stepBody()).getByRole('button', { name: 'Add 32.40 USDC more' })).toBeEnabled();
+      expect(within(stepBody()).queryByRole('button', { name: 'Finish the payment' })).toBeNull();
       expect(provider(/Continue with Kraken/)).toBeNull();
       // Still on step 1, and back to the companies in one press.
       expect(step(1)).toHaveAttribute('aria-current', 'step');
@@ -251,13 +251,14 @@ describe('PaymentActionPanel', () => {
       expect(step(1)).toHaveTextContent('✓');
       expect(step(2)).toHaveAttribute('aria-current', 'step');
 
-      // Another company, another route: into the wallet, so the button is Pay, greyed until it arrives.
+      // Another company, another route: into the wallet, so until it arrives the button says how much
+      // more is needed (and opens step 1 to buy it), with how long the purchase has been on its way.
       fireEvent.click(step(1));
       fireEvent.click(provider(/Continue with Card/)!);
       expect(opened()).toEqual(['2Step 2: Finish the payment']);
       expect(screen.queryByText('the contract address panel')).toBeNull();
-      expect(within(stepBody()).getByRole('button', { name: 'Pay 32.39 USDC from this wallet' })).toBeDisabled();
-      expect(screen.getByRole('status')).toHaveTextContent('Finish step 1 first. This button works once the USDC is in your wallet.');
+      expect(within(stepBody()).getByRole('button', { name: 'Add 32.40 USDC more' })).toBeEnabled();
+      expect(stepBody()).toHaveTextContent('Waiting for USDC to arrive · 0:00');
     });
 
     // It changes nothing about which to choose, and is said as what to do next once one is chosen.

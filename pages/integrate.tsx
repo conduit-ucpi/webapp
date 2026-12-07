@@ -742,15 +742,19 @@ app.post('/api/conduit-webhook', async (req, res) => {
     // 2. CHECK IT IS THE PAYMENT YOU WERE EXPECTING
     const order = await db.orders.findUnique({ where: { id: orderId } });
 
-    // \`state\` is what says the money arrived. List the states that mean it did,
-    // rather than ruling out the ones that mean it did not: a state you have not
-    // heard of must not be read as payment. Waiting on one that turns out to be
-    // fine costs another poll; clearing one that is not costs you the goods.
+    // \`activatedAt\` says the money arrived: it is set (Unix seconds) once the
+    // payment is funded. A live, funded payment reads \`state: "OK"\`; the state
+    // only moves on later, so also accept the states a funded payment moves on to.
+    // List those, rather than ruling out the ones that mean it was not paid: a
+    // state you have not heard of must not be read as payment. Waiting on one that
+    // turns out to be fine costs another poll; clearing one that is not costs you
+    // the goods.
     //
     // ⚠️ chainAddress is NOT that signal. A payment's address is worked out from
     // its terms and recorded when the buyer opens the payment page, before they
     // send anything — so it is present on unpaid orders too.
     const FUNDED_STATES = ['ACTIVE', 'DISPUTED', 'RESOLVED', 'CLAIMED', 'COMPLETED'];
+    const funded = payment.activatedAt != null || FUNDED_STATES.includes(payment.state);
 
     const paidToYou = payment.sellerWalletId.toLowerCase() === YOUR_WALLET.toLowerCase();
     const amount = payment.currency.toLowerCase().startsWith('micro')
@@ -763,7 +767,7 @@ app.post('/api/conduit-webhook', async (req, res) => {
     const maturesOnTime = payment.maturity <= order.payoutBy;
 
     if (!paidToYou)                           return res.status(400).json({ error: 'Not your wallet' });
-    if (!FUNDED_STATES.includes(payment.state)) return res.status(409).json({ error: 'Not funded yet' });
+    if (!funded)                              return res.status(409).json({ error: 'Not funded yet' });
     if (Math.abs(amount - order.total) > 0.001) {
       return res.status(400).json({ error: 'Amount mismatch' });
     }
@@ -990,7 +994,7 @@ app.post('/api/conduit-webhook', async (req, res) => {
                   <tbody className="divide-y divide-secondary-200 dark:divide-secondary-700">
                     {[
                       { field: 'verified: true', meaning: t('integrate.verified.verified') },
-                      { field: 'state: "ACTIVE"', meaning: t('integrate.verified.state') },
+                      { field: 'activatedAt: 1796681958', meaning: t('integrate.verified.state') },
                       { field: 'seller: "0x..."', meaning: t('integrate.verified.seller') },
                       { field: 'amount: 50.0', meaning: t('integrate.verified.amount') },
                       { field: 'chainAddress', meaning: t('integrate.verified.chainAddress') },

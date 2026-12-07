@@ -219,7 +219,8 @@ app.post('/api/payment-webhook', express.json(), async (req, res) => {
   if (!lookup.ok) return res.status(502).end(); // tried again later
   const payment = await lookup.json();
 
-  // Check it is funded, to your wallet, for this order's amount; then mark the order paid, once.
+  // Check it is funded (activatedAt is set; a live, funded payment reads state "OK"), to your
+  // wallet, for this order's amount; then mark the order paid, once.
 
   res.json({ success: true });
 });

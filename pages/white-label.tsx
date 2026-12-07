@@ -434,9 +434,10 @@ WHITELABEL_URL=${API} WHITELABEL_ADMIN_KEY=… node scripts/brands/push.mjs ${br
   -H 'Content-Type: application/json' \\
   -d '{"brandId": "${brand}"}'`}</Snippet>
             <p>
-              A payment has arrived when its <C>state</C> is one of <C>ACTIVE</C>, <C>DISPUTED</C>, <C>RESOLVED</C>,{' '}
-              <C>CLAIMED</C> or <C>COMPLETED</C>. Having a <C>chainAddress</C> does not mean it was paid: the address is
-              recorded when the buyer opens the checkout.
+              A payment has arrived when its <C>activatedAt</C> is set (the Unix time it was funded). A live, funded
+              payment reads <C>state</C> <C>OK</C>; later it may move on to <C>DISPUTED</C>, <C>RESOLVED</C>,{' '}
+              <C>CLAIMED</C> or <C>COMPLETED</C>, which also mean it was paid. Having a <C>chainAddress</C> does not mean
+              it was paid: the address is recorded when the buyer opens the checkout.
             </p>
           </Step>
 

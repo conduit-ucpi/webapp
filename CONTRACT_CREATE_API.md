@@ -187,7 +187,7 @@ Answer with an HTTP 2xx status once you have taken the webhook. A delivery that 
 **Do not trust the webhook's contents.** Anyone can POST to your endpoint. Treat the webhook as a prompt to look the payment up, and only fulfil the order on what the lookup says:
 
 1. Send `check.body` to `check.url` with `check.method` (`POST /api/results` with `{"contractid": "<record_id>"}`). It is public and needs no key.
-2. Check the payment it returns is funded, is for your seller wallet, and is for the amount of your order `order_id`.
+2. Check the payment it returns is funded, is for your seller wallet, and is for the amount of your order `order_id`. Funded means `activatedAt` is set (a live, funded payment reads `state: "OK"`), or the state has moved on to `DISPUTED`, `RESOLVED`, `CLAIMED` or `COMPLETED`. A `chainAddress` alone does not mean it was paid.
 3. Mark the order paid. A second webhook for the same payment can arrive (a retry), so make this step safe to run twice.
 
 ### Example Webhook Implementation (Node.js)

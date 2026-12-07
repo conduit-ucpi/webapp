@@ -96,9 +96,10 @@ export const pagesEn = {
   'integrate.init.baseUrl': 'Base URL of checkout page',
   'integrate.init.brand':
     "A white-label partner's brand id: the checkout shows its branding and payments are attributed to it",
-  'integrate.init.webhookUrl': 'Webhook URL for payment verification',
+  'integrate.init.webhookUrl':
+    'Where our server POSTs payment_funded when a payment is funded, for every open() that does not give its own webhookUrl. This page also POSTs a browser-side copy there while the buyer is on it; that copy has no event and is not the one to fulfil on',
   'integrate.init.webhookSecret':
-    'Optional HMAC secret for webhook signatures. Set in the browser, so confirm against /api/results before fulfilling',
+    'Optional HMAC secret that signs that browser POST. Set in the browser, so confirm against /api/results before fulfilling',
   'integrate.init.tokenSymbol': "'USDC' or 'USDT'",
   'integrate.init.expiryDays': 'Days until auto-release to seller',
   'integrate.init.mode': "'popup' or 'redirect'",
@@ -107,11 +108,13 @@ export const pagesEn = {
   'integrate.init.onCancel': 'Callback when user cancels',
   'integrate.open.amount': "Payment amount (e.g., '50.00')",
   'integrate.open.description': 'Payment description (max 160 chars)',
-  'integrate.open.orderId': 'Your internal order/transaction ID',
+  'integrate.open.orderId':
+    'Your order reference: up to 64 letters, digits and . _ : # / -. Sent back in the webhook',
   'integrate.open.email': 'Customer email address',
   'integrate.open.tokenSymbol': 'Override default token for this payment',
   'integrate.open.expiryDays': 'Override default expiry',
-  'integrate.open.webhookUrl': 'Override webhook URL for this payment',
+  'integrate.open.webhookUrl':
+    'Where our server POSTs payment_funded when this payment is funded, even if the buyer closed the page (https)',
   'integrate.open.metadata': 'Custom metadata to include',
 
   'integrate.server.ariaLabel': 'Server-side payments',
@@ -134,10 +137,10 @@ export const pagesEn = {
   'integrate.webhook.eyebrow': 'Backend integration',
   'integrate.webhook.title': 'Webhook-based order fulfillment.',
   'integrate.webhook.intro':
-    'Get told when a payment completes, then confirm it yourself. The webhook says something happened; {results} is the source of truth, and it is a public endpoint you can query from your server with no key and no setup.',
+    'Get told when a payment is funded, then confirm it yourself. Our server sends the webhook; {results} is the source of truth, and it is a public endpoint you can query from your server with no key and no setup.',
   'integrate.webhook.step1.title': 'Configure SDK with webhook',
   'integrate.webhook.step1.body':
-    'The SDK sends the webhook for you, with no manual {fetch} calls. The webhook only tells you that a payment was attempted. You must have a process that checks the wallet paid, the amount, the state and the payout date before any order goes out; step 2 shows one.',
+    'Pass webhookUrl and orderId to open(). They are stored on the payment, and our server POSTs to the URL when the payment is funded, even if the buyer has closed the page, and retries a delivery that fails. The webhook only tells you to look. You must have a process that checks the wallet paid, the amount, the state and the payout date before any order goes out; step 2 shows one. A webhookUrl given to init() is used for every open() that does not give its own. The page also POSTs a copy of the payment to that URL from the buyer\'s browser while they are on it; that copy has no event field: acknowledge it and do not fulfil on it.',
   'integrate.webhook.step2.title': 'Confirm it, then fulfil',
   'integrate.webhook.step2.body':
     'Ask {results} what really happened before you ship anything. It reads the same record the checkout polls, so it settles the amount, the currency and who was paid — and a request that never arrives changes nothing. Everything the checkout was opened with passed through the buyer\'s browser, so check all four: the wallet paid is yours, the amount is the order\'s, the state is a funded one, and the payout date is no later than the one you asked for.',
@@ -148,6 +151,8 @@ export const pagesEn = {
     'The full request and response schema is published as an OpenAPI document: {link}. Point your OpenAPI tooling at it to generate a client.',
   'integrate.webhook.step3.response': 'Response:',
   'integrate.webhook.payloadTitle': 'Webhook payload',
+  'integrate.webhook.payloadBody':
+    'What our server POSTs when the payment is funded. {orderId} is yours, as a string. {transactionHash} is null when it is not known. {check} says where to look the payment up: do that before fulfilling the order.',
 
   'integrate.results.queryTitle': 'Query fields',
   'integrate.results.query.contractid': 'Exact match on the contract id the checkout returns',
@@ -220,8 +225,10 @@ export const pagesEn = {
   'integrate.flow.2.desc': 'Customer signs the transaction.',
   'integrate.flow.3.title': 'SDK verifies on-chain',
   'integrate.flow.3.desc': 'Automatic blockchain verification.',
-  'integrate.flow.4.title': 'Webhook sent to backend',
-  'integrate.flow.4.desc': 'Your server receives verified data.',
+  'integrate.flow.4.title':
+    'Webhook sent to your backend',
+  'integrate.flow.4.desc':
+    'Our server tells yours the payment is funded.',
   'integrate.flow.5.title': 'Order fulfilled',
   'integrate.flow.5.desc': 'Ship goods, deliver product, send receipt.',
 

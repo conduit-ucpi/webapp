@@ -148,22 +148,16 @@ describe('/contract-create: parameters in', () => {
 });
 
 describe('/contract-create: paid', () => {
-  it('verifies the payment with the merchant webhook, from the receipt', async () => {
-    open({ webhook_url: 'https://shop.example/webhook', order_id: '456' });
-    await pay();
+  it('hands the merchant webhook to prepare, as given, and calls no webhook itself once paid', async () => {
+    // The webhook goes on the payment's record when it is prepared, and contractservice sends it
+    // when the payment is funded, so it fires even if the buyer closes this page.
+    open({ webhook_url: 'https://shop.example/webhook', order_id: 'WC-456/a' });
+    expect(checkout!.webhookUrl).toBe('https://shop.example/webhook');
+    expect(checkout!.orderId).toBe('WC-456/a');
 
-    expect(authenticatedFetch).toHaveBeenCalledWith('/api/payment/verify-and-webhook', expect.anything());
-    expect(JSON.parse(authenticatedFetch.mock.calls[0][1].body)).toEqual({
-      transaction_hash: TX,
-      contract_address: ESCROW,
-      contract_hash: ESCROW,
-      contract_id: PAID.contractId,
-      webhook_url: 'https://shop.example/webhook',
-      order_id: 456,
-      expected_amount: 100,
-      expected_recipient: ESCROW,
-      merchant_wallet: SELLER,
-    });
+    await pay();
+    const urls = [...authenticatedFetch.mock.calls, ...apiFetch.mock.calls].map(([url]) => url);
+    expect(urls).not.toContain('/api/payment/verify-and-webhook');
   });
 
   it('calls no webhook without a funding transaction to verify, as before', async () => {

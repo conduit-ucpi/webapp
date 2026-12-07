@@ -184,8 +184,12 @@
       if (params.email) {
         url.searchParams.set('email', params.email);
       }
-      if (params.webhookUrl) {
-        url.searchParams.set('webhook_url', params.webhookUrl);
+      // Where our server sends its "payment_funded" webhook once this payment is funded. This
+      // order's own address if open() gave one, otherwise the one from init(): merchants were
+      // shown init({ webhookUrl }), and without this fallback that reached only the browser copy.
+      const webhookUrl = params.webhookUrl || this.config.webhookUrl;
+      if (webhookUrl) {
+        url.searchParams.set('webhook_url', webhookUrl);
       }
 
       // Calculate expiry timestamp if not provided

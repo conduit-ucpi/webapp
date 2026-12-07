@@ -94,12 +94,12 @@ ConduitCheckout.init({
 |-----------|------|----------|-------------|
 | `amount` | string/number | **Yes** | Payment amount (e.g., `'50.00'`) |
 | `description` | string | **Yes** | Payment description (max 160 chars) |
-| `orderId` | string | No | Your internal order/transaction ID |
+| `orderId` | string | No | Your order reference: 1 to 64 characters of letters, digits and `. _ : # / -`. Sent back in the webhook |
 | `email` | string | No | Customer email address |
 | `tokenSymbol` | string | No | Override default token for this payment |
 | `expiryDays` | number | No | Override default expiry for this payment |
 | `expiryTimestamp` | number | No | Custom expiry Unix timestamp (overrides `expiryDays`) |
-| `webhookUrl` | string | No | Webhook URL for payment verification |
+| `webhookUrl` | string | No | Where our server POSTs `payment_funded` when this payment is funded (`https`, at most 2048 characters). See [Webhook Integration](#-webhook-integration) |
 | `metadata` | object | No | Custom metadata to include |
 
 ## 💡 Examples
@@ -175,43 +175,59 @@ ConduitCheckout.init({
 
 ## 🔔 Webhook Integration
 
-If you provide a `webhookUrl`, Conduit will POST payment verification data to your endpoint after successful payment:
+If you pass a `webhookUrl` to `ConduitCheckout.open()`, or to `ConduitCheckout.init()` for every payment that does not give its own, it is stored on the payment when the payment is prepared, and our server POSTs to it when the payment is funded. It is sent even if the buyer closed the checkout, and failed deliveries are retried. This is the webhook to rely on.
 
 ### Webhook Payload
 
 ```json
 {
-  "transaction_hash": "0x1234...",
-  "contract_address": "0x5678...",
-  "contract_id": "abc123",
+  "event": "payment_funded",
+  "contract_hash": "0x…",
+  "contract_id": "0x…",
+  "record_id": "<id>",
   "order_id": "1234",
-  "expected_amount": 50.00,
-  "expected_recipient": "0x9abc...",
-  "merchant_wallet": "0xdef0..."
+  "status": "funded",
+  "transaction_hash": "0x…",
+  "amount": 49.99,
+  "timestamp": 1796680000,
+  "check": {
+    "url": "https://api.stabledrop.me/api/results",
+    "method": "POST",
+    "body": { "contractid": "<id>" }
+  },
+  "notice": "This is a prompt to check, not proof of payment. Look the payment up at check.url before fulfilling the order."
 }
 ```
+
+`order_id` is your `orderId`, as a string. `transaction_hash` is `null` when it is not known. `amount` is in whole tokens and `timestamp` in Unix seconds.
+
+**The webhook is not proof of payment.** Anyone can POST to your endpoint. Look the payment up by `record_id` at `/api/results` (what `check` describes) and fulfil the order on what that says. A retry can deliver the same webhook twice, so mark an order paid only once.
 
 ### Webhook Endpoint Example (Node.js/Express)
 
 ```javascript
 app.post('/api/payment-webhook', express.json(), async (req, res) => {
-  const {
-    transaction_hash,
-    contract_id,
-    order_id,
-    expected_amount
-  } = req.body;
+  const { event, record_id, order_id } = req.body;
+  if (event !== 'payment_funded' || !record_id || !order_id) return res.status(400).end();
 
-  // Verify payment on blockchain if needed
-  // Update your database
-  // Fulfill order
-  // Send confirmation email
+  // Look the payment up: the webhook only says where to look.
+  const lookup = await fetch('https://api.stabledrop.me/api/results', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contractid: record_id }), // the same as req.body.check.body
+  });
+  if (!lookup.ok) return res.status(502).end(); // tried again later
+  const payment = await lookup.json();
 
-  console.log(`Payment received for order ${order_id}:`, transaction_hash);
+  // Check it is funded, to your wallet, for this order's amount; then mark the order paid, once.
 
   res.json({ success: true });
 });
 ```
+
+### The browser-side webhook
+
+A `webhookUrl` given to `ConduitCheckout.init()` also gets a second, browser-side POST: after the checkout reports success, the script on your own page POSTs the payment to that URL from the buyer's browser (signed with `webhookSecret` if set). It is not sent if the buyer closes the page first, and its payload is not the one above (it has `contractId` and `orderId`, and no `event`). Acknowledge it and fulfil only on the server's `payment_funded` webhook.
 
 ## 📱 Mobile Support
 

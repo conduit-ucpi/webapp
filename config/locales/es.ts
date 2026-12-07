@@ -93,9 +93,10 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.init.baseUrl': 'URL base de la página de checkout',
   'integrate.init.brand':
     'El id de marca de un socio white-label: el checkout muestra su marca y los pagos se le atribuyen',
-  'integrate.init.webhookUrl': 'URL del webhook para la verificación de pagos',
+  'integrate.init.webhookUrl':
+    'Donde nuestro servidor envía por POST payment_funded cuando un pago recibe los fondos, para cada open() que no dé su propio webhookUrl. Esta página también envía ahí una copia desde el navegador del comprador mientras sigue en ella; esa copia no tiene event y no es la que sirve para entregar pedidos',
   'integrate.init.webhookSecret':
-    'Secreto HMAC opcional para firmar los webhooks. Se define en el navegador, así que confirma con /api/results antes de entregar el pedido',
+    'Secreto HMAC opcional que firma ese POST del navegador. Se define en el navegador, así que confirma con /api/results antes de entregar el pedido',
   'integrate.init.tokenSymbol': "'USDC' o 'USDT'",
   'integrate.init.expiryDays': 'Días hasta la liberación automática al vendedor',
   'integrate.init.mode': "'popup' o 'redirect'",
@@ -104,11 +105,13 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.init.onCancel': 'Callback cuando el usuario cancela',
   'integrate.open.amount': "Monto del pago (p. ej., '50.00')",
   'integrate.open.description': 'Descripción del pago (máx. 160 caracteres)',
-  'integrate.open.orderId': 'Tu ID interno de pedido o transacción',
+  'integrate.open.orderId':
+    'Tu referencia de pedido: hasta 64 letras, dígitos y . _ : # / -. Se devuelve en el webhook',
   'integrate.open.email': 'Correo electrónico del cliente',
   'integrate.open.tokenSymbol': 'Cambia el token predeterminado para este pago',
   'integrate.open.expiryDays': 'Cambia el vencimiento predeterminado',
-  'integrate.open.webhookUrl': 'Cambia la URL del webhook para este pago',
+  'integrate.open.webhookUrl':
+    'Donde nuestro servidor envía payment_funded por POST cuando este pago recibe los fondos, aunque el comprador haya cerrado la página (https)',
   'integrate.open.metadata': 'Metadatos personalizados que se incluyen',
 
   'integrate.server.ariaLabel': 'Pagos desde el servidor',
@@ -131,10 +134,10 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.webhook.eyebrow': 'Integración con el backend',
   'integrate.webhook.title': 'Entrega de pedidos basada en webhooks.',
   'integrate.webhook.intro':
-    'Recibe un aviso cuando se completa un pago y luego confírmalo tú mismo. El webhook dice que algo pasó; {results} es la fuente de verdad, y es un endpoint público que puedes consultar desde tu servidor sin clave y sin configuración.',
+    'Recibe un aviso cuando un pago recibe los fondos y luego confírmalo tú mismo. Nuestro servidor envía el webhook; {results} es la fuente de verdad, y es un endpoint público que puedes consultar desde tu servidor sin clave y sin configuración.',
   'integrate.webhook.step1.title': 'Configura el SDK con un webhook',
   'integrate.webhook.step1.body':
-    'El SDK envía el webhook por ti, sin llamadas manuales a {fetch}. El webhook solo te avisa de que se intentó un pago. Debes tener un proceso que compruebe la billetera pagada, el monto, el estado y la fecha de pago antes de enviar cualquier pedido; el paso 2 muestra uno.',
+    'Pasa webhookUrl y orderId a open(). Se guardan con el pago, y nuestro servidor envía un POST a la URL cuando el pago recibe los fondos, aunque el comprador haya cerrado la página, y reintenta una entrega que falla. El webhook solo te dice que mires. Debes tener un proceso que compruebe la billetera pagada, el monto, el estado y la fecha de pago antes de enviar cualquier pedido; el paso 2 muestra uno. Un webhookUrl dado a init() se usa para cada open() que no dé el suyo. La página también envía una copia del pago a esa URL desde el navegador del comprador mientras sigue en ella; esa copia no tiene el campo event: respóndela y no entregues pedidos con ella.',
   'integrate.webhook.step2.title': 'Confírmalo y luego entrega',
   'integrate.webhook.step2.body':
     'Pregunta a {results} qué pasó realmente antes de enviar cualquier cosa. Lee el mismo registro que consulta el checkout, así que confirma el monto, la moneda y a quién se pagó; y una solicitud que nunca llega no cambia nada. Todo aquello con lo que se abrió el checkout pasó por el navegador del comprador, así que comprueba las cuatro cosas: la billetera pagada es la tuya, el monto es el del pedido, el estado es uno con fondos y la fecha de pago no es posterior a la que pediste.',
@@ -145,6 +148,8 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
     'El esquema completo de la solicitud y la respuesta está publicado como documento OpenAPI: {link}. Apunta tus herramientas de OpenAPI a él para generar un cliente.',
   'integrate.webhook.step3.response': 'Respuesta:',
   'integrate.webhook.payloadTitle': 'Payload del webhook',
+  'integrate.webhook.payloadBody':
+    'Lo que nuestro servidor envía por POST cuando el pago recibe los fondos. {orderId} es el tuyo, como texto. {transactionHash} es null cuando no se conoce. {check} dice dónde consultar el pago: hazlo antes de entregar el pedido.',
 
   'integrate.results.queryTitle': 'Campos de consulta',
   'integrate.results.query.contractid':
@@ -220,8 +225,10 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.flow.2.desc': 'El cliente firma la transacción.',
   'integrate.flow.3.title': 'El SDK verifica on-chain',
   'integrate.flow.3.desc': 'Verificación automática en la blockchain.',
-  'integrate.flow.4.title': 'Webhook enviado al backend',
-  'integrate.flow.4.desc': 'Tu servidor recibe los datos verificados.',
+  'integrate.flow.4.title':
+    'Webhook enviado a tu backend',
+  'integrate.flow.4.desc':
+    'Nuestro servidor avisa al tuyo de que el pago recibió los fondos.',
   'integrate.flow.5.title': 'Pedido entregado',
   'integrate.flow.5.desc': 'Envía la mercancía, entrega el producto, manda el recibo.',
 

@@ -15,7 +15,7 @@ import { getSiteNameFromDomain } from '@/utils/siteName';
  * /contract-create — a merchant's checkout: /pay with the merchant's terms, inside their page.
  *
  * ⚠️ THE PAYMENT IS /pay's. This page only translates. The URL parameters, postMessage events,
- *    webhook call, Shopify order and WordPress redirects in CONTRACT_CREATE_API.md are the
+ *    webhook fields, Shopify order and WordPress redirects in CONTRACT_CREATE_API.md are the
  *    contract with plugins already installed on merchants' sites, so they are kept exactly;
  *    everything between "the buyer is signed in" and "the escrow exists" is PayPage, the same
  *    path the site and AI agents use.
@@ -102,7 +102,7 @@ function CheckoutShell({ embedded, loading, children }: { embedded: boolean; loa
 
 function Checkout({ seller, amount, description }: { seller: string; amount: string; description: string }) {
   const router = useRouter();
-  const { user, authenticatedFetch } = useAuth();
+  const { user } = useAuth();
   const q = router.query;
   const returnUrl = str(q.return);
   const orderId = str(q.order_id);
@@ -138,31 +138,6 @@ function Checkout({ seller, amount, description }: { seller: string; amount: str
   const onPaid = useCallback(
     async (paid: PaidEscrow) => {
       const txHash = paid.txHash;
-
-      // Webhook verification — only with a funding transaction to verify, as before: a transfer
-      // that arrived before settle has none, and the merchant's plugin verifies the escrow itself.
-      if (txHash && webhookUrl && authenticatedFetch) {
-        try {
-          const response = await authenticatedFetch('/api/payment/verify-and-webhook', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              transaction_hash: txHash,
-              contract_address: paid.escrowAddress,
-              contract_hash: paid.escrowAddress,
-              contract_id: paid.contractId,
-              webhook_url: webhookUrl,
-              order_id: parseInt(orderId || '0'),
-              expected_amount: parseFloat(amount),
-              expected_recipient: paid.escrowAddress,
-              merchant_wallet: seller,
-            }),
-          });
-          if (!response.ok) console.error('ContractCreate: Payment verification failed:', await response.text());
-        } catch (error) {
-          console.error('ContractCreate: Payment verification error:', error);
-        }
-      }
 
       if (shop) {
         try {
@@ -230,7 +205,7 @@ function Checkout({ seller, amount, description }: { seller: string; amount: str
       }, 2000);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [authenticatedFetch, user?.email, sendPostMessage, statusUrl, isInIframe, isInPopup]
+    [user?.email, sendPostMessage, statusUrl, isInIframe, isInPopup]
   );
 
   const onFailed = useCallback(
@@ -276,12 +251,17 @@ function Checkout({ seller, amount, description }: { seller: string; amount: str
       // A merchant checkout (Shopify, WooCommerce) names a payout date and nothing else, so it
       // is not in delivery mode.
       terms: { seller, amount, description, expiryTimestamp, deliveryDisputeWindow: 0, tokenSymbol: str(q.tokenSymbol) },
+      // ⚠️ THE MERCHANT'S WEBHOOK GOES ON THE RECORD AT PREPARE, and contractservice sends it when
+      //    the payment is funded. This page used to ask for it after paying, which never happened
+      //    when the buyer closed the page, and let any signed-in caller announce any order funded.
+      webhookUrl,
+      orderId,
       onPaid,
       onFailed,
       onCancel,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [seller, amount, description, expiryTimestamp, q.tokenSymbol, onPaid, onFailed, onCancel]
+    [seller, amount, description, expiryTimestamp, q.tokenSymbol, webhookUrl, orderId, onPaid, onFailed, onCancel]
   );
 
   return (

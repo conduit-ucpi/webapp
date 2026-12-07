@@ -216,7 +216,8 @@ export default function IntegratePage() {
     // REQUIRED: Base URL of checkout page
     baseUrl: '${origin}',${brandOption}
 
-    // RECOMMENDED: Auto-send verified payment to your backend
+    // Optional: where our server POSTs payment_funded once a payment is funded (open() can
+    // give its own per order). This page also POSTs a browser copy there; don't fulfil on that.
     webhookUrl: 'https://yoursite.com/api/conduit-webhook',
     webhookSecret: 'your-secret-key',  // Optional. Not the check that matters — see below.
 
@@ -229,7 +230,7 @@ export default function IntegratePage() {
     // Optional: Display mode ('popup' or 'redirect')
     mode: 'popup',
 
-    // Success callback (webhook already sent!)
+    // Success callback
     onSuccess: function(data) {
       console.log('Payment verified!', data);
       alert('Thank you! Order #' + data.orderId + ' confirmed!');
@@ -668,14 +669,16 @@ export default function IntegratePage() {
   sellerAddress: '0xYourWalletAddress',
   baseUrl: '${origin}',${brandOptionCompact}
 
-  // Webhook config
+  // Optional: the default address for our server's payment_funded webhook, for any
+  // open() that gives none. This page also POSTs a browser copy here while the buyer
+  // is on it; the handler below acknowledges that copy and ignores it.
   webhookUrl: 'https://yoursite.com/api/conduit-webhook',
-  // Optional. It signs the POST, but this file is served to every visitor, so treat
-  // the signature as a hint and let the /api/results lookup below decide.
+  // Optional. It signs that browser POST, but this file is served to every visitor,
+  // so treat the signature as a hint and let the /api/results lookup below decide.
   webhookSecret: 'your-secret-key',
 
   onSuccess: function(verifiedData) {
-    // Webhook already sent! Just show UI confirmation
+    // Just show UI confirmation: the server webhook does the rest.
     console.log('Payment verified!', verifiedData);
     window.location.href = '/thank-you?order=' + verifiedData.orderId;
   },
@@ -683,7 +686,19 @@ export default function IntegratePage() {
   onError: function(error) {
     alert('Payment failed: ' + error);
   }
-});`}
+});
+
+// THE WEBHOOK TO RELY ON. The webhookUrl (open()'s, or init()'s) is stored on the payment,
+// and our server POSTs payment_funded to it when the payment is funded, even if the
+// buyer has closed the page. Failed deliveries are retried.
+function payForOrder(order) {
+  ConduitCheckout.open({
+    amount: order.total,
+    description: 'Order ' + order.id,
+    orderId: order.id, // any string, up to 64 characters
+    webhookUrl: 'https://yoursite.com/api/conduit-webhook'
+  });
+}`}
                   </CodeBlock>
                 </div>
               </Fade>
@@ -701,20 +716,26 @@ export default function IntegratePage() {
                     {`// POST /api/conduit-webhook
 app.post('/api/conduit-webhook', async (req, res) => {
   try {
-    const { contractId, orderId } = req.body;
+    // The browser-side copy from init() has no event: acknowledge it and move on.
+    if (req.body.event !== 'payment_funded') return res.status(204).end();
+
+    // record_id is our id for the payment; check says where to look it up.
+    const { record_id: recordId, order_id: orderId } = req.body;
 
     // 1. ASK THE SOURCE OF TRUTH. Never fulfil on the request body alone —
-    //    this is the only thing here that your own server has checked.
+    //    anyone can POST it, and this is the only thing here your own server has
+    //    checked. The address is written here rather than taken from check.url.
     const lookup = await fetch('${apiOrigin}/api/results', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contractid: contractId })
+      body: JSON.stringify({ contractid: recordId }) // what check.body says to send
     });
     const { count, results } = await lookup.json();
 
     if (count === 0) {
       return res.status(404).json({ error: 'No such payment' });
     }
+    // A retry can bring the same webhook again: fulfil each order once.
 
     const payment = results[0];
 
@@ -753,7 +774,7 @@ app.post('/api/conduit-webhook', async (req, res) => {
       where: { id: orderId },
       data: {
         status: 'PAID',
-        paymentContractId: contractId,
+        paymentContractId: recordId,
         paymentChainAddress: payment.chainAddress,
         paymentAmount: amount,
         paidAt: new Date()
@@ -905,23 +926,30 @@ app.post('/api/conduit-webhook', async (req, res) => {
               <Fade delay={0.2}>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-3">{t('integrate.webhook.payloadTitle')}</h3>
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
+                    {withNodes(t('integrate.webhook.payloadBody'), {
+                      orderId: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">order_id</code>,
+                      transactionHash: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">transaction_hash</code>,
+                      check: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">check</code>,
+                    })}
+                  </p>
                   <CodeBlock id="webhook-payload" language="json">
                     {`{
-  "contractId": "507f1f77bcf86cd799439011",
-  "chainAddress": "0x5678...",
-  "seller": "0xYourWalletAddress",
-  "amount": 50.00,
-  "amountRaw": 50000000,
-  "currencySymbol": "USDC",
-  "currencyRaw": "microUSDC",
-  "description": "Order 1234",
-  "state": "OK",
-  "verified": true,
-  "verifiedAt": "2026-01-15T10:30:00.000Z",
-  "orderId": "1234",
-  "email": "buyer@example.com",
-  "metadata": {},
-  "timestamp": 1705318200
+  "event": "payment_funded",
+  "contract_hash": "0x…",
+  "contract_id": "0x…",
+  "record_id": "<id>",
+  "order_id": "<yours>",
+  "status": "funded",
+  "transaction_hash": "0x…",
+  "amount": 25.0,
+  "timestamp": 1796680000,
+  "check": {
+    "url": "https://api.stabledrop.me/api/results",
+    "method": "POST",
+    "body": { "contractid": "<id>" }
+  },
+  "notice": "This is a prompt to check, not proof of payment. Look the payment up at check.url before fulfilling the order."
 }`}
                   </CodeBlock>
                 </div>

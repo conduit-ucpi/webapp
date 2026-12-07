@@ -361,9 +361,9 @@ WHITELABEL_URL=${API} WHITELABEL_ADMIN_KEY=… node scripts/brands/push.mjs ${br
                       ['description', 'Required. What the payment is for, up to 160 characters.'],
                       ['tokenSymbol', 'USDC (default) or USDT.'],
                       ['epoch_expiry', 'Payout date as a Unix timestamp. Default 7 days. 0 pays the seller instantly, with no dispute window.'],
-                      ['order_id', 'Your order reference, echoed back in events and webhooks.'],
+                      ['order_id', 'Your order reference, up to 64 letters, digits and . _ : # / -. Echoed back in events and webhooks.'],
                       ['return', 'Where to send the buyer afterwards.'],
-                      ['webhook_url', 'Your endpoint to be told when the payment is made.'],
+                      ['webhook_url', 'Your https endpoint. It is stored with the payment, and our server POSTs payment_funded to it when the payment is funded, even if the buyer closed the page. Failed deliveries are retried.'],
                     ] as [string, string][]
                   ).map(([param, meaning]) => (
                     <tr key={param}>
@@ -426,7 +426,7 @@ WHITELABEL_URL=${API} WHITELABEL_ADMIN_KEY=… node scripts/brands/push.mjs ${br
           </Step>
 
           <Step id="confirm" n="Step 6" title="Confirm payments" roles={['merchant', 'partner']} who="Your merchants check each payment before shipping. You can see every payment made under your brand.">
-            <p>Check a payment before shipping anything. The results service is public and needs no key. Treat it as the source of truth; a webhook only tells you to look.</p>
+            <p>Check a payment before shipping anything. The results service is public and needs no key. Treat it as the source of truth; a webhook only tells you to look. The <C>payment_funded</C> webhook carries the payment&apos;s <C>record_id</C> and a <C>check</C> block that names this lookup: send <C>{`{"contractid": "<record_id>"}`}</C>.</p>
             <Snippet label="your merchants · check one payment">{`curl -X POST ${API}/api/results \\
   -H 'Content-Type: application/json' \\
   -d '{"contractid": "507f1f77bcf86cd799439011"}'`}</Snippet>

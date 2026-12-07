@@ -1126,4 +1126,32 @@ describe('ConduitCheckout SDK', () => {
       expect(signature).toBeNull();
     });
   });
+
+  /**
+   * The webhook our server sends once the payment is funded goes to the `webhook_url` on the
+   * checkout link. Merchants were shown `init({ webhookUrl })`, which used to reach only the
+   * browser-side copy; a merchant who set it there and nowhere else got no server webhook at all.
+   */
+  describe('Server webhook address on the checkout link', () => {
+    const init = (extra: Record<string, unknown> = {}) =>
+      ConduitCheckout.init({ sellerAddress: '0xSELLER', baseUrl: 'https://stabledrop.me', ...extra });
+    const linkFor = (params: Record<string, unknown> = {}) =>
+      new URL(ConduitCheckout.buildCheckoutUrl({ amount: '50.00', description: 'Premium Plan', ...params }));
+
+    it("uses init's webhookUrl when open() gives none", () => {
+      init({ webhookUrl: 'https://merchant.com/api/webhook' });
+      expect(linkFor().searchParams.get('webhook_url')).toBe('https://merchant.com/api/webhook');
+    });
+
+    it("prefers open()'s webhookUrl over init's", () => {
+      init({ webhookUrl: 'https://merchant.com/api/default' });
+      expect(linkFor({ webhookUrl: 'https://merchant.com/api/this-order' }).searchParams.get('webhook_url'))
+        .toBe('https://merchant.com/api/this-order');
+    });
+
+    it('sends no webhook_url when neither gives one', () => {
+      init();
+      expect(linkFor().searchParams.has('webhook_url')).toBe(false);
+    });
+  });
 });

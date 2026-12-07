@@ -919,6 +919,24 @@ describe('/pay in a checkout', () => {
     expect(mockCall).toHaveBeenCalledTimes(1);
   });
 
+  it("puts the merchant's webhook and order id on the payment when it is prepared, as strings", async () => {
+    mockCall.mockResolvedValueOnce(prepared());
+    render(<PayPage checkout={{ terms: terms(), webhookUrl: 'https://shop.example/webhook', orderId: '456', ...handlers() }} />);
+
+    await screen.findByText('Confirm payment');
+    expect(mockCall.mock.calls[0][0]).toBe('prepare_escrow_payment');
+    expect(mockCall.mock.calls[0][1]).toMatchObject({ webhook_url: 'https://shop.example/webhook', order_id: '456' });
+  });
+
+  it('sends no webhook or order id to prepare when the merchant gave none', async () => {
+    mockCall.mockResolvedValueOnce(prepared());
+    render(<PayPage checkout={{ terms: terms(), ...handlers() }} />);
+
+    await screen.findByText('Confirm payment');
+    expect(mockCall.mock.calls[0][1]).not.toHaveProperty('webhook_url');
+    expect(mockCall.mock.calls[0][1]).not.toHaveProperty('order_id');
+  });
+
   it('fails the checkout when the quoted address is not the factory\'s, and offers nothing to pay', async () => {
     mockCall.mockResolvedValueOnce(prepared({}, { escrow_address: '0x000000000000000000000000000000000000dEaD' }));
     const h = handlers();

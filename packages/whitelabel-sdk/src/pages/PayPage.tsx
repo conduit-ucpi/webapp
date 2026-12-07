@@ -113,6 +113,13 @@ export interface PayCheckout {
     deliveryDisputeWindow: number;
     tokenSymbol?: string;
   };
+  /**
+   * Where the merchant wants to hear the payment was funded, and their order. Not terms: they move
+   * no address. They go on the payment's record at prepare, and contractservice sends the webhook
+   * when the payment is funded, whether or not the buyer is still on this page.
+   */
+  webhookUrl?: string;
+  orderId?: string;
   onPaid: (paid: PaidEscrow) => void;
   /** `prepare`: the payment could not be set up, and the buyer can try again here. `pay`: paying failed. */
   onFailed: (message: string, phase: 'prepare' | 'pay') => void;
@@ -483,6 +490,8 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
         : await callAp2Tool<Prepared>('prepare_escrow_payment', {
             ...terms(),
             ...attribution,
+            ...(checkout?.webhookUrl ? { webhook_url: checkout.webhookUrl } : {}),
+            ...(checkout?.orderId ? { order_id: checkout.orderId } : {}),
             // No `payer`, for the reason prepareRequest gives: nothing here signs.
             ...(externalId ? { external_id: externalId } : {}),
           }, { fetcher: authenticatedFetch });

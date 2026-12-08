@@ -2,7 +2,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/components/auth';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
@@ -120,15 +120,7 @@ export default function AdminPage() {
   }
 
   if (!user) {
-    return (
-      <div className="max-w-md mx-auto text-center py-20">
-        <h1 className="text-2xl font-bold text-secondary-900 dark:text-white mb-4">Authentication Required</h1>
-        <p className="text-secondary-600 dark:text-secondary-300 mb-6">
-          You need to connect your wallet to access this page.
-        </p>
-        <ConnectWalletEmbedded useSmartRouting={true} />
-      </div>
-    );
+    return <SignInPrompt eyebrow="Admin" />;
   }
 
   // Check if user is authorized admin

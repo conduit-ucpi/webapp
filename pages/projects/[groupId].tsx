@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/auth';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import ProjectDetail from '@/components/projects/ProjectDetail';
 import { ProjectTreeView } from '@/types/projects';
 import { withFeatureGate } from '@/components/FeatureGate';
@@ -48,13 +48,7 @@ function ProjectDetailPage() {
   }
 
   if (!isConnected || !address) {
-    return (
-      <div className="max-w-md mx-auto text-center py-20">
-        <h1 className="text-2xl font-bold text-secondary-900 dark:text-secondary-100 mb-4">Connect Your Wallet</h1>
-        <p className="text-secondary-600 dark:text-secondary-400 mb-6">Connect your wallet to view this project.</p>
-        <ConnectWalletEmbedded useSmartRouting={true} />
-      </div>
-    );
+    return <SignInPrompt eyebrow="Projects" />;
   }
 
   if (error) {

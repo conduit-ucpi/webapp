@@ -9,7 +9,7 @@ import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import { btnPrimary } from '@/utils/landingStyles';
 import WalletRegistrationPrereq from '@/components/ui/WalletRegistrationPrereq';
 import { useAuth } from '@/components/auth';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 
 const integrationTabs = [
   { id: 'simple', label: 'Simple (Copy & Paste)' },
@@ -175,7 +175,7 @@ export default function InstallButton() {
                     <p role={signin === 'required' ? 'alert' : undefined} className="text-sm text-secondary-700 dark:text-secondary-200 mb-4">
                       Sign in first. Your store is connected to the account you are signed in to, and only that account can change where its payments go.
                     </p>
-                    <ConnectWalletEmbedded useSmartRouting={true} />
+                    <WalletChoiceCards />
                   </div>
                 ) : (
                 <form onSubmit={handleShopifyConnect} className="flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-lg">

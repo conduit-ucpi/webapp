@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { useApiOrigin } from '@/lib/useApiOrigin';
 import { useAuth } from '@/components/auth';
 import { CodeSample, CopyButton, SecretValue } from '@/components/developer/CopySnippets';
-import SignInPrompt from '@/components/developer/SignInPrompt';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { SkeletonCard } from '@/components/ui/Skeleton';

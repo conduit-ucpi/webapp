@@ -6,7 +6,7 @@ import { rampFactsAtBuild, type RampFacts } from '@/lib/server/rampFacts';
 import { useAuth } from '@/components/auth';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import { useSimpleEthers } from '@/hooks/useSimpleEthers';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -297,12 +297,11 @@ export default function Wallet({ ramps }: { ramps?: RampFacts }) {
           </div>
 
           <section className={`${card} text-center`} aria-labelledby="connect-heading">
-            <h2 id="connect-heading" className={sectionHeading}>{t('walletPage.connect.title')}</h2>
-            <p className={`${sectionBlurb} mb-6`}>{t('walletPage.connect.blurb')}</p>
+            <h2 id="connect-heading" className={`${sectionHeading} mb-6`}>{t('signIn.title')}</h2>
             {settling ? (
               <div className="flex justify-center"><LoadingSpinner size="lg" /></div>
             ) : (
-              <ConnectWalletEmbedded useSmartRouting={true} />
+              <WalletChoiceCards className="mx-auto w-full max-w-md text-left" />
             )}
           </section>
 

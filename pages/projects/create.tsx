@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { useAuth } from '@/components/auth';
 import CreateProjectWizard, { ProjectPrefill } from '@/components/projects/CreateProjectWizard';
 import { SubcontractContext } from '@/hooks/useProjectCreation';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import Skeleton from '@/components/ui/Skeleton';
 import { ProjectTreeView } from '@/types/projects';
 import { withFeatureGate } from '@/components/FeatureGate';
@@ -13,7 +13,6 @@ type Intent = 'create' | 'clone' | 'subcontract';
 function CreateProjectPage() {
   const { isLoading, isConnected, address, user, authenticatedFetch } = useAuth();
   const router = useRouter();
-  const autoConnect = router.query.autoConnect === 'true';
   const wallet = user?.walletAddress || address || '';
 
   const cloneId = typeof router.query.clone === 'string' ? router.query.clone : null;
@@ -73,13 +72,7 @@ function CreateProjectPage() {
   }
 
   if (!isConnected || !address) {
-    return (
-      <div className="max-w-md mx-auto text-center py-20">
-        <h1 className="text-2xl font-bold text-secondary-900 dark:text-secondary-100 mb-4">Connect Your Wallet</h1>
-        <p className="text-secondary-600 dark:text-secondary-400 mb-6">Connect your wallet to create a project.</p>
-        <ConnectWalletEmbedded useSmartRouting={true} autoConnect={autoConnect} />
-      </div>
-    );
+    return <SignInPrompt eyebrow="Projects" />;
   }
 
   const heading =

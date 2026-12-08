@@ -41,6 +41,12 @@ describe('/buy-token as the server writes it', () => {
   const html = renderToString(<BuyToken ramps={BASE} />);
   const page = text(html);
 
+  it('asks the signed-out visitor to authenticate or connect, like every sign-in screen, never "connect your wallet"', () => {
+    expect(page).toContain('Authenticate or connect to continue.');
+    // The sign-in itself: not the old "Connect your wallet" heading or a "you need to" line.
+    expect(page).not.toMatch(/Connect your wallet(?! to see it)|you need to connect/i);
+  });
+
   it('is the page, not a spinner: its title, naming the token and the network', () => {
     expect(page).toContain('Ways to add USDC');
     expect(page).toContain('Base');

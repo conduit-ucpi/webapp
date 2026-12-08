@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useAuth } from '@/components/auth';
 import { useWalletAddress } from '@/hooks/useWalletAddress';
 import { useCombinedContracts } from '@/hooks/useCombinedContracts';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';
 import StatsCard from '@/components/ui/StatsCard';
@@ -85,22 +85,7 @@ export default function OffersPage() {
   }
 
   if (!isConnected) {
-    return (
-      <div className="bg-white dark:bg-secondary-900 transition-colors min-h-[80vh] flex items-center">
-        <div className="max-w-4xl mx-auto px-6 sm:px-8 w-full text-center">
-          <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-            Your payments
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug mb-4">
-            Connect your wallet to see your payments.
-          </h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md mx-auto">
-            If anyone has offered to pay you early, the offer will be here.
-          </p>
-          <ConnectWalletEmbedded useSmartRouting={true} />
-        </div>
-      </div>
-    );
+    return <SignInPrompt eyebrow="Your payments" body="If anyone has offered to pay you early, the offer will be here." />;
   }
 
   return (

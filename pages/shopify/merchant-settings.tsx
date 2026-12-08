@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/components/auth';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 
 export default function MerchantSettings() {
   const router = useRouter();
@@ -98,7 +98,7 @@ export default function MerchantSettings() {
           <p style={{ color: '#6d7175', fontSize: '16px', marginBottom: '24px' }}>
             Your shop&apos;s payout settings belong to your Stabledrop account. Sign in, and only that account will be able to see or change them.
           </p>
-          <ConnectWalletEmbedded useSmartRouting={true} />
+          <WalletChoiceCards />
         </div>
       </div>
     );

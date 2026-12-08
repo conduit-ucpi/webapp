@@ -1,10 +1,9 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
 import Head from 'next/head';
-import { useRouter } from 'next/router';
 import { useAuth } from '@/components/auth';
 import EnhancedDashboard from '@/components/dashboard/EnhancedDashboard';
-import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import ExpandableHash from '@/components/ui/ExpandableHash';
 import { useWalletAddress } from '@/hooks/useWalletAddress';
@@ -23,8 +22,6 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
   const t = useT();
   const { user, isLoading, isConnected } = useAuth();
   const { walletAddress, isLoading: isWalletAddressLoading } = useWalletAddress();
-  const router = useRouter();
-  const autoConnect = router.query.autoConnect === 'true';
 
   if (isLoading || isWalletAddressLoading) {
     return (
@@ -48,30 +45,9 @@ export default function Dashboard2({ beforeContracts }: DashboardPageProps = {})
     );
   }
 
+  // Signed out: the one sign-in screen every page uses; once signed in, this page.
   if (!isConnected) {
-    return (
-      <>
-        <Head>
-          <link
-            href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap"
-            rel="stylesheet"
-          />
-        </Head>
-        <div className="bg-white dark:bg-secondary-900 transition-colors min-h-[80vh] flex items-center">
-          <div className="max-w-5xl mx-auto px-6 sm:px-8 w-full text-center">
-            <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">{t('dashboardPage.dashboard')}</p>
-            <h1
-              className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug mb-4"
-              style={{ fontFamily: 'var(--wl-font-accent)' }}
-            >{t('dashboardPage.connectYourWalletTo')}</h1>
-            <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md mx-auto">{t('dashboardPage.youNeedToConnect')}</p>
-            {/* Same wallet gate as /create and /contract-pay - signing in is the
-                same decision wherever you hit it, so it looks the same too. */}
-            <WalletChoiceCards autoConnect={autoConnect} className="mx-auto w-full max-w-md text-left" />
-          </div>
-        </div>
-      </>
-    );
+    return <SignInPrompt eyebrow={t('dashboardPage.dashboard')} />;
   }
 
   return (

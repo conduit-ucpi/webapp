@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth';
 import Button from '@/components/ui/Button';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { CodeSample, SecretValue } from '@/components/developer/CopySnippets';
-import SignInPrompt from '@/components/developer/SignInPrompt';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import { useLocale } from '@conduit-ucpi/whitelabel-sdk';
 import { usePageT } from '@/config/locales';
 import type { PagesMessageKey } from '@/config/locales';

@@ -3,6 +3,8 @@ import SdReportingPage from '@/pages/sd-reporting';
 import { useAuth } from '@/components/auth';
 
 jest.mock('@/components/auth', () => ({ useAuth: jest.fn() }));
+// The shared sign-in screen reads ?autoConnect from the router.
+jest.mock('next/router', () => ({ useRouter: () => ({ query: {} }) }));
 jest.mock('@/components/auth/ConnectWalletEmbedded', () => () => <div data-testid="connect-wallet-embedded" />);
 jest.mock('@/components/ui/LoadingSpinner', () => () => <div data-testid="loading-spinner" />);
 jest.mock('@/components/admin/AdminDatabaseList', () => (props: { endpoint?: string; onContractSelect?: unknown }) => (
@@ -31,7 +33,8 @@ describe('/sd-reporting', () => {
   it('asks a signed-out visitor to sign in', () => {
     as(null);
     render(<SdReportingPage />);
-    expect(screen.getByTestId('connect-wallet-embedded')).toBeInTheDocument();
+    expect(screen.getByText('Authenticate or connect to continue.')).toBeInTheDocument();
+    expect(screen.getAllByTestId('connect-wallet-embedded').length).toBeGreaterThan(0);
     expect(screen.queryByTestId('database-list')).toBeNull();
   });
 

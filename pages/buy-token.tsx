@@ -5,7 +5,7 @@ import SEO from '@/components/SEO';
 import { rampFactsAtBuild, type RampFacts } from '@/lib/server/rampFacts';
 import { useMemo, useState } from 'react';
 import { useAuth } from '@/components/auth';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import FundingOptions from '@/components/funding/FundingOptions';
 import WalletAddressBox from '@/components/funding/WalletAddressBox';
@@ -144,14 +144,14 @@ export default function BuyToken({ ramps }: { ramps?: RampFacts }) {
         ) : (
           <>
             <section className={`${card} text-center`}>
-              <h2 className={heading}>{t('buyToken.connect.title')}</h2>
+              <h2 className={heading}>{t('signIn.title')}</h2>
               <p className={`${blurb} mb-6`}>
                 {t('buyToken.connect.blurb')}
               </p>
               {settling ? (
                 <div className="flex justify-center"><LoadingSpinner size="lg" /></div>
               ) : (
-                <ConnectWalletEmbedded useSmartRouting={true} />
+                <WalletChoiceCards className="mx-auto w-full max-w-md text-left" />
               )}
             </section>
             <section className={card} aria-labelledby="ways-to-add">

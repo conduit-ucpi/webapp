@@ -313,7 +313,7 @@ describe('BuyToken page', () => {
 
     it('asks to connect, and still lists the exchanges', () => {
       render(<BuyToken />);
-      expect(screen.getByRole('heading', { name: 'Connect your wallet' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Authenticate or connect to continue.' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Swyftx/ })).toBeInTheDocument();
     });
 

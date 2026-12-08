@@ -196,8 +196,8 @@ describe('AdminPage', () => {
     // });
 
     render(<AdminPage />);
-    expect(screen.getByText('Authentication Required')).toBeInTheDocument();
-    expect(screen.getByText('You need to connect your wallet to access this page.')).toBeInTheDocument();
+    expect(screen.getByText('Authenticate or connect to continue.')).toBeInTheDocument();
+    expect(screen.queryByText(/You need to connect your wallet/i)).toBeNull();
   });
 
   it('shows access denied when user is not admin', () => {

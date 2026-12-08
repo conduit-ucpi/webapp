@@ -108,7 +108,7 @@ describe('Dashboard regression guards', () => {
     expect(rendersConnectPrompt()).toBe(true);
     expect(rendersDashboardContent()).toBe(false);
     expect(
-      screen.getByText(/Connect your wallet to continue/i)
+      screen.getByText('Authenticate or connect to continue.')
     ).toBeInTheDocument();
   });
 

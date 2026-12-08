@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Head from 'next/head';
 import { useAuth } from '@/components/auth';
 import { useWalletAddress } from '@/hooks/useWalletAddress';
-import ConnectWalletEmbedded from '@/components/auth/ConnectWalletEmbedded';
+import SignInPrompt from '@/components/auth/SignInPrompt';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import LiquidityExplorer from '@/components/marketplace/LiquidityExplorer';
 import MyOffersList from '@/components/marketplace/MyOffersList';
@@ -33,23 +33,13 @@ export default function LiquidityPage() {
     );
   }
 
+  // Signed out: the same sign-in screen as /dashboard; once signed in, straight into the page.
   if (!isConnected) {
     return (
-      <div className="bg-white dark:bg-secondary-900 transition-colors min-h-[80vh] flex items-center">
-        <div className="max-w-5xl mx-auto px-6 sm:px-8 w-full text-center">
-          <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-            Liquidity
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug mb-4">
-            Connect your wallet to buy payments early.
-          </h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md mx-auto">
-            You bid on payments that are locked until a known date, and collect in full when they
-            mature.
-          </p>
-          <ConnectWalletEmbedded useSmartRouting={true} />
-        </div>
-      </div>
+      <SignInPrompt
+        eyebrow="Liquidity"
+        body="You bid on payments that are locked until a known date, and collect in full when they mature."
+      />
     );
   }
 

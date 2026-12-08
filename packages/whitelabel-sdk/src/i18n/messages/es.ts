@@ -647,9 +647,8 @@ export const es: Catalogue = {
   'transactionWalkthrough.previous': 'Anterior',
   'transactionWalkthrough.websiteDesignForSmall': 'Diseño de sitio web para una pequeña empresa...',
 
+  'signIn.title': 'Autentícate o conéctate para continuar.',
   'dashboardPage.dashboard': 'Panel',
-  'dashboardPage.connectYourWalletTo': 'Conecta tu billetera para continuar.',
-  'dashboardPage.youNeedToConnect': 'Necesitas conectar tu billetera para ver tus contratos.',
   'dashboardPage.yourContracts': 'Tus contratos.',
   'dashboardPage.manageEscrowContractsAnd':
     'Administra tus pagos protegidos y consulta el historial de transacciones.',
@@ -1177,8 +1176,6 @@ export const es: Catalogue = {
   'funding.sell.stepSend': 'Envía tus {token} a esa dirección desde esta billetera, con "Enviar a otra billetera" en esta página. Prueba primero con un importe pequeño.',
   'funding.sell.stepSell': 'Véndelos allí por tu moneda y retira el dinero a tu banco.',
   'funding.sell.check': 'Comprueba antes de enviar: no todas estas empresas aceptan {token} en {network}. Usa solo una dirección de depósito que te den para {network}. Si se envía a una dirección de otra red, puede perderse.',
-  'walletPage.connect.title': 'Conecta tu billetera',
-  'walletPage.connect.blurb': 'Necesitas conectar tu billetera para gestionar tus fondos.',
   'walletPage.title': 'Gestión de la billetera',
   'walletPage.connected': 'Billetera conectada',
   'walletPage.manage': 'Gestionar billetera',
@@ -1208,7 +1205,6 @@ export const es: Catalogue = {
   'buyToken.network': 'Red',
   'buyToken.token': 'Token',
   'buyToken.ways': 'Formas de añadir {token}',
-  'buyToken.connect.title': 'Conecta tu billetera',
   'buyToken.connect.blurb': 'Conéctate y podremos enviar una compra con tarjeta directamente a tu billetera, y mostrarte la dirección a la que retirar desde un exchange.',
   'buyToken.cashingOut': '¿Quieres retirar dinero?',
   'buyToken.goToWallet': 'Ve a tu billetera',

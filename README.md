@@ -523,6 +523,14 @@ read from the same status address at once and, while not final, at 2 and 10 minu
 (`lib/auth/providers/privy/onrampWatch.ts`; the routes are Privy's own and undocumented, so "no session
 seen" on every purchase means Privy moved them). It is public, so a line is only what a browser reported.
 
+`POST /api/telemetry/try-choice` records what a signed-out visitor picked from the "Try Stabledrop" menu
+(homepage hero and pricing box) or the header's "Try Stabledrop" menu: `send`, `receive`, `checkout`, `dashboard`,
+`liquidity` or `b2b` (the list is `lib/tryChoices.ts`). Checkout goes to `/plugins`, Liquidity to `/liquidity`,
+every other choice to `/dashboard`. It writes `TRY CHOICE <choice>: place <header|hero|pricing> page <path> country <cc>
+region <code>`, the location from Cloudflare's headers. Body: `{ "choice", "place", "page" }`; an unknown
+`choice` is a 400 and writes nothing, any other unknown value is logged as `unknown`. It is public, has no
+session or visitor identifier, and writes at most 120 lines per address per hour, always answering 204.
+
 **Report a problem (screen recordings).** A button on every page lets someone send us a recording of
 their screen, which shows what our logs cannot: the inside of the Privy and Stripe windows. Where the
 browser can record its screen the page does it (up to 3 minutes, no audio); elsewhere, phones included,

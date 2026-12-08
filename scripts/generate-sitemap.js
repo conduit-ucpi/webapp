@@ -46,7 +46,6 @@ const RANKING = {
   '/merchant-savings-calculator': ['0.9', 'weekly'],
   '/merchant': ['0.8', 'weekly'],
   '/sell': ['0.8', 'weekly'],
-  '/pay': ['0.8', 'weekly'],
   '/integrate': ['0.8', 'weekly'],
   '/plugins': ['0.8', 'weekly'],
   '/plugin': ['0.8', 'weekly'],

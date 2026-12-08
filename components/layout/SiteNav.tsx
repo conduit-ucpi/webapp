@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -14,7 +14,10 @@ import { useBarFit } from './useBarFit';
 import { accountLinks, siteNavGroups, SITE_NAV_PRICING, SiteNavColumn, SiteNavLink } from './siteNavLinks';
 import { useApiOrigin } from '@/lib/useApiOrigin';
 import { usePageT } from '@/config/locales';
-import { MAKE_PAYMENT_HREF } from '@/components/landing-test/content';
+import { MAKE_PAYMENT_HREF, PRODUCT_NAME } from '@/components/landing-test/content';
+import { itemClass, panelClass } from './navStyles';
+import TryMenu from './TryMenu';
+import { useDismiss } from './useDismiss';
 
 const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
 
@@ -23,10 +26,6 @@ interface Props {
   className?: string;
 }
 
-const itemClass =
-  'block px-3 py-2 rounded-lg text-sm text-secondary-900 dark:text-white hover:bg-secondary-100 dark:hover:bg-secondary-800 transition-colors';
-const panelClass =
-  'absolute top-full mt-2 p-2 shadow-xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 rounded-xl z-50';
 const barItemClass =
   'inline-flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-secondary-900 dark:text-white hover:bg-secondary-100 dark:hover:bg-secondary-800 transition-colors';
 
@@ -110,6 +109,32 @@ function NavItemLink({ item, onClick }: { item: SiteNavLink; onClick?: () => voi
  *
  * Styled only through theme classes, so it wears whichever look config/looks gives the app pages.
  */
+/**
+ * The header's call to action, in the bar and in the mobile menu. Signed in: Pay and Request
+ * payment. Signed out: the Try Stabledrop menu (TryMenu; on a partner's pages, Try <partner>), whose choices go where lib/tryChoices says: mostly the dashboard.
+ */
+function AppActions({ signedIn, brand, className, onClick, inMenu = false }: { signedIn: boolean; brand: string; className: string; onClick?: () => void; inMenu?: boolean }) {
+  const t = usePageT();
+  if (!signedIn) {
+    return (
+      <TryMenu
+        label={t('nav.try', { brand })}
+        place="header"
+        className={className}
+        wrapperClassName={inMenu ? 'flex-1' : ''}
+        align={inMenu ? 'left' : 'right'}
+        onChoose={onClick}
+      />
+    );
+  }
+  return (
+    <>
+      <Link href={MAKE_PAYMENT_HREF} className={className} onClick={onClick}>{t('nav.pay')}</Link>
+      <Link href="/create" className={className} onClick={onClick}>{t('nav.requestPayment')}</Link>
+    </>
+  );
+}
+
 export default function SiteNav({ className = '' }: Props) {
   const router = useRouter();
   const t = usePageT();
@@ -157,19 +182,8 @@ export default function SiteNav({ className = '' }: Props) {
   const account = accountLinks({ emailVerificationLive: config?.emailVerificationLive === true, isAdmin });
 
   // Close on a click outside, Escape, or navigating somewhere.
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (barRef.current && !barRef.current.contains(e.target as Node)) setOpen(null);
-    };
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', esc);
-    };
-  }, [open]);
+  const shut = useCallback(() => setOpen(null), []);
+  useDismiss(barRef, open !== null, shut);
   useEffect(() => {
     const done = () => { setOpen(null); setMobile(false); };
     router.events?.on('routeChangeStart', done);
@@ -330,25 +344,14 @@ export default function SiteNav({ className = '' }: Props) {
                   )}
                 </div>
               ) : (
-                // "Dashboard", not "Sign in": the same door for new and returning visitors, and it signs them in.
-                // API keys likewise signs them in, so a merchant can reach it before they have an account.
-                <>
-                  <Link href="/api-keys" className="px-3 py-2 text-sm text-secondary-900 dark:text-white hover:opacity-80">
-                    {t('nav.apiKeys')}
-                  </Link>
-                  <Link href="/dashboard" className="px-3 py-2 text-sm text-secondary-900 dark:text-white hover:opacity-80">
-                    {t('nav.dashboard')}
-                  </Link>
-                </>
+                // API keys signs them in, so a merchant can reach it before they have an account.
+                <Link href="/api-keys" className="px-3 py-2 text-sm text-secondary-900 dark:text-white hover:opacity-80">
+                  {t('nav.apiKeys')}
+                </Link>
               )}
               {/* Signed in, the control is in the account menu. Signed out there is no menu, so it is here. */}
               {!signedIn && <ThemeToggle className="!h-9 !w-9" />}
-              <Link href={MAKE_PAYMENT_HREF} className={`${btnPrimary} !px-4 !py-2 !text-sm`}>
-                {t('nav.pay')}
-              </Link>
-              <Link href="/create" className={`${btnPrimary} !px-4 !py-2 !text-sm`}>
-                {t('nav.requestPayment')}
-              </Link>
+              <AppActions signedIn={signedIn} brand={partnerBrand?.name ?? PRODUCT_NAME} className={`${btnPrimary} !px-4 !py-2 !text-sm`} />
             </div>
 
             <button
@@ -400,17 +403,7 @@ export default function SiteNav({ className = '' }: Props) {
                 </div>
               )}
               <div className="flex gap-3 pt-2">
-                {!signedIn && (
-                  <Link href="/dashboard" className="flex-1 inline-flex items-center justify-center px-4 py-3 text-sm font-medium border border-secondary-300 dark:border-secondary-600 rounded-[var(--wl-button-radius)] text-secondary-900 dark:text-white" onClick={closeAll}>
-                    {t('nav.dashboard')}
-                  </Link>
-                )}
-                <Link href={MAKE_PAYMENT_HREF} className={`${btnPrimary} flex-1 !px-4`} onClick={closeAll}>
-                  {t('nav.pay')}
-                </Link>
-                <Link href="/create" className={`${btnPrimary} flex-1 !px-4`} onClick={closeAll}>
-                  {t('nav.requestPayment')}
-                </Link>
+                <AppActions signedIn={signedIn} brand={partnerBrand?.name ?? PRODUCT_NAME} className={`${btnPrimary} flex-1 !px-4`} onClick={closeAll} inMenu />
               </div>
               {!signedIn && <VersionBox clientVersion={clientVersion} apiVersion={apiVersion} />}
             </div>

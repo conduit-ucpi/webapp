@@ -23,6 +23,10 @@ export const CONTACT_EMAIL = 'info@stabledrop.me';
  */
 export const MAKE_PAYMENT_HREF = '/pay';
 
+/** The homepage's way in: a menu (components/layout/TryMenu) whose choices go where lib/tryChoices says: mostly the dashboard. */
+export const PRODUCT_NAME = 'Stabledrop';
+export const TRY_LABEL = `Try ${PRODUCT_NAME}`;
+
 /**
  * The demo shop (public/checkout-example.html): a made-up sneaker store whose Pay button opens
  * the live checkout, so a merchant sees the whole journey their customer takes, not one screen.
@@ -238,6 +242,11 @@ export const NAV_GROUPS: NavGroup[] = [
 export const NAV_PRICING: NavLink = { label: 'Pricing', href: '/pricing' };
 
 export const PROOF_POINTS = ['1% flat fee', 'No vetting', 'Put a checkout on your site in 10 minutes'] as const;
+
+/** The proof points that lead somewhere: the claim, then the page that backs it up. */
+export const PROOF_POINT_LINKS: Partial<Record<(typeof PROOF_POINTS)[number], string>> = {
+  'Put a checkout on your site in 10 minutes': '/plugins',
+};
 
 export const HOW_IT_WORKS = [
   {
@@ -505,7 +514,7 @@ export const HOME_AUDIENCES: ReadonlyArray<{ label: string; href: string; text: 
 
 /** "Why it's different" on the homepage: four facts, each with the page that backs it up. */
 export const HOME_REASONS: ReadonlyArray<{ title: string; text: string; href: string; link: string }> = [
-  { title: 'Nobody holds the money', text: 'Funds sit in a public contract on Base that can pay the buyer or the seller and no one else.', href: '/security', link: 'How it is secured' },
+  { title: 'Nobody holds the money', text: 'Funds sit in a public contract that can pay the buyer or the seller and no one else.', href: '/security', link: 'How it is secured' },
   { title: 'The buyer is protected', text: 'Until the payout date the buyer can dispute, which freezes the funds where they are.', href: '/how-it-works/buyer-protection', link: 'How buyer protection works' },
   { title: 'The seller cannot be charged back', text: 'Once the payout date passes, the payment is final. There is no chargeback and no fee for a dispute.', href: '/for/merchants/stop-chargebacks', link: 'Payments with no chargebacks' },
   { title: 'No single person decides', text: 'A frozen payment moves when any two of the buyer, the seller and the Third Voter agree a split.', href: '/how-it-works/dispute-resolution', link: 'How disputes are resolved' },

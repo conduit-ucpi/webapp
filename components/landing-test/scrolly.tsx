@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import Fade from '@/components/ui/Fade';
-import { GLOSSARY, MAKE_PAYMENT_HREF, PROOF_POINTS } from './content';
+import { GLOSSARY, PROOF_POINT_LINKS, PROOF_POINTS } from './content';
 import { lt } from './theme';
 
 /*
@@ -33,9 +33,12 @@ export function Announcement() {
 export function ProofPoints({ className = '' }: { className?: string }) {
   return (
     <div className={`flex flex-wrap gap-x-6 gap-y-2 text-xs ${lt.muted} ${className}`}>
-      {PROOF_POINTS.map((p) => (
-        <span key={p}>{p}</span>
-      ))}
+      {PROOF_POINTS.map((p) => {
+        const href = PROOF_POINT_LINKS[p];
+        return href
+          ? <Link key={p} href={href} className={`underline underline-offset-4 ${lt.accentText}`}>{p}</Link>
+          : <span key={p}>{p}</span>;
+      })}
     </div>
   );
 }
@@ -45,18 +48,22 @@ interface HeroProps {
   eyebrowText?: string;
   headline: ReactNode;
   sub: ReactNode;
-  primary: { href: string; label: string };
-  secondary: { href: string; label: string };
+  /** The main call to action, such as the Try Stabledrop menu. */
+  primary: ReactNode;
+  /** newTab: a static page (public/) opened beside this one, such as the demo store. */
+  secondary: { href: string; label: string; newTab?: boolean };
   brand: string;
   right: ReactNode;
+  /** Shown under the buttons, such as the checkout video. */
+  belowButtons?: ReactNode;
   /** The "already using?" line under the buttons. Off when the nav already says "My dashboard". */
   showDashboard?: boolean;
   /** 1 on a page whose hero this is; 2 where it sits under another page's h1. */
   headingLevel?: 1 | 2;
 }
 
-/** 09's hero: copy and the two buttons on the left, the product on the right. */
-export function ScrollyHero({ eyebrowText, headline, sub, primary, secondary, brand, right, showDashboard = true, headingLevel = 1 }: HeroProps) {
+/** 09's hero: copy and the buttons on the left, the product on the right. */
+export function ScrollyHero({ eyebrowText, headline, sub, primary, secondary, brand, right, belowButtons, showDashboard = true, headingLevel = 1 }: HeroProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
     <section className={`${section} pt-16 pb-16 lg:pt-24`} aria-label="Hero">
@@ -65,12 +72,13 @@ export function ScrollyHero({ eyebrowText, headline, sub, primary, secondary, br
           {eyebrowText && <p className={eyebrow}>{eyebrowText}</p>}
           <Heading className={`${eyebrowText ? 'mt-5' : ''} text-4xl sm:text-5xl lg:text-[3.9rem] font-medium tracking-tight leading-[1.02] ${lt.fg}`}>{headline}</Heading>
           <p className={`mt-6 text-lg leading-relaxed max-w-xl ${lt.muted}`}>{sub}</p>
-          {/* Two ways in, equal weight: ask to be paid, or pay someone. */}
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={primary.href} className={lt.btnPrimary}>{primary.label}</Link>
-            <Link href={MAKE_PAYMENT_HREF} className={lt.btnPrimary}>Make payment</Link>
-            <Link href={secondary.href} className={lt.btnSecondary}>{secondary.label}</Link>
+            {primary}
+            {secondary.newTab
+              ? <a href={secondary.href} target="_blank" rel="noopener noreferrer" className={lt.btnSecondary}>{secondary.label}</a>
+              : <Link href={secondary.href} className={lt.btnSecondary}>{secondary.label}</Link>}
           </div>
+          {belowButtons}
           {showDashboard && (
             <div className="mt-4">
               <Link href="/dashboard" className={`${lt.btnSecondary} ${lt.btnSm}`}>Already using {brand}? Go to your dashboard</Link>

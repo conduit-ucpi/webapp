@@ -6,12 +6,15 @@ import {
   HOME_AUDIENCES,
   HOME_REASONS,
   MAKE_PAYMENT_HREF,
+  DEMO_STORE_HREF,
+  VIDEO_ID,
   API_PLACEHOLDER,
   NAV_GROUPS,
   PROOF_POINTS,
   SOURCE_URL,
 } from '@/components/landing-test/content';
 import { loadLandingPages } from '@/lib/content/landingPages';
+import { TRY_CHOICES, TRY_DESTINATIONS } from '@/lib/tryChoices';
 
 const LANDING_PAGES = loadLandingPages();
 
@@ -79,7 +82,7 @@ describe('homepage', () => {
     openSpy.mockRestore();
   });
 
-  it('has the top bar with every group, pricing, sign-in and a request button', () => {
+  it('has the top bar with every group, pricing, sign-in and a Try Stabledrop menu', () => {
     render(<Home />);
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     for (const g of NAV_GROUPS) {
@@ -95,15 +98,16 @@ describe('homepage', () => {
       fireEvent.click(btn);
     }
     expect(within(nav).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
-    expect(within(nav).getAllByRole('link').some((a) => a.getAttribute('href') === '/dashboard')).toBe(true);
-    expect(within(nav).getAllByRole('link').some((a) => a.getAttribute('href') === '/create')).toBe(true);
+    fireEvent.click(within(nav).getByRole('button', { name: 'Try Stabledrop' }));
+    const choices = within(within(nav).getByRole('menu', { name: 'Try Stabledrop' })).getAllByRole('menuitem');
+    choices.forEach((c, n) => expect(c).toHaveAttribute('href', TRY_DESTINATIONS[TRY_CHOICES[n]]));
   });
 
   it('says what it is in the one h1, before it asks anything', () => {
     render(<Home />);
     const h1 = screen.getAllByRole('heading', { level: 1 });
     expect(h1).toHaveLength(1);
-    expect(h1[0]).toHaveTextContent('Stablecoin payments, held until the date you agree');
+    expect(h1[0]).toHaveTextContent('Payments, held until the date you agree');
     expect(screen.getByText(/Designed to be fair for both buyer and seller to deal safely, no trust required/)).toBeInTheDocument();
     expect(screen.queryByText('What brings you here?')).toBeNull();
     expect(screen.queryByText(/Learn more about Stabledrop/)).toBeNull();
@@ -113,9 +117,12 @@ describe('homepage', () => {
     render(<Home />);
     // The Products menu holds the make-payment entry; open it so its links count.
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'Products' }));
+    // The dashboard is behind the hero's Try Stabledrop menu: every choice in it leads there.
+    fireEvent.click(within(screen.getByRole('region', { name: 'Hero' })).getByRole('button', { name: 'Try Stabledrop' }));
+    const choices = within(screen.getByRole('menu', { name: 'Try Stabledrop' })).getAllByRole('menuitem');
+    expect(choices.map((c) => c.getAttribute('href'))).toContain('/dashboard');
     const links = hrefs();
     expect(links).toContain('/create');
-    expect(links).toContain('/dashboard');
     expect(links).toContain(SOURCE_URL);
     expect(links).toContain(MAKE_PAYMENT_HREF);
     for (const p of PROOF_POINTS) expect(screen.getAllByText(new RegExp(p)).length).toBeGreaterThan(0);
@@ -151,8 +158,44 @@ describe('homepage', () => {
     expect(within(pricing).getByRole('link', { name: 'See the full pricing' })).toHaveAttribute('href', '/pricing');
     expect(within(pricing).getByRole('link', { name: 'Try the checkout' })).toHaveAttribute('href', '/demos');
     expect(within(pricing).getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/faq');
-    expect(within(pricing).getByRole('link', { name: 'Request payment' })).toHaveAttribute('href', '/create');
-    expect(within(pricing).getByRole('link', { name: 'Make payment' })).toHaveAttribute('href', MAKE_PAYMENT_HREF);
+    expect(within(pricing).getByRole('button', { name: 'Try Stabledrop' })).toHaveAttribute('aria-haspopup', 'menu');
+  });
+
+  it('offers the Try Stabledrop menu, not Request payment or Make payment, in the hero and the pricing box', () => {
+    const { container } = render(<Home />);
+    for (const part of [screen.getByRole('region', { name: 'Hero' }), container.querySelector('#pricing') as HTMLElement]) {
+      fireEvent.click(within(part).getByRole('button', { name: 'Try Stabledrop' }));
+      const choices = within(within(part).getByRole('menu', { name: 'Try Stabledrop' })).getAllByRole('menuitem');
+      choices.forEach((c, n) => expect(c).toHaveAttribute('href', TRY_DESTINATIONS[TRY_CHOICES[n]]));
+      expect(within(part).queryByRole('link', { name: 'Request payment' })).toBeNull();
+      expect(within(part).queryByRole('link', { name: 'Make payment' })).toBeNull();
+    }
+  });
+
+  it('sends Live demo to the sneaker store in a new tab, in place of See how it works', () => {
+    render(<Home />);
+    const hero = screen.getByRole('region', { name: 'Hero' });
+    const demo = within(hero).getByRole('link', { name: 'Live demo' });
+    expect(demo).toHaveAttribute('href', DEMO_STORE_HREF);
+    expect(demo).toHaveAttribute('target', '_blank');
+    expect(within(hero).queryByRole('link', { name: 'See how it works' })).toBeNull();
+  });
+
+  it('shows the checkout video in the hero, labelled as a video of the checkout, loading YouTube only on play', () => {
+    render(<Home />);
+    const hero = screen.getByRole('region', { name: 'Hero' });
+    expect(within(hero).getByText('Watch the checkout your customers see')).toBeInTheDocument();
+    expect(within(hero).getByText('Video')).toBeInTheDocument();
+    expect(hero.querySelector('iframe')).toBeNull();
+    fireEvent.click(within(hero).getByRole('button', { name: 'Play the video of the checkout' }));
+    const player = within(hero).getByTitle('Video of the checkout');
+    expect(player.getAttribute('src')).toContain(`youtube-nocookie.com/embed/${VIDEO_ID}`);
+  });
+
+  it('links "Put a checkout on your site in 10 minutes" to the plugins page', () => {
+    render(<Home />);
+    const hero = screen.getByRole('region', { name: 'Hero' });
+    expect(within(hero).getByRole('link', { name: 'Put a checkout on your site in 10 minutes' })).toHaveAttribute('href', '/plugins');
   });
 
   it('asks who the visitor is last, after it has said what the thing is', () => {
@@ -166,7 +209,7 @@ describe('homepage', () => {
     // first be asked whether it is a link to a page that already says it.
     const { container } = render(<Home />);
     expect(container.querySelectorAll('main > section')).toHaveLength(4);
-    expect(screen.getByRole('link', { name: 'See how it works' })).toHaveAttribute('href', '/how-it-works');
+    expect(screen.getByRole('link', { name: 'Live demo' })).toHaveAttribute('href', DEMO_STORE_HREF);
     expect(screen.queryByTestId('escrow-estimator')).toBeNull();
     expect(screen.queryByTestId('pricing-tabs')).toBeNull();
   });

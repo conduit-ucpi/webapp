@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import SiteNav from '@/components/layout/SiteNav';
+import { TRY_CHOICES, TRY_DESTINATIONS } from '@/lib/tryChoices';
 import { useAuth } from '@/components/auth';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import { NAV_GROUPS } from '@/components/landing-test/content';
@@ -67,9 +68,13 @@ describe('SiteNav', () => {
     expect(within(screen.getByRole('menu')).getByText('Projects')).toBeInTheDocument();
   });
 
-  it('offers Dashboard (not "Sign in") and API keys when signed out', () => {
+  it('offers the Try Stabledrop menu (not "Sign in") and API keys when signed out', () => {
     render(<SiteNav />);
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Stabledrop' }));
+    const choices = within(screen.getByRole('menu', { name: 'Try Stabledrop' })).getAllByRole('menuitem');
+    expect(choices.length).toBeGreaterThan(0);
+    choices.forEach((c, n) => expect(c).toHaveAttribute('href', TRY_DESTINATIONS[TRY_CHOICES[n]]));
     expect(screen.getByRole('link', { name: 'API keys' })).toHaveAttribute('href', '/api-keys');
     expect(screen.queryByText('Sign in')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Account menu' })).toBeNull();
@@ -158,9 +163,36 @@ describe('SiteNav', () => {
     expect(screen.queryByRole('button', { name: /Products/ })).toBeNull();
     expect(screen.queryByText('Pricing')).toBeNull();
     expect(screen.getByText('Escrow Me').closest('a')).toHaveAttribute('href', '/dashboard');
-    expect(screen.getAllByText('Request payment').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
+    // Their pages, their name: never ours.
+    expect(screen.getAllByRole('button', { name: 'Try Escrow Me' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Try Stabledrop' })).toBeNull();
     expect(screen.getAllByText('API keys').length).toBeGreaterThan(0);
+  });
+
+  it('signed out, offers one Try Stabledrop menu button instead of Pay and Request payment, in the bar and the menu', () => {
+    render(<SiteNav />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    const openApp = screen.getAllByRole('button', { name: 'Try Stabledrop' });
+    expect(openApp).toHaveLength(2);
+    openApp.forEach((b) => expect(b).toHaveAttribute('aria-haspopup', 'menu'));
+    expect(screen.queryByRole('link', { name: 'Pay' })).toBeNull();
+    // The Products menu has a Request payment page link of its own; only that one is left.
+    expect(screen.getAllByRole('link', { name: 'Request payment' })).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull();
+  });
+
+  it('signed in, offers Pay and Request payment in the bar and the menu, and no Try Stabledrop', () => {
+    signIn();
+    render(<SiteNav />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    const pay = screen.getAllByRole('link', { name: 'Pay' });
+    const request = screen.getAllByRole('link', { name: 'Request payment' });
+    expect(pay).toHaveLength(2);
+    // Two buttons plus the Products menu's own Request payment page link.
+    expect(request).toHaveLength(3);
+    pay.forEach((a) => expect(a).toHaveAttribute('href', '/pay'));
+    request.forEach((a) => expect(a).toHaveAttribute('href', '/create'));
+    expect(screen.queryByRole('button', { name: 'Try Stabledrop' })).toBeNull();
   });
 
   it('never pins itself dark: every page obeys the light/dark control', () => {

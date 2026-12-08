@@ -13,6 +13,7 @@ import { canBuyToken } from '@/utils/buyableToken';
 import type { PaymentConversion } from '@/components/contracts/PaymentActionPanel';
 import { useToast } from '@/components/ui/Toast';
 import PaymentTermsForm from '@/components/contracts/PaymentTermsForm';
+import type { FeePayer } from '@/components/contracts/FeePayerToggle';
 import ReviewRequest from '@/components/contracts/ReviewRequest';
 import CreateProgressSteps, { JourneyStep } from '@/components/contracts/CreateProgressSteps';
 import { useSimpleEthers } from '@/hooks/useSimpleEthers';
@@ -211,7 +212,8 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
   });
 
   const [seller, setSeller] = useState(locked?.seller ?? '');
-  const [amount, setAmount] = useState(locked?.amount ?? '');
+  /** What the payer typed. See `amount` for what the escrow is made for. */
+  const [typedAmount, setAmount] = useState(locked?.amount ?? '');
   const [payoutTimestamp, setPayoutTimestamp] = useState(locked?.expiryTimestamp || getDefaultTimestamp());
   /** Paid straight to the seller, no dispute window. Kept apart from the date so unticking it restores the date. */
   const [instant, setInstant] = useState(locked?.expiryTimestamp === 0);
@@ -247,6 +249,23 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
   /** The terms `prepared` was quoted for, to tell a real change from pressing Continue again. */
   const preparedFor = useRef<string | null>(null);
 
+  /**
+   * "Who pays the fee?" — the seller ('them', as it always was) or the payer ('me'). The fee always
+   * comes out of the escrow amount; with the payer paying it, what was typed is what the seller is
+   * to receive, and the escrow is made for the amount the factory's quote gives, which the payer
+   * pays. Never worked out here. Not offered on a request or a merchant's checkout: their amount
+   * is the seller's.
+   */
+  const [feePayer, setFeePayer] = useState<FeePayer>('them');
+  const typedValue = parseAmount(typedAmount);
+  const buyerPaysFee = !locked && feePayer === 'me' && typedValue !== null && typedValue >= MIN_AMOUNT;
+  const buyerPaysFeeQuote = useFeeQuote(buyerPaysFee ? typedValue : null, selectedTokenSymbol, 'sellerReceives');
+  /** The escrow amount: what the payer pays and every later step uses. Empty while the quote is coming. */
+  const amount = !buyerPaysFee
+    ? typedAmount
+    : buyerPaysFeeQuote.state === 'quoted' && buyerPaysFeeQuote.escrowAmount
+      ? buyerPaysFeeQuote.escrowAmount
+      : '';
   const networkLabel = config ? getNetworkName(config.chainId) : undefined;
   const payer = user?.walletAddress || address;
 
@@ -1094,7 +1113,10 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
               />
             </div>
             <PaymentTermsForm
-              amount={amount}
+              amount={typedAmount}
+              feePayer={feePayer}
+              onFeePayerChange={locked ? undefined : setFeePayer}
+              buyerPaysFeeQuote={buyerPaysFee ? buyerPaysFeeQuote : undefined}
               onAmountChange={(value) => {
                 setAmount(value);
                 setAmountError(undefined);

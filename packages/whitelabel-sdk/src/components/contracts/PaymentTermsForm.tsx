@@ -13,7 +13,9 @@ import CurrencyAmountInput from '@/components/ui/CurrencyAmountInput';
 import AmountGuidance from '@/components/contracts/AmountGuidance';
 import ReleaseDateField from '@/components/contracts/ReleaseDateField';
 import AdvancedOptions from '@/components/contracts/AdvancedOptions';
-import { TEST_AMOUNT } from '@/utils/escrowFees';
+import FeePayerToggle, { type FeePayer } from '@/components/contracts/FeePayerToggle';
+import { TEST_AMOUNT, isTestAmount, parseAmount } from '@/utils/escrowFees';
+import type { FeeQuote } from '@/hooks/useFeeQuote';
 import { canBuyToken } from '@/utils/buyableToken';
 import { useT } from '../../i18n';
 import type { DeliveryTerms } from '@/hooks/useDeliveryTerms';
@@ -41,6 +43,14 @@ interface PaymentTermsFormProps {
    * the limits and the free-test button (AmountGuidance's `payer`).
    */
   showFeeGuidance?: boolean;
+  /**
+   * "Who pays the fee?", from the point of view of whoever fills this in. Offered only when
+   * onFeePayerChange is given, and not for the free test amount, which carries no fee.
+   */
+  feePayer?: FeePayer;
+  onFeePayerChange?: (value: FeePayer) => void;
+  /** Set when the buyer pays the fee: the page's quote, with the escrow amount the buyer pays. */
+  buyerPaysFeeQuote?: FeeQuote;
   /** Headings over the two amount fields; the seller's wording when omitted. */
   amountLabels?: { requested: string; receiving: string };
   errors: {
@@ -77,6 +87,9 @@ export default function PaymentTermsForm({
   arbiterAddress,
   onArbiterChange,
   showFeeGuidance = true,
+  feePayer = 'me',
+  onFeePayerChange,
+  buyerPaysFeeQuote,
   amountLabels,
   errors,
   tokenSymbol,
@@ -118,10 +131,16 @@ export default function PaymentTermsForm({
 
         {/* Seller and payer both get the limits and the free-test button; only the seller gets
             the fee and "you receive" figures. */}
+        {onFeePayerChange && !isTestAmount(parseAmount(amount) ?? 0) && (
+          <FeePayerToggle value={feePayer} onChange={onFeePayerChange} />
+        )}
+
         <AmountGuidance
           amount={amount}
           tokenSymbol={tokenSymbol}
           payer={!showFeeGuidance}
+          buyerPaysFee={!!buyerPaysFeeQuote}
+          feeQuote={buyerPaysFeeQuote}
           onUseTestAmount={() => onAmountChange(String(TEST_AMOUNT))}
         />
       </div>

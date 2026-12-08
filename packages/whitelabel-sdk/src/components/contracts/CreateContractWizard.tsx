@@ -28,6 +28,8 @@ import {
 import ReleaseDateField from '@/components/contracts/ReleaseDateField';
 import AdvancedOptions from '@/components/contracts/AdvancedOptions';
 import PaymentTermsForm from '@/components/contracts/PaymentTermsForm';
+import type { FeePayer } from '@/components/contracts/FeePayerToggle';
+import { useFeeQuote } from '@/hooks/useFeeQuote';
 import { convertibleFrom } from '@/lib/stablecoinSwap';
 import CreateProgressSteps from '@/components/contracts/CreateProgressSteps';
 import { useDeliveryTerms } from '@/hooks/useDeliveryTerms';
@@ -142,6 +144,23 @@ export default function CreateContractWizard() {
   // address + tokenAddress before it fetches.
   const { getTokenBalance } = useSimpleEthers();
   const selectedTokenAddress = availableTokens.find(t => t.symbol === selectedTokenSymbol)?.address;
+
+  /**
+   * "Who pays the fee?" — the seller ('me', as it always was) or the buyer ('them'). The fee always
+   * comes out of the escrow amount; with the buyer paying, what was typed is what the seller is to
+   * receive, and the request is made for the escrow amount the factory's quote gives (the buyer
+   * pays that). Never worked out here.
+   */
+  const [feePayer, setFeePayer] = useState<FeePayer>('me');
+  const typedAmount = parseAmount(form.amount);
+  const buyerPaysFee = feePayer === 'them' && typedAmount !== null && typedAmount >= MIN_AMOUNT;
+  const buyerPaysFeeQuote = useFeeQuote(buyerPaysFee ? typedAmount : null, selectedTokenSymbol, 'sellerReceives');
+  /** What the request is made for, and what the buyer pays. Empty while the quote is coming. */
+  const escrowAmount = !buyerPaysFee
+    ? form.amount
+    : buyerPaysFeeQuote.state === 'quoted' && buyerPaysFeeQuote.escrowAmount
+      ? buyerPaysFeeQuote.escrowAmount
+      : '';
   const { tokenBalance, isLoadingBalance } = useTokenBalance({
     enabled: !!config?.rpcUrl,
     address,
@@ -368,7 +387,7 @@ export default function CreateContractWizard() {
       //    is always true — and this endpoint does not take a buyer.)
       const paymentRequest = {
         // Token base units, which for a 6-decimal token are contractservice's micro-units.
-        amount: toMicroUSDC(parseFloat(form.amount.trim())),
+        amount: toMicroUSDC(parseFloat(escrowAmount)),
         token_symbol: selectedTokenSymbol,
         description: form.description,
         // Zero is EscrowContract's instant-transfer sentinel: the deposit pays
@@ -459,6 +478,9 @@ export default function CreateContractWizard() {
                 arbiterAddress={form.arbiterAddress}
                 onArbiterChange={(arbiterAddress) => setForm(prev => ({ ...prev, arbiterAddress }))}
                 errors={errors}
+                feePayer={feePayer}
+                onFeePayerChange={setFeePayer}
+                buyerPaysFeeQuote={buyerPaysFee ? buyerPaysFeeQuote : undefined}
                 tokenSymbol={selectedTokenSymbol}
                 tokenOptions={availableTokens.map(t => t.symbol)}
                 onTokenChange={setSelectedTokenSymbol}
@@ -475,7 +497,8 @@ export default function CreateContractWizard() {
         return (
           <WizardStep children={
             <ReviewRequest
-              amount={form.amount}
+              amount={escrowAmount}
+              extraRows={buyerPaysFee ? [{ label: t('amount.youReceive'), value: `${form.amount} ${selectedTokenSymbol}` }] : undefined}
               tokenSymbol={selectedTokenSymbol}
               networkLabel={config ? getNetworkName(config.chainId) : undefined}
               description={form.description}
@@ -502,7 +525,7 @@ export default function CreateContractWizard() {
         // One screen now: description, amount and (unless instant) a payout time.
         result =
           !!form.description &&
-          !!form.amount &&
+          !!escrowAmount &&
           (isInstantPayment || form.payoutTimestamp > 0) &&
           (isInstantPayment || noBuyerEmail ? true : !!form.buyerEmail);
         break;
@@ -536,7 +559,7 @@ export default function CreateContractWizard() {
 
         <SendRequestScreen
           paymentLink={generateContractPaymentLink()}
-          amount={form.amount}
+          amount={escrowAmount}
           tokenSymbol={selectedTokenSymbol}
           networkLabel={config ? getNetworkName(config.chainId) : undefined}
           description={form.description}

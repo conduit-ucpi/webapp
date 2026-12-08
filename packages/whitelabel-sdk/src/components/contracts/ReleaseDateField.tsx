@@ -22,6 +22,7 @@
  * explanation, not as a shortcut button that fills the date in.
  */
 
+import { segmentedOptionClass, segmentedTrackClass } from '../ui/segmented';
 import {
   timestampToDatetimeLocal,
   datetimeLocalToTimestamp,
@@ -85,14 +86,7 @@ export default function ReleaseDateField({
 }: ReleaseDateFieldProps) {
   const t = useT();
 
-  const tabClass = (selected: boolean) =>
-    [
-      'flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-      selected
-        ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
-        : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-900 dark:hover:text-white',
-    ].join(' ');
+  const tabClass = segmentedOptionClass;
 
   return (
     <div className={className}>
@@ -109,7 +103,7 @@ export default function ReleaseDateField({
         <div
           role="radiogroup"
           aria-label={label ?? t('release.label')}
-          className="mb-3 flex gap-1 rounded-lg bg-secondary-100 dark:bg-secondary-800 p-1"
+          className={`mb-3 ${segmentedTrackClass}`}
         >
           <button
             type="button"

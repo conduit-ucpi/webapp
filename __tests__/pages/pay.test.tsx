@@ -1479,3 +1479,50 @@ describe('/pay: what the wallet payment did, for the logs', () => {
     expect(sent.find((e) => e.event === 'pay-failed')!.detail).toBe('settle: The address holds 0 of 10 USDC');
   });
 });
+
+/**
+ * "Who pays the fee?" on /pay. "Them" (the default) is the page as it was: the amount typed is the
+ * escrow amount. "Me": the amount typed is what the seller receives, and prepare is asked for the
+ * escrow amount /api/fee-quote gives back, which is what the buyer pays.
+ */
+describe('/pay: who pays the fee', () => {
+  const realFetch = global.fetch;
+  let feeQuote: jest.Mock;
+
+  beforeEach(() => {
+    feeQuote = jest.fn(async (url: string, init: RequestInit) => {
+      if (!String(url).endsWith('/api/fee-quote')) return { ok: true, status: 200, json: async () => ({}) } as Response;
+      const body = JSON.parse(String(init.body));
+      const answer = body.sellerReceives
+        ? { success: true, creatorFee: '300000', amountTooSmall: false, amount: '10300000' }
+        : { success: true, creatorFee: '300000', amountTooSmall: false };
+      return { ok: true, status: 200, json: async () => answer } as Response;
+    });
+    global.fetch = feeQuote as unknown as typeof fetch;
+  });
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+
+  it('starts with the seller paying the fee', () => {
+    render(<PayPage />);
+    expect(screen.getByRole('radio', { name: 'Them' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('with the payer paying, asks prepare for the escrow amount that leaves the seller what was typed', async () => {
+    mockCall.mockResolvedValueOnce(prepared());
+    render(<PayPage />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Me' }));
+    fireEvent.change(screen.getByPlaceholderText('Email address or wallet (0x…)'), { target: { value: 'seller@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText("What's this payment for?"), { target: { value: 'Logo design' } });
+    fireEvent.change(screen.getByPlaceholderText('0.0000'), { target: { value: '10' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    await screen.findByText('Confirm payment');
+    const asked = feeQuote.mock.calls.filter(([url]) => String(url).endsWith('/api/fee-quote'));
+    const sent = JSON.parse(String(asked.at(-1)![1].body));
+    expect(sent.sellerReceives).toBe('10000000');
+    expect(mockCall.mock.calls[0][1]).toMatchObject({ amount: 10_300_000 });
+  });
+});

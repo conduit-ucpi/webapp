@@ -149,6 +149,32 @@ export async function proxyToService(
   }
 }
 
+/**
+ * One service-to-service POST whose answer the route uses itself rather than passing on: the
+ * service's status and parsed body. Carries the X-API-Key and nothing of the caller's.
+ * Throws when the service is not configured or cannot be reached.
+ */
+export async function askService(
+  service: Service,
+  path: string,
+  body: unknown
+): Promise<{ status: number; body: any }> {
+  const baseUrl = baseUrlFor(service);
+  if (!baseUrl) throw new Error(`${service} service URL is not configured`);
+  if (pathEscapes(path)) throw new Error(`Refused a path that would resolve elsewhere on ${service}service`);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (process.env.X_API_KEY) headers['X-API-Key'] = process.env.X_API_KEY;
+  const response = await fetch(`${baseUrl}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  const text = await response.text();
+  let parsed: unknown = {};
+  try {
+    parsed = text ? JSON.parse(text) : {};
+  } catch {
+    parsed = { error: text.substring(0, 500) };
+  }
+  return { status: response.status, body: parsed };
+}
+
 /** Reject anything but the one method a route supports. */
 export function methodGuard(req: NextApiRequest, res: NextApiResponse, allowed: 'GET' | 'POST' | 'PATCH' | 'DELETE'): boolean {
   if (req.method !== allowed) {

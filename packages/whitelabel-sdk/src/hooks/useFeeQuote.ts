@@ -11,17 +11,24 @@ import { apiFetch } from '../lib/apiFetch';
  *    gone on quoting the old figure the moment the contract changed.
  *
  * Debounced, so a person typing "1250" asks once, not four times. `fee` is in whole tokens.
+ *
+ * `basis` says what the typed amount is. 'amount' (the default): the escrow amount, so the seller
+ * bears the fee. 'sellerReceives': what the seller is to be left with, so the buyer bears it; the
+ * quote then carries `escrowAmount`, the amount the escrow is made for and the buyer pays, as the
+ * factory's answer gives it (a decimal string in whole tokens).
  */
+export type FeeBasis = 'amount' | 'sellerReceives';
+
 export type FeeQuote =
   | { state: 'idle' }
   | { state: 'loading' }
-  | { state: 'quoted'; fee: number }
+  | { state: 'quoted'; fee: number; escrowAmount?: string }
   | { state: 'tooSmall' }
   | { state: 'unavailable' };
 
 const DEBOUNCE_MS = 300;
 
-export function useFeeQuote(amount: number | null, tokenSymbol?: string): FeeQuote {
+export function useFeeQuote(amount: number | null, tokenSymbol?: string, basis: FeeBasis = 'amount'): FeeQuote {
   const { config } = useConfig();
   const token =
     config?.supportedTokens?.find((t) => t.symbol.toUpperCase() === (tokenSymbol ?? '').toUpperCase()) ??
@@ -55,13 +62,22 @@ export function useFeeQuote(amount: number | null, tokenSymbol?: string): FeeQuo
         const response = await apiFetch('/api/fee-quote', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tokenAddress, amount: baseUnits.toString() }),
+          body: JSON.stringify(
+            basis === 'sellerReceives'
+              ? { tokenAddress, sellerReceives: baseUnits.toString() }
+              : { tokenAddress, amount: baseUnits.toString() },
+          ),
         });
         const body = await response.json().catch(() => ({}));
         if (cancelled) return;
         if (!response.ok || !body.success) return setQuote({ state: 'unavailable' });
         if (body.amountTooSmall) return setQuote({ state: 'tooSmall' });
-        setQuote({ state: 'quoted', fee: Number(ethers.formatUnits(BigInt(body.creatorFee), decimals)) });
+        const fee = Number(ethers.formatUnits(BigInt(body.creatorFee), decimals));
+        if (basis === 'sellerReceives') {
+          if (typeof body.amount !== 'string') return setQuote({ state: 'unavailable' });
+          return setQuote({ state: 'quoted', fee, escrowAmount: ethers.formatUnits(BigInt(body.amount), decimals) });
+        }
+        setQuote({ state: 'quoted', fee });
       } catch {
         if (!cancelled) setQuote({ state: 'unavailable' });
       }
@@ -71,7 +87,7 @@ export function useFeeQuote(amount: number | null, tokenSymbol?: string): FeeQuo
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [amount, tokenAddress, decimals]);
+  }, [amount, tokenAddress, decimals, basis]);
 
   return quote;
 }

@@ -31,4 +31,17 @@ describe('useLinkAvailability', () => {
     await act(async () => {});
     expect(result.current.unavailable).toBe(false);
   });
+
+  it('says the buyer is in the United States only when that is known', async () => {
+    (visitorCountry as jest.Mock).mockResolvedValue('US');
+    const { result } = renderHook(() => useLinkAvailability());
+    await waitFor(() => expect(result.current.inUs).toBe(true));
+  });
+
+  it.each(['GB', null])('does not say so when the country is %s', async (country) => {
+    (visitorCountry as jest.Mock).mockResolvedValue(country);
+    const { result } = renderHook(() => useLinkAvailability());
+    await act(async () => {});
+    expect(result.current.inUs).toBe(false);
+  });
 });

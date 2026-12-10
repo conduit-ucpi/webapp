@@ -5,6 +5,8 @@ import { LINK_COUNTRIES } from '../lib/stripeLinkOnramp';
 export interface LinkAvailability {
   /** True only when we know the country and Link does not sell there. */
   unavailable: boolean;
+  /** True only when we know the buyer is in the United States: unknown is not. */
+  inUs: boolean;
   /** The country's name, in the browser's language, for saying why. */
   countryName: string | null;
   /** "Not in this country?": the country can be wrong, so the buyer can overrule it. */
@@ -26,12 +28,15 @@ function nameOf(country: string): string {
  */
 export function useLinkAvailability(): LinkAvailability {
   const [elsewhere, setElsewhere] = useState<string | null>(null);
+  const [inUs, setInUs] = useState(false);
   const [overruled, setOverruled] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void visitorCountry().then((country) => {
-      if (!cancelled && country && !LINK_COUNTRIES.includes(country)) setElsewhere(country);
+      if (cancelled || !country) return;
+      if (LINK_COUNTRIES.includes(country)) setInUs(true);
+      else setElsewhere(country);
     });
     return () => {
       cancelled = true;
@@ -41,6 +46,7 @@ export function useLinkAvailability(): LinkAvailability {
   const overrule = useCallback(() => setOverruled(true), []);
   return {
     unavailable: !!elsewhere && !overruled,
+    inUs,
     countryName: elsewhere ? nameOf(elsewhere) : null,
     overrule,
   };

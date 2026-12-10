@@ -720,6 +720,8 @@ export default function PaymentActionPanel({
   // True only when the visitor is known to be outside the United States, and has not said otherwise.
   const linkCountry = useLinkAvailability();
   const outsideUs = linkCountry.unavailable;
+  // Known to be in it. Not the opposite of outsideUs: an unknown country is neither.
+  const inUs = linkCountry.inUs;
 
   const startWalletRoute = (id: CardRow['id'], start: () => void) => () => {
     setStarted({ id, route: 'wallet' });
@@ -754,8 +756,12 @@ export default function PaymentActionPanel({
    *    country is the visitor's and not their account's: a US account holder abroad pays in two
    *    steps instead of one, and can say "Not in X?" to get the direct route back.
    *
-   *    LINK is offered to everyone with its warning, as before: it sells in the United States,
-   *    and one we guessed wrong is not blocked.
+   *    LINK is offered to everyone: it sells in the United States, and one we guessed wrong is
+   *    not blocked.
+   *
+   *    A VISITOR KNOWN TO BE IN THE UNITED STATES gets Link then Coinbase first, with no word about
+   *    the United States. Everyone else is warned, and sees those two last. Until 2026-12-10
+   *    Americans were warned too, so the two companies that serve them were at the bottom.
    *
    * ⚠️ ONE LINE EACH, AND ONLY WHAT DECIDES THE CHOICE OR IS NEEDED OVER THERE: what it takes,
    *    whether it needs an account, where it will not work, and anything the buyer has to do on
@@ -820,9 +826,9 @@ export default function PaymentActionPanel({
     } else if (direct && !(outsideUs && offerTopUp)) {
       rows.push({
         ...base,
-        fact: line(method, t('paymentActionPanel.coinbaseUsOnly')),
+        fact: line(method, inUs ? needsAccount('Coinbase') : t('paymentActionPanel.coinbaseUsOnly')),
         route: 'payment',
-        caution: true,
+        caution: !inUs,
         busy: cbPayLoading,
         onChoose: handlePayWithCoinbase,
       });
@@ -846,11 +852,11 @@ export default function PaymentActionPanel({
   }
   {
     const base = { id: 'link' as const, name: 'Link by Stripe' };
-    const how = line(t('paymentActionPanel.byCard'), t('paymentActionPanel.linkUsOnly'), pasteNote);
+    const how = line(t('paymentActionPanel.byCard'), !inUs && t('paymentActionPanel.linkUsOnly'), pasteNote);
     if (offerCard && linkCanDeliver) {
-      rows.push({ ...base, fact: how, route: 'payment', caution: true, onChoose: handlePayWithLink });
+      rows.push({ ...base, fact: how, route: 'payment', caution: !inUs, onChoose: handlePayWithLink });
     } else if (offerTopUp && walletFunding.link.delivers) {
-      rows.push({ ...base, fact: how, route: 'wallet', caution: true, onChoose: startWalletRoute('link', walletFunding.link.start) });
+      rows.push({ ...base, fact: how, route: 'wallet', caution: !inUs, onChoose: startWalletRoute('link', walletFunding.link.start) });
     } else if (offerCard || offerTopUp) {
       rows.push({
         ...base,
@@ -861,8 +867,14 @@ export default function PaymentActionPanel({
       });
     }
   }
-  // Those with nothing to warn about first: the order they are most likely to complete in.
-  const ableRows = rows.filter((row) => !row.unavailable).sort((a, b) => Number(!!a.caution) - Number(!!b.caution));
+  // The order they are most likely to complete in: in the United States, Link then Coinbase; then
+  // those with nothing to warn about; then the rest.
+  const usFirst: CardRow['id'][] = inUs ? ['link', 'coinbase'] : [];
+  const rank = (row: CardRow) => {
+    const first = usFirst.indexOf(row.id);
+    return first >= 0 ? first : usFirst.length + Number(!!row.caution);
+  };
+  const ableRows = rows.filter((row) => !row.unavailable).sort((a, b) => rank(a) - rank(b));
   const unableRows = rows.filter((row) => row.unavailable);
 
   // The two answers, and whether each exists for this payment.

@@ -443,6 +443,42 @@ describe('PaymentActionPanel', () => {
       });
     });
 
+    describe('for a visitor known to be in the United States', () => {
+      beforeEach(() => {
+        (useLinkAvailability as jest.Mock).mockReturnValue({ unavailable: false, inUs: true, countryName: null, overrule: jest.fn() });
+      });
+      /** The companies' buttons, in the order they are listed. */
+      const listed = () => screen.getAllByRole('button', { name: /^Continue with / }).map((button) => button.closest('li')!.textContent);
+
+      it('lists Link first, then Coinbase', () => {
+        render(<PaymentActionPanel {...props()} />);
+        const rows = listed();
+        expect(rows[0]).toMatch(/^Link by Stripe/);
+        expect(rows[1]).toMatch(/^Coinbase/);
+        expect(rows.length).toBeGreaterThan(2);
+      });
+
+      it('does not warn them that either is for the United States', () => {
+        render(<PaymentActionPanel {...props()} />);
+        expect(says(/Continue with Coinbase/)).toBe('CoinbaseCard or bank transfer. Needs a Coinbase account.Continue');
+        expect(says(/Continue with Link by Stripe/)).toBe(`Link by StripeCard. ${PASTE}Continue`);
+      });
+
+      it('still sends Coinbase straight to the contract address', async () => {
+        render(<PaymentActionPanel {...props()} />);
+        fireEvent.click(provider(/Continue with Coinbase/)!);
+        await waitFor(() => expect(mockOpenCoinbase).toHaveBeenCalled());
+        expect(mockOpenCoinbase.mock.calls[0][0]).toMatchObject({ destinationAddress: CONTRACT });
+      });
+    });
+
+    it('keeps the warnings, and Coinbase and Link last, when the country is unknown', () => {
+      render(<PaymentActionPanel {...props()} />);
+      const rows = screen.getAllByRole('button', { name: /^Continue with / }).map((button) => button.closest('li')!.textContent);
+      expect(rows.at(-2)).toMatch(/^Coinbase.*Needs a United States Coinbase account\./);
+      expect(rows.at(-1)).toMatch(/^Link by Stripe.*Sells in the United States only\./);
+    });
+
     it('still opens Link and Kraken when there is no clipboard at all', async () => {
       Object.assign(navigator, { clipboard: undefined });
       render(<PaymentActionPanel {...props()} />);

@@ -184,6 +184,8 @@ const PROCESSING_POLL_MS = 30_000;
 const PROCESSING_POLL_LIMIT = 60;
 /** The wallet's poll, as one phase of the page's single balance watcher (lib/balanceWatch). */
 const WALLET_POLL_SCHEDULE = [{ untilMs: PROCESSING_POLL_MS * PROCESSING_POLL_LIMIT, everyMs: PROCESSING_POLL_MS }];
+/** Where Link is listed, counting from 0, for a visitor known to be outside the United States: third. */
+const LINK_PLACE_OUTSIDE_US = 2;
 /** The waiting timer stops when the page stops checking. */
 const WAITING_LIMIT_MS = PROCESSING_POLL_MS * PROCESSING_POLL_LIMIT;
 /** A length of time as minutes and seconds: 3:42. */
@@ -760,8 +762,10 @@ export default function PaymentActionPanel({
    *    not blocked.
    *
    *    A VISITOR KNOWN TO BE IN THE UNITED STATES gets Link then Coinbase first, with no word about
-   *    the United States. Everyone else is warned, and sees those two last. Until 2026-12-10
-   *    Americans were warned too, so the two companies that serve them were at the bottom.
+   *    the United States. Everyone else is warned. Link is still first where the country is
+   *    unknown, and third for a visitor known to be elsewhere; Coinbase, warned about, is last.
+   *    Until 2026-12-10 Americans were warned too, so the two companies that serve them were at
+   *    the bottom, and until 2026-12-11 an American of unknown country still saw Link last.
    *
    * ⚠️ ONE LINE EACH, AND ONLY WHAT DECIDES THE CHOICE OR IS NEEDED OVER THERE: what it takes,
    *    whether it needs an account, where it will not work, and anything the buyer has to do on
@@ -867,14 +871,18 @@ export default function PaymentActionPanel({
       });
     }
   }
-  // The order they are most likely to complete in: in the United States, Link then Coinbase; then
-  // those with nothing to warn about; then the rest.
-  const usFirst: CardRow['id'][] = inUs ? ['link', 'coinbase'] : [];
-  const rank = (row: CardRow) => {
-    const first = usFirst.indexOf(row.id);
-    return first >= 0 ? first : usFirst.length + Number(!!row.caution);
-  };
-  const ableRows = rows.filter((row) => !row.unavailable).sort((a, b) => rank(a) - rank(b));
+  /*
+   * The order they are most likely to complete in. Link is first unless the visitor is known to be
+   * outside the United States: a buyer there whose country could not be read was shown it last,
+   * under the wallet provider's card window, and did not finish (2026-12-11). Known to be
+   * elsewhere, it is third, a choice made on purpose and not a fallback. Coinbase is second for a
+   * visitor known to be in the United States. The rest: nothing to warn about first.
+   */
+  const rank = (row: CardRow) => (inUs && row.id === 'coinbase' ? 0 : 1 + Number(!!row.caution));
+  const able = rows.filter((row) => !row.unavailable);
+  const ableRows = able.filter((row) => row.id !== 'link').sort((a, b) => rank(a) - rank(b));
+  const linkRow = able.find((row) => row.id === 'link');
+  if (linkRow) ableRows.splice(outsideUs ? LINK_PLACE_OUTSIDE_US : 0, 0, linkRow);
   const unableRows = rows.filter((row) => row.unavailable);
 
   // The two answers, and whether each exists for this payment.

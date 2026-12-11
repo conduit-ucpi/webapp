@@ -275,14 +275,14 @@ describe('PaymentActionPanel', () => {
       ).toBeInTheDocument();
     });
 
-    it('puts the companies with a warning after those without', () => {
+    it('puts Link first, then the companies with a warning after those without', () => {
       render(<PaymentActionPanel {...props()} />);
       const names = screen.getAllByRole('button', { name: /^Continue with/ }).map((button) => button.getAttribute('aria-label'));
       expect(names).toEqual([
+        'Continue with Link by Stripe',
         'Continue with Card, Apple Pay or Google Pay',
         'Continue with Kraken',
         'Continue with Coinbase',
-        'Continue with Link by Stripe',
       ]);
       expect(row(/Continue with Coinbase/)).toHaveTextContent('Needs a United States Coinbase account.');
       expect(row(/Continue with Link by Stripe/)).toHaveTextContent('Sells in the United States only.');
@@ -472,11 +472,37 @@ describe('PaymentActionPanel', () => {
       });
     });
 
-    it('keeps the warnings, and Coinbase and Link last, when the country is unknown', () => {
+    it('keeps the warnings, with Link first and Coinbase last, when the country is unknown', () => {
       render(<PaymentActionPanel {...props()} />);
       const rows = screen.getAllByRole('button', { name: /^Continue with / }).map((button) => button.closest('li')!.textContent);
-      expect(rows.at(-2)).toMatch(/^Coinbase.*Needs a United States Coinbase account\./);
-      expect(rows.at(-1)).toMatch(/^Link by Stripe.*Sells in the United States only\./);
+      expect(rows[0]).toMatch(/^Link by Stripe.*Sells in the United States only\./);
+      expect(rows.at(-1)).toMatch(/^Coinbase.*Needs a United States Coinbase account\./);
+    });
+
+    /*
+     * Link is the default first choice: a buyer in the United States whose country could not be
+     * read was shown it last, under the wallet provider's card window (seen 2026-12-11). Only a
+     * visitor known to be somewhere else has it moved down, to third.
+     */
+    describe('where Link is listed', () => {
+      const listed = () => screen.getAllByRole('button', { name: /^Continue with / }).map((button) => button.closest('li')!.textContent);
+
+      it('is first when the country is unknown, still with its warning', () => {
+        render(<PaymentActionPanel {...props()} />);
+        const rows = listed();
+        expect(rows.length).toBeGreaterThan(3);
+        expect(rows[0]).toMatch(/^Link by Stripe.*Sells in the United States only\./);
+        expect(rows.at(-1)).toMatch(/^Coinbase.*Needs a United States Coinbase account\./);
+      });
+
+      it('is third for a visitor known to be outside the United States', () => {
+        (useLinkAvailability as jest.Mock).mockReturnValue({ unavailable: true, inUs: false, countryName: 'United Kingdom', overrule: jest.fn() });
+        render(<PaymentActionPanel {...props()} />);
+        const rows = listed();
+        expect(rows.length).toBeGreaterThan(3);
+        expect(rows[2]).toMatch(/^Link by Stripe.*Sells in the United States only\./);
+        expect(rows.filter((row) => /^Link by Stripe/.test(row ?? ''))).toHaveLength(1);
+      });
     });
 
     it('still opens Link and Kraken when there is no clipboard at all', async () => {

@@ -83,7 +83,9 @@ it('puts a buyer who closed the card window back on step 1, with the next ways a
   expect(screen.getByRole('heading', { name: "Didn't manage to buy your USDC?" })).toBeInTheDocument();
   // Step 1 is open again: the companies are there to choose from, the card among them.
   expect(screen.getByRole('button', { name: CARD })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Try Coinbase' })).toBeInTheDocument();
+  // The next two in the order they are listed: Link is first when the country is unknown.
+  expect(screen.getByRole('button', { name: 'Try Link by Stripe' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Try Kraken' })).toBeInTheDocument();
   expect(screen.getByText('What stopped you? One tap helps us fix it.')).toBeInTheDocument();
   expect(shown()).toEqual(['cancelled']);
 });
@@ -101,8 +103,8 @@ it('opens the next way from the box, and takes the box away', async () => {
   mockFundWallet.mockResolvedValue({ status: 'cancelled' });
   render(<PaymentActionPanel {...props()} />);
   await openCard();
-  fireEvent.click(screen.getByRole('button', { name: 'Try Coinbase' }));
-  await waitFor(() => expect(mockOpenCoinbase).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole('button', { name: 'Try Link by Stripe' }));
+  await waitFor(() => expect(window.open).toHaveBeenCalled());
   expect(screen.queryByRole('heading', { name: "Didn't manage to buy your USDC?" })).not.toBeInTheDocument();
 });
 

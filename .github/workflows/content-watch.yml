@@ -52,15 +52,19 @@ jobs:
           fi
           app=$(jq -r '.app // ""' <<<"$live")
           live_pages=$(jq -r '.pages // ""' <<<"$live")
+          # The site-wide files (site/: homepage, FAQ, menu, footers). An app released before it
+          # drew them names none, and a change to them is then nothing to publish.
+          live_site=$(jq -r '.site // ""' <<<"$live")
           [[ "$app" =~ $sha ]] || { echo "/version.json names no app commit: $live" >&2; exit 1; }
 
           git clone --quiet --depth 1 "$CONTENT_REPO" content
           head=$(git -C content rev-parse HEAD)
           pages=$(git -C content rev-parse HEAD:pages)
           [[ "$head" =~ $sha && "$pages" =~ $sha ]] || { echo "Could not read the content repository's main branch." >&2; exit 1; }
+          site=$(git -C content rev-parse --verify --quiet HEAD:site || true)
 
-          echo "Live: app ${app:0:8}, pages ${live_pages:0:8}. Content main: ${head:0:8}, pages ${pages:0:8}."
-          if [ "$pages" = "$live_pages" ]; then
+          echo "Live: app ${app:0:8}, pages ${live_pages:0:8}, site-wide files ${live_site:0:8}. Content main: ${head:0:8}, pages ${pages:0:8}, site-wide files ${site:0:8}."
+          if [ "$pages" = "$live_pages" ] && { [ -z "$live_site" ] || [ "$site" = "$live_site" ]; }; then
             echo "Up to date."
             exit 0
           fi

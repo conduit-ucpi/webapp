@@ -9,7 +9,7 @@ import type { FaqContent } from '@/config/faq/types';
 
 /**
  * The FAQ's sections, questions and "still have questions?", in the visitor's language. Shared by
- * /faq and the FAQ tab on /plugin, so there is one FAQ: the words are in config/faq/<locale>.ts.
+ * /faq and the FAQ tab on /plugin, so there is one FAQ: the words are site/faq.<locale>.json in conduit-ucpi/site-content (through config/faq).
  */
 
 const CONTENT: Record<string, FaqContent> = { en: faqEn, es: faqEs };

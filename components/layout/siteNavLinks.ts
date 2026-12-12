@@ -4,8 +4,9 @@ import { API_PLACEHOLDER, NAV_GROUPS, NAV_PRICING, NavColumn, NavGroup, NavLink 
  * Every link the site navigation shows, in one place.
  *
  * The groups are the landing page's (components/landing-test/content.ts), so the homepage and
- * the app pages cannot drift. Two additions from the old app drawer: the extra resources it
- * listed, and the account links that only make sense signed in.
+ * the app pages cannot drift; their words are site/menu.json in conduit-ucpi/site-content. One
+ * addition from the old app drawer: the account links that only make sense signed in, which are
+ * part of the app and stay here.
  */
 
 export interface SiteNavLink extends NavLink {
@@ -26,22 +27,6 @@ export interface SiteNavGroup {
   columns?: SiteNavColumn[];
 }
 
-/**
- * Resources the old app drawer carried that the landing list did not, by the Resources column
- * each belongs under: the two diagrams explain how it works, the rest are help.
- */
-const EXTRA_RESOURCES: Record<string, SiteNavLink[]> = {
-  'How it works': [
-    { label: 'How a payment works', href: '/stabledrop-payment-flow.html', isStatic: true },
-    { label: 'How liquid funding works', href: '/stabledrop-liquid-flow.html', isStatic: true },
-  ],
-  Help: [
-    { label: 'Savings calculator', href: '/merchant-savings-calculator' },
-    { label: 'Buy tokens', href: '/buy-token' },
-    { label: "What's wrong with payments", href: '/whats-wrong-with-payments' },
-  ],
-};
-
 export interface SiteNavOptions {
   /** Projects is behind a release flag (config.projectsLive). */
   projectsLive: boolean;
@@ -50,17 +35,17 @@ export interface SiteNavOptions {
 }
 
 export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): SiteNavGroup[] {
-  const here = (i: NavLink): SiteNavLink => ({ ...i, href: i.href.split(API_PLACEHOLDER).join(apiOrigin) });
+  const here = ({ static: isStatic, ...i }: NavLink): SiteNavLink => ({
+    ...i,
+    href: i.href.split(API_PLACEHOLDER).join(apiOrigin),
+    ...(isStatic ? { isStatic } : {}),
+  });
   return NAV_GROUPS.map((group: NavGroup) => {
     let items: SiteNavLink[] = group.items.map(here);
     let columns: SiteNavColumn[] | undefined = group.columns?.map((col: NavColumn) => ({ ...col, items: col.items.map(here) }));
-    if (group.label === 'Products' && !projectsLive) {
+    if (!projectsLive) {
       items = items.filter((i) => i.href !== '/projects');
       columns = columns?.map((col) => ({ ...col, items: col.items.filter((i) => i.href !== '/projects') }));
-    }
-    if (group.label === 'Resources') {
-      items = [...items, ...Object.values(EXTRA_RESOURCES).flat()];
-      columns = columns?.map((col) => ({ ...col, items: [...col.items, ...(EXTRA_RESOURCES[col.heading] ?? [])] }));
     }
     return { label: group.label, items, columns };
   });

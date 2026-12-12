@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FOOTER_LINKS } from './content';
+import { site } from '@/lib/content/site';
 import { lt } from './theme';
 import { openConsentSettings } from '@/lib/consent';
 
@@ -8,16 +8,17 @@ interface Props {
   brand: string;
 }
 
-/** The homepage's footer links, plus the legal pair the site footer carries. */
+/** The homepage's footer: its line and links are site/footer.json in conduit-ucpi/site-content. */
 export default function LandingFooter({ className = '', brand }: Props) {
+  const { line, links, cookieSettings } = site.footer.landing;
   return (
     <footer className={`border-t ${lt.border} ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <p className={`text-xs ${lt.muted}`}>
-          &copy; 2026 Conduit UCPI · {brand} · Protected payments on Base · Company No. 880319.
+          {line.split('{brand}').join(brand)}
         </p>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-          {FOOTER_LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
               {l.external || l.href.startsWith('mailto:') ? (
                 <a
@@ -40,7 +41,7 @@ export default function LandingFooter({ className = '', brand }: Props) {
               onClick={openConsentSettings}
               className={`${lt.muted} hover:text-[color:var(--lt-fg)] transition-colors`}
             >
-              Cookie settings
+              {cookieSettings}
             </button>
           </li>
         </ul>

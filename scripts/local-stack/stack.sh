@@ -178,6 +178,12 @@ mkdir -p "$STACK" out
 # CONTENT_PAGES=off, as a cherry release sets it: the server image carries no landing pages.
 build_server_image() {
   step "Server bundle (built on Linux, as the release builds it)"
+  # The site-wide files (content/site: homepage, FAQ, menu, footers) are in every build. content/
+  # is git-ignored, so the copy below does not carry it: the folder is mounted where the build
+  # looks for it instead, read-only.
+  scripts/fetch-content.sh || { [ -d "${CONTENT_DIR:-content}/site" ] && echo "Building with the content as it is on this machine."; } || die "no content to build with (npm run content)"
+  local site_content
+  site_content="$(cd "${CONTENT_DIR:-content}/site" && pwd)"
   rm -rf "$STACK/server"
   mkdir -p "$STACK/server"
   git ls-files -co --exclude-standard -z \
@@ -186,6 +192,7 @@ build_server_image() {
     | docker run --rm -i \
         -v "$PWD/.env.local:/env/.env.local:ro" \
         -v "$PWD/.git:/work/.git:ro" \
+        -v "$site_content:/work/content/site:ro" \
         -v "$PWD/$STACK/server:/out" \
         -v stabledrop-local-npm-cache:/root/.npm \
         -e NEXT_PUBLIC_API_BASE_URL= \

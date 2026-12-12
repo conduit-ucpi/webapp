@@ -97,7 +97,8 @@ jobs:
           ref: ${{ steps.plan.outputs.app_sha }}
           fetch-depth: 0
 
-      # Read as data and checked field by field (lib/content/landingPages.ts); never run.
+      # Read as data and checked field by field (lib/content/landingPages.ts for the pages,
+      # lib/content/siteContent.ts for the homepage, FAQ, menu and footers); never run.
       - name: The landing pages
         uses: actions/checkout@v4
         with:
@@ -212,8 +213,10 @@ jobs:
           git clone --quiet --filter=blob:none --no-checkout "$CONTENT_REPO" "$RUNNER_TEMP/content"
           cd "$RUNNER_TEMP/content"
           head=$(git rev-parse HEAD)
-          if [ "$(git rev-parse "$head:pages")" != "$(git rev-parse "$CONTENT_SHA:pages")" ] && [ "$ALLOW_OLDER" != "true" ]; then
-            echo "The pages at ${CONTENT_SHA:0:8} are no longer the latest (${head:0:8} has newer ones). Not publishing; approve the newer request, or run this by hand with allow_older for a rollback." >&2
+          # The site-wide files (site/) count with the pages; a commit from before they existed has none.
+          same() { [ "$(git rev-parse --verify --quiet "$head:$1" || true)" = "$(git rev-parse --verify --quiet "$CONTENT_SHA:$1" || true)" ]; }
+          if { ! same pages || ! same site; } && [ "$ALLOW_OLDER" != "true" ]; then
+            echo "The content at ${CONTENT_SHA:0:8} is no longer the latest (${head:0:8} has newer ones). Not publishing; approve the newer request, or run this by hand with allow_older for a rollback." >&2
             exit 1
           fi
 

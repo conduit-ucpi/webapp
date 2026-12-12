@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Fetches the landing pages into content/.
+# Fetches the content into content/: the landing pages (pages/) and the site-wide files (site/:
+# the homepage, FAQ, menu and footers).
 #
-# The pages are not in this repository: they live in conduit-ucpi/site-content, which people
+# They are not in this repository: they live in conduit-ucpi/site-content, which people
 # outside engineering can edit (CONTENT_REPO_PLAN.md). content/ is a checkout of it and is
 # git-ignored here. The release's static build does its own checkout (.github/workflows/build.yml).
 #

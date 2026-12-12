@@ -68,11 +68,15 @@ if [ -e "$content_dir/.git" ]; then
   # The pages themselves, apart from the rest of that repository: a change to its README is a new
   # commit with the same pages, and is not something to publish.
   pages_tree="$(git -C "$content_dir" rev-parse HEAD:pages)"
+  # The site-wide files likewise (site/: the homepage, FAQ, menu and footers). The content lane
+  # publishes when either folder on the site is not the one on the content repository's main.
+  site_tree="$(git -C "$content_dir" rev-parse HEAD:site)"
 else
   content_sha="unknown"
   pages_tree="unknown"
+  site_tree="unknown"
 fi
-printf '{"app":"%s","tag":"%s","content":"%s","pages":"%s"}\n' "$(git rev-parse HEAD)" "$NEXT_PUBLIC_GIT_TAG" "$content_sha" "$pages_tree" > out/version.json
+printf '{"app":"%s","tag":"%s","content":"%s","pages":"%s","site":"%s"}\n' "$(git rev-parse HEAD)" "$NEXT_PUBLIC_GIT_TAG" "$content_sha" "$pages_tree" "$site_tree" > out/version.json
 cat out/version.json
 
 # The settings this build was given, stored beside the site (scripts/static-site-image.sh) and

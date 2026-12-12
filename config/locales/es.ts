@@ -1,5 +1,6 @@
 import type { PageCatalogue } from '@conduit-ucpi/whitelabel-sdk';
 import type { pagesEn } from './en';
+import { site } from '@/lib/content/site';
 
 /**
  * Spanish (Latin American) for this deployment's own pages.
@@ -437,12 +438,13 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'nav.versionAria': 'Versión',
   'nav.client': 'Cliente',
   'nav.unknownVersion': 'desconocida',
-  'footer.copyright': '© {year} {company}. Pagos protegidos en {chain}. N.º de empresa 880319.',
-  'footer.genericChain': 'blockchain',
-  'footer.terms': 'Términos del servicio',
-  'footer.privacy': 'Política de privacidad',
-  'footer.cookieSettings': 'Configuración de cookies',
-  'footer.contact': 'Contacto',
+  // The app footer's words are site/footer.json in conduit-ucpi/site-content (lib/content/site.ts).
+  'footer.copyright': site.footer.app.es.copyright,
+  'footer.genericChain': site.footer.app.es.genericChain,
+  'footer.terms': site.footer.app.es.terms,
+  'footer.privacy': site.footer.app.es.privacy,
+  'footer.cookieSettings': site.footer.app.es.cookieSettings,
+  'footer.contact': site.footer.app.es.contact,
 
   // El botón de comentarios en cada página.
   'feedback.button': 'Comentarios',

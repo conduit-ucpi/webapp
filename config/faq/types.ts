@@ -1,5 +1,7 @@
 /**
- * The /faq page's words, one file per language (en.ts, es.ts). The page renders whichever the
+ * The /faq page's words, one file per language. They are not in this repository: site/faq.en.json
+ * and site/faq.es.json in conduit-ucpi/site-content, checked by lib/content/siteContent.ts and
+ * handed on by en.ts and es.ts here. The page renders whichever the
  * active locale picks, and its FAQPage structured data is built from the same text, so what search
  * engines read is always what the visitor sees.
  *

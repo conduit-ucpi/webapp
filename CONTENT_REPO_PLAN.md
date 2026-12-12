@@ -4,7 +4,7 @@
 the engineering team can edit, without being able to affect the app, a signed-in user's session or
 anything a user is asked to sign.
 
-**Status (3 Dec 2026):**
+**Status (12 Dec 2026):**
 
 | Step | State |
 |---|---|
@@ -13,7 +13,7 @@ anything a user is asked to sign.
 | 2. Move the files to their own repo | Released: cherry-v39.03.7 / cloudflareRelease-v39.03.7 |
 | 3. Content gets its own publish lane | Live since 2 Dec 2026; publishes with no approval. Timed by a Cloudflare Worker since 3 Dec |
 | 4. The editing screen | Not started |
-| 5. Widen it | Not started |
+| 5. Widen it | Homepage, FAQ, menu and footers: built 12 Dec 2026, not yet released |
 
 **The requirement that shapes the order:** staff must be able to release a content change without
 a server build. So the server has to stop carrying the content before the content moves out.
@@ -82,6 +82,7 @@ production alike.
   script leaves them out. `__tests__/pages/content-route.test.ts` holds it to reading no file.
 - So a content change never needs a server build, and the server build will not depend on the
   content repo once the files move there.
+  (Step 5 changed this for the site-wide files: see there.)
 - Visible effect: the boxes' own copies of the landing pages go. `api.conduit-ucpi.com/pricing`
   and `test.conduit-ucpi.com/pricing` answer 404, as do the other landing pages there. Nobody is
   meant to read the site from a box; `stabledrop.me` is the site. App pages and the API on both
@@ -110,7 +111,7 @@ checkout of that one.
 - **The static build** (`build-static`) checks it out into `content/`, runs the content checks
   (`npm run check-content`) and then builds. A failing check stops the release before the box
   deploy. The job logs the content commit it built from.
-- **The server build** never fetches it (step 1a).
+- **The server build** never fetched it (step 1a). Since step 5 it does, for the `site/` files only.
 - **Developers** run `npm run content` once (`scripts/fetch-content.sh`); the local stack does it
   for them. `CONTENT_DIR` points the loader, the sitemap and the tests at a checkout elsewhere.
 - **The content repo checks its own pull requests**: a workflow there checks out this repo's
@@ -207,9 +208,44 @@ content repo's branch rules allow onto its main branch is what reaches the site.
 
 ## Step 5: widen it
 
-- FAQ (`config/faq`), then homepage copy, menu labels and footer links, the same way.
+Done ahead of step 4 (12 Dec 2026): the homepage, the FAQ, the menu and the footers.
+
+- They are five files in the content repo's `site/` folder, beside `pages/`: `home.json`,
+  `faq.en.json`, `faq.es.json`, `menu.json` and `footer.json`. English and Spanish both moved.
+- `lib/content/siteContent.ts` holds each to an exact shape with the landing pages' own checks
+  (`lib/content/checker.ts`): no unknown field, every link a `/path`, `https://` or `mailto:`.
+  A menu link alone may start with `{api}`, for the API's own host.
+- **They are bundled, not handed to a page as props.** The menu and footers are on every page
+  and the FAQ picks its language in the browser. `scripts/sync-site-content.js` copies the files
+  into `lib/content/site-data/` (git-ignored) before every dev server, build, type-check and
+  test run (npm `pre` scripts), and `lib/content/site.ts` checks them where they are bundled, so
+  a wrong file stops the build.
+- **The server build reads the content repo for these** (decided 12 Dec 2026). This reverses
+  step 1a's rule for the `site/` files only: every page a server image makes draws the menu and
+  a footer, and the test site is server-only. The landing pages are still left out
+  (`CONTENT_PAGES=off`). What keeps outside-editable input safe in a job that holds production
+  secrets is that nothing from the content repo is run and every field is checked; the
+  separate-jobs argument no longer applies to that job.
+- **A box carries them as they were when it was built.** stabledrop.me picks a change up within
+  minutes through the content lane; `test.conduit-ucpi.com` and the API host at their next
+  release.
+- **The content lane watches both folders.** `/version.json` names the `site` folder as well as
+  `pages`, and the watcher, the publish's "still the latest?" check and the Cloudflare timer
+  compare both. An app released before this names no `site` folder, and a change to those
+  files is then nothing to publish.
+- The app keeps what is code: addresses, the signed-in account links, the "Try" menu's choices,
+  and the three action labels in the bar (`nav.try`, `nav.pay`, `nav.requestPayment`).
 - Stays in this repo: interactive pages (savings calculator, demos), anything signed in, and the
   terms, privacy and dispute policies, which are legal text and keep the stricter gate.
+
+Releasing it, in this order:
+
+1. Merge the content repo's change (the `site/` files, and its check running
+   `npm run check-content`). The live app ignores the folder.
+2. Release the app: cherry, then Cloudflare.
+3. Deploy the timer: `cd infra/content-watch-cron && node check.mjs && npx wrangler deploy`.
+   Until then a change to `site/` alone is not noticed by the timer; a page change still is,
+   and carries the newest `site/` files with it.
 
 ## Decisions
 

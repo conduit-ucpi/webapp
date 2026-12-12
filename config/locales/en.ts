@@ -1,3 +1,5 @@
+import { site } from '@/lib/content/site';
+
 /**
  * Copy owned by this deployment's own pages, in the source language.
  *
@@ -438,12 +440,13 @@ export const pagesEn = {
   'nav.versionAria': 'Version',
   'nav.client': 'Client',
   'nav.unknownVersion': 'unknown',
-  'footer.copyright': '© {year} {company}. Protected payments on {chain}. Company No. 880319.',
-  'footer.genericChain': 'blockchain',
-  'footer.terms': 'Terms of Service',
-  'footer.privacy': 'Privacy Policy',
-  'footer.cookieSettings': 'Cookie settings',
-  'footer.contact': 'Contact',
+  // The app footer's words are site/footer.json in conduit-ucpi/site-content (lib/content/site.ts).
+  'footer.copyright': site.footer.app.en.copyright,
+  'footer.genericChain': site.footer.app.en.genericChain,
+  'footer.terms': site.footer.app.en.terms,
+  'footer.privacy': site.footer.app.en.privacy,
+  'footer.cookieSettings': site.footer.app.en.cookieSettings,
+  'footer.contact': site.footer.app.en.contact,
 
   // The feedback button on every page.
   'feedback.button': 'Feedback',

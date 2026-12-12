@@ -12,7 +12,7 @@ import { isr } from '@/utils/isr';
 // ---------------------------------------------------------------------------
 
 /**
- * The words live in config/faq/<locale>.ts and the sections in components/faq/FaqSections (shared
+ * The words live in conduit-ucpi/site-content (site/faq.<locale>.json, through config/faq) and the sections in components/faq/FaqSections (shared
  * with /plugin); this file is the page around them. The locale is the one every page resolves
  * (?lang=, then the brand's own locale, then the browser): a Spanish-language brand gets Spanish.
  */

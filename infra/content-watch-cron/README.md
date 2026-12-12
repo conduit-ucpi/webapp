@@ -1,7 +1,8 @@
 # Content watch timer (Cloudflare Worker)
 
-Starts the app repository's **Content watch** workflow whenever the pages on stabledrop.me are not
-the pages on the content repository's main branch. Runs every ten minutes.
+Starts the app repository's **Content watch** workflow whenever the pages or the site-wide files
+(homepage, FAQ, menu, footers) on stabledrop.me are not those on the content repository's main
+branch. Runs every ten minutes.
 
 It exists because GitHub never ran that workflow's own schedule (see the comment at the top of
 `src/index.js`, and step 3 of `CONTENT_REPO_PLAN.md`).
@@ -10,7 +11,7 @@ It exists because GitHub never ran that workflow's own schedule (see the comment
 
 Cloudflare dashboard → Workers & Pages → `stabledrop-content-watch` → Logs. Every run logs one line:
 
-- `up to date (pages 540601e5)`: nothing to do;
+- `up to date (pages 540601e5, site 1c2d3e4f)`: nothing to do;
 - `started the watcher: site has pages …, content repository has …`;
 - `FAILED to start the watcher (…)`: the token has expired or lost its permission.
 

@@ -1,6 +1,15 @@
+import { site } from '@/lib/content/site';
+import { API_PLACEHOLDER as SITE_API_PLACEHOLDER } from '@/lib/content/siteContent';
+
 /**
  * Everything the homepage says and links to, in one place.
  * __tests__/pages/landing-test.test.tsx checks the page against this inventory.
+ *
+ * ⚠️ THE HOMEPAGE'S WORDS, THE MENU AND THE FOOTER LINKS ARE NOT WRITTEN HERE. They are files in
+ *    conduit-ucpi/site-content (site/home.json, site/menu.json, site/footer.json), read through
+ *    lib/content/site.ts, so that changing them is a content change and not an app release.
+ *    What is left here is what the code needs by name: addresses, the product's name, and the
+ *    sections older pages still draw.
  */
 
 export const DEMO_SELLER = '0x4f118f99a4e8bb384061bcfe081e3bbdec28482d';
@@ -11,7 +20,7 @@ export const SOURCE_URL = 'https://github.com/conduit-ucpi/contracts';
  * Where a code sample names the API host. ⚠️ NO HOST IS WRITTEN HERE: EmbedExamples fills it with
  * this environment's (useApiOrigin), so test's homepage shows test's API.
  */
-export const API_PLACEHOLDER = '{api}';
+export const API_PLACEHOLDER = SITE_API_PLACEHOLDER;
 export const MCP_PATH = '/api/ap2/mcp';
 export const WORDPRESS_PLUGIN_URL = 'https://wordpress.org/plugins/usdc-payments-with-buyer-protection/';
 export const CONTACT_EMAIL = 'info@stabledrop.me';
@@ -25,7 +34,7 @@ export const MAKE_PAYMENT_HREF = '/pay';
 
 /** The homepage's way in: a menu (components/layout/TryMenu) whose choices go where lib/tryChoices says: mostly the dashboard. */
 export const PRODUCT_NAME = 'Stabledrop';
-export const TRY_LABEL = `Try ${PRODUCT_NAME}`;
+export const TRY_LABEL = site.home.tryLabel;
 
 /**
  * The demo shop (public/checkout-example.html): a made-up sneaker store whose Pay button opens
@@ -38,6 +47,8 @@ export interface NavLink {
   href: string;
   description?: string;
   external?: boolean;
+  /** A page served from /public: a full page load, not client-side routing. */
+  static?: boolean;
 }
 
 /** One headed column of a wide menu panel. The heading links to the section's own page. */
@@ -79,167 +90,10 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
  *    a column that has a page of its own is headed with that page's name. A column with no page
  *    ("Integrations" has one, "Help" does not) is a plain label. __tests__ holds both.
  */
-export const NAV_GROUPS: NavGroup[] = [
-  columned('Products', [
-    {
-      heading: 'Pay and get paid',
-      items: [
-        { label: 'Request payment', href: '/create', description: 'Ask to be paid, protected until the payout date' },
-        { label: 'Make payment', href: MAKE_PAYMENT_HREF, description: 'Pay someone, by email, with the right to dispute' },
-        { label: 'Sell an item', href: '/sell', description: 'A link a buyer can pay, protected for both of you' },
-        { label: 'Projects', href: '/projects', description: 'Protected milestone payments for multi-party work' },
-      ],
-    },
-    {
-      heading: 'Sell on your site',
-      href: '/plugins',
-      items: [
-        { label: 'Checkout button', href: '/integrate' },
-        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
-        { label: 'Shopify', href: '/shopify/install-button' },
-        { label: 'Whitelabel', href: '/white-label' },
-      ],
-    },
-    {
-      heading: 'For apps and agents',
-      items: [
-        { label: 'Payments API', href: '/for/developers/payments-api' },
-        { label: 'MCP payments', href: '/for/ai-agents/mcp-payments' },
-      ],
-    },
-    {
-      heading: 'Liquidity',
-      items: [
-        { label: 'Liquidity marketplace', href: '/liquidity', description: 'Buy locked payments early, at a discount' },
-        { label: 'Early payment', href: '/early-payment-offer', description: 'Sell a protected invoice for cash today' },
-      ],
-    },
-  ]),
-  columned('Solutions', [
-    {
-      heading: 'For merchants',
-      href: '/for/merchants',
-      items: [
-        { label: 'Stablecoin checkout', href: '/for/merchants/stablecoin-checkout' },
-        { label: 'USDC checkout', href: '/for/merchants/usdc-checkout' },
-        { label: 'Stop chargebacks', href: '/for/merchants/stop-chargebacks' },
-        { label: 'No account freezes', href: '/for/merchants/no-account-freezes' },
-        { label: 'High-risk payments', href: '/for/merchants/high-risk-payments' },
-      ],
-    },
-    {
-      heading: 'For freelancers',
-      href: '/for/freelancers',
-      items: [
-        { label: 'Milestone payments', href: '/for/freelancers/milestone-payments' },
-        { label: 'International payouts', href: '/for/freelancers/international-payouts' },
-        { label: 'Crypto invoice', href: '/for/freelancers/crypto-invoice' },
-      ],
-    },
-    {
-      heading: 'For private deals',
-      href: '/for/p2p',
-      items: [
-        { label: 'OTC and Telegram deals', href: '/for/p2p/otc-and-telegram-deals' },
-        { label: 'Game accounts', href: '/for/p2p/game-accounts' },
-        { label: 'Social media accounts', href: '/for/p2p/social-media-accounts' },
-        { label: 'Domains and websites', href: '/for/p2p/domains-and-websites' },
-      ],
-    },
-    {
-      heading: 'For business',
-      href: '/for/b2b',
-      items: [
-        { label: 'Supplier payments', href: '/for/b2b/supplier-payments' },
-        { label: 'Early invoice settlement', href: '/for/b2b/early-invoice-settlement' },
-      ],
-    },
-    {
-      heading: 'For AI agents',
-      href: '/for/ai-agents',
-      items: [
-        { label: 'MCP payments', href: '/for/ai-agents/mcp-payments' },
-        { label: 'x402 refunds', href: '/for/ai-agents/x402-refunds' },
-        { label: 'x402 vs AP2', href: '/for/ai-agents/x402-vs-ap2' },
-        { label: 'AP2 protocol', href: '/for/ai-agents/ap2-protocol' },
-        { label: 'Agent payment disputes', href: '/for/ai-agents/agent-payment-disputes' },
-      ],
-    },
-  ]),
-  columned('Developers', [
-    {
-      heading: 'For developers',
-      href: '/for/developers',
-      items: [
-        { label: 'Payments API', href: '/for/developers/payments-api' },
-        { label: 'Marketplace payments', href: '/for/developers/marketplace-payments' },
-      ],
-    },
-    {
-      heading: 'Integrations',
-      href: '/plugins',
-      items: [
-        { label: 'Any website (JavaScript)', href: '/integrate' },
-        { label: 'WordPress plugin', href: WORDPRESS_PLUGIN_URL, external: true },
-        { label: 'Shopify', href: '/shopify/install-button' },
-      ],
-    },
-    {
-      heading: 'Reference',
-      items: [
-        { label: 'API reference', href: `${API_PLACEHOLDER}/api/ap2/settle/doc`, external: true },
-        { label: 'Open source', href: SOURCE_URL, external: true },
-      ],
-    },
-  ]),
-  columned('Resources', [
-    {
-      heading: 'How it works',
-      href: '/how-it-works',
-      items: [
-        { label: 'Buyer protection', href: '/how-it-works/buyer-protection' },
-        { label: 'Dispute resolution', href: '/how-it-works/dispute-resolution' },
-        { label: 'Pay by email, gasless', href: '/how-it-works/pay-by-email-and-gasless' },
-      ],
-    },
-    {
-      heading: 'Compare',
-      href: '/compare',
-      items: [
-        { label: 'Escrow.com', href: '/compare/escrow-com' },
-        { label: 'Crypto escrow', href: '/compare/crypto-escrow' },
-        { label: 'USDC escrow', href: '/compare/usdc-escrow' },
-        { label: 'USDT escrow', href: '/compare/usdt-escrow' },
-        { label: 'Stripe for high-risk', href: '/compare/stripe-for-high-risk' },
-        { label: 'Direct crypto transfers', href: '/compare/direct-crypto-transfers' },
-      ],
-    },
-    {
-      heading: 'Guides',
-      href: '/guides',
-      items: [
-        { label: 'Stablecoin payments', href: '/guides/stablecoin-payments' },
-        { label: 'Can stablecoin payments be reversed?', href: '/guides/can-stablecoin-payments-be-reversed' },
-        { label: 'Can you chargeback crypto?', href: '/guides/can-you-chargeback-crypto' },
-        { label: 'USDC vs USDT', href: '/guides/usdc-vs-usdt' },
-        { label: 'How to send USDC', href: '/guides/how-to-send-usdc' },
-        { label: 'Glossary', href: '/guides/glossary' },
-      ],
-    },
-    {
-      heading: 'Help',
-      items: [
-        { label: 'FAQ', href: '/faq' },
-        { label: 'Security', href: '/security' },
-        { label: 'Dispute policy', href: '/dispute-policy' },
-        { label: 'Demos', href: '/demos' },
-      ],
-    },
-  ]),
-];
+export const NAV_GROUPS: NavGroup[] = site.menu.groups.map((group) => columned(group.label, group.columns));
 
 /** The pricing page (content/pages/pricing.json). It used to be a section of the homepage. */
-export const NAV_PRICING: NavLink = { label: 'Pricing', href: '/pricing' };
+export const NAV_PRICING: NavLink = site.menu.pricing;
 
 export const PROOF_POINTS = ['1% flat fee', 'No vetting', 'Put a checkout on your site in 10 minutes'] as const;
 
@@ -466,22 +320,13 @@ ${API_PLACEHOLDER}${MCP_PATH}?code=<your access code>`,
   },
 ];
 
-export const FOOTER_LINKS: NavLink[] = [
-  { label: 'Open source', href: SOURCE_URL, external: true },
-  { label: 'How it works', href: '/how-it-works' },
-  { label: 'FAQ', href: '/faq' },
-  { label: 'Integrations', href: '/plugins' },
-  { label: 'API & MCP', href: '/plugins#mcp' },
-  { label: 'Terms of Service', href: '/terms-of-service' },
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-];
+/** The homepage footer's links (site/footer.json). */
+export const FOOTER_LINKS: NavLink[] = site.footer.landing.links;
 
 export const SEO_TITLE = 'Stabledrop - Stablecoin Payments with Buyer Protection';
 export const SEO_DESCRIPTION =
   'Stablecoin checkout with buyer protection. No chargebacks, no floats, no freezes, no vetting. 1% flat fee. Put a checkout on your site in 10 minutes. Gas-free transactions. Open source payment contracts on Base.';
-export const SEO_KEYWORDS =
-  'open source escrow, crypto escrow, blockchain escrow, USDC escrow, secure crypto payments, buyer protection, smart contract escrow, Base network escrow, MCP server, AI agent payments, agentic payments';
+export const SEO_KEYWORDS = site.home.seo.keywords;
 
 /** What actually happens when something goes wrong — the question every buyer asks first. */
 export const DISPUTE_FLOW = [
@@ -503,22 +348,10 @@ export const WHY_STABLECOINS = [
  * "Who it's for" on the homepage: one card per hub (content/pages), named as the menu and
  * the hub's own breadcrumb name it. A test holds the names together.
  */
-export const HOME_AUDIENCES: ReadonlyArray<{ label: string; href: string; text: string }> = [
-  { label: 'For merchants', href: '/for/merchants', text: 'Take stablecoin payments on your store. No application, no reserve, no chargebacks.' },
-  { label: 'For freelancers', href: '/for/freelancers', text: "See the client's money committed before you start, and get paid on the agreed date." },
-  { label: 'For private deals', href: '/for/p2p', text: 'Buy from or sell to someone you have never met, without either of you going first.' },
-  { label: 'For business', href: '/for/b2b', text: 'Pay a supplier or bill a customer across borders, with the payment held until the date.' },
-  { label: 'For AI agents', href: '/for/ai-agents', text: 'Let an agent pay for you, and keep the right to dispute what it bought.' },
-  { label: 'For developers', href: '/for/developers', text: 'A checkout script, a payments API and an MCP server. Your product never holds the funds.' },
-];
+export const HOME_AUDIENCES: ReadonlyArray<{ label: string; href: string; text: string }> = site.home.audiences.items;
 
 /** "Why it's different" on the homepage: four facts, each with the page that backs it up. */
-export const HOME_REASONS: ReadonlyArray<{ title: string; text: string; href: string; link: string }> = [
-  { title: 'Nobody holds the money', text: 'Funds sit in a public contract that can pay the buyer or the seller and no one else.', href: '/security', link: 'How it is secured' },
-  { title: 'The buyer is protected', text: 'Until the payout date the buyer can dispute, which freezes the funds where they are.', href: '/how-it-works/buyer-protection', link: 'How buyer protection works' },
-  { title: 'The seller cannot be charged back', text: 'Once the payout date passes, the payment is final. There is no chargeback and no fee for a dispute.', href: '/for/merchants/stop-chargebacks', link: 'Payments with no chargebacks' },
-  { title: 'No single person decides', text: 'A frozen payment moves when any two of the buyer, the seller and the Third Voter agree a split.', href: '/how-it-works/dispute-resolution', link: 'How disputes are resolved' },
-];
+export const HOME_REASONS: ReadonlyArray<{ title: string; text: string; href: string; link: string }> = site.home.why.reasons;
 
 export const FAQ_SHORT = [
   { q: 'Do I need a wallet or any crypto?', a: 'No. Sign in with Google or email and a wallet is created for you. Gas is covered, so you never need ETH.' },

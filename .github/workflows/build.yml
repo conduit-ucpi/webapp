@@ -96,6 +96,20 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # The homepage, the FAQ, the menu and the footers are files in conduit-ucpi/site-content
+      # (site/), and every page this build makes draws the menu and a footer, so this build
+      # reads them (decided 12 Dec 2026; CONTENT_REPO_PLAN.md, step 5). The repository is public,
+      # so this needs no token. Nothing in it is ever run: scripts/sync-site-content.js copies
+      # site/*.json and lib/content/siteContent.ts checks each field by field, failing the build.
+      # The landing pages (pages/) are still left out of every server image: CONTENT_PAGES below.
+      - name: Fetch the site-wide content
+        if: steps.image.outputs.exists != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: conduit-ucpi/site-content
+          path: content
+          persist-credentials: false
+
       # Build step for test and production
       - name: Setup Node.js and build
         if: steps.image.outputs.exists != 'true'
@@ -180,8 +194,10 @@ jobs:
           COINBASE_API_KEY_ID: ${{ secrets.COINBASE_API_KEY_ID }}
           COINBASE_API_KEY_SECRET: ${{ secrets.COINBASE_API_KEY_SECRET }}
           # The landing pages (content/pages) belong to the static site. Every server image is
-          # built without them: nobody is meant to read the site from a box, and a content change
-          # must never need a server build (CONTENT_REPO_PLAN.md). That includes the test box, so
+          # built without them: nobody is meant to read the site from a box, and a change to a
+          # landing page must never need a server build (CONTENT_REPO_PLAN.md). The site-wide
+          # files (content/site) ARE built in, as they were at build time: a box's menu changes
+          # at its next release, stabledrop.me's within minutes. That includes the test box, so
           # test.conduit-ucpi.com has the app's pages and the API but answers 404 for /pricing and
           # the rest. The static build is checked before a release with `npm run local:up`
           # (docs/LOCAL_STACK.md).
@@ -209,11 +225,12 @@ jobs:
   # cloudflareRelease-* tag on the same commit deploys exactly that and builds nothing.
   #
   # ⚠️ A JOB OF ITS OWN, AND IT NAMES NO SECRET. The static site is public files built from public
-  #    settings, and it is the build that will read the content repository, which people outside
+  #    settings, and it is the build that publishes the content repository, which people outside
   #    engineering can write to (CONTENT_REPO_PLAN.md). The server build beside it is handed
-  #    production secrets. Keeping the two in separate jobs is what keeps outside-editable input
-  #    and those secrets apart: a job only receives the secrets its own steps name. Do not add a
-  #    `secrets.` reference here other than the registry login.
+  #    production secrets. Do not add a `secrets.` reference here other than the registry login.
+  #    Since 12 Dec 2026 the server build reads that repository too, for the site-wide files
+  #    only and as checked data (see "Fetch the site-wide content" above), so the separation no
+  #    longer keeps outside-editable input out of that job: the field-by-field check does.
   #
   # ⚠️ THE BOX DEPLOY WAITS FOR IT (`needs:` on deploy). It is the only way a client reaches
   #    Cloudflare, so a cherry release that could not make one must say so before it has changed
@@ -264,7 +281,8 @@ jobs:
       # The landing pages live in conduit-ucpi/site-content, which people outside engineering can
       # edit. It is public, so this needs no token of its own. What comes from it is read as data
       # and checked field by field (lib/content/landingPages.ts); nothing in it is ever run.
-      # The server build never fetches it: server images carry no landing pages.
+      # Its site/ folder (homepage, FAQ, menu, footers) is checked the same way
+      # (lib/content/siteContent.ts) and is in every build; its pages/ only in this one.
       - name: Fetch the landing pages
         if: steps.static_site.outputs.exists == 'false'
         uses: actions/checkout@v4
@@ -295,7 +313,7 @@ jobs:
           NEXT_PUBLIC_ESCROW_FACTORY_ADDRESS: ${{ vars.CONTRACT_FACTORY_ADDRESS }}
         run: |
           set -euo pipefail
-          echo "Landing pages: conduit-ucpi/site-content at $(git -C content rev-parse --short HEAD)"
+          echo "Content: conduit-ucpi/site-content at $(git -C content rev-parse --short HEAD)"
           # ⚠️ FAILS THE RELEASE. The content checks (dead links, copied pages, house wording) run
           #    against the pages this build is about to publish, whatever passed in their own repo.
           npm ci --legacy-peer-deps

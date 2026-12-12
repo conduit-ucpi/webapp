@@ -28,13 +28,16 @@ A Next.js web application for creating and managing time-delayed escrow contract
    # Edit .env.local with your configuration (see Configuration section)
    ```
 
-3. **Fetch the landing pages**
+3. **Fetch the content**
    ```bash
    npm run content
    ```
-   The words on the content pages (`/pricing`, `/for/…`, `/guides/…`) are not in this repo. They
-   live in [conduit-ucpi/site-content](https://github.com/conduit-ucpi/site-content) and are
-   checked out into `content/`, which git ignores here. See `CONTENT_REPO_PLAN.md`.
+   The words on the content pages (`/pricing`, `/for/…`, `/guides/…`), the homepage, the FAQ,
+   the menu and the footers are not in this repo. They live in
+   [conduit-ucpi/site-content](https://github.com/conduit-ucpi/site-content) and are checked out
+   into `content/`, which git ignores here. Nothing runs without them: the dev server, the build,
+   the type-check and the tests each copy the site-wide files into place first
+   (`scripts/sync-site-content.js`). See `CONTENT_REPO_PLAN.md`.
 
 4. **Start Development Server**
    ```bash
@@ -281,8 +284,8 @@ npm run lint             # ESLint
 npm run build            # Production build
 npm start                # Start production server
 
-# The landing pages (conduit-ucpi/site-content, checked out into content/)
-npm run content          # fetch them, or bring the checkout up to date
+# The content: landing pages, homepage, FAQ, menu and footers (conduit-ucpi/site-content, checked out into content/)
+npm run content          # fetch it, or bring the checkout up to date
 npm run check-content    # the checks a content change has to pass
 # CONTENT_DIR=../site-content <command> reads a checkout kept somewhere else
 

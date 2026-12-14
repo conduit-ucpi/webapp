@@ -1,4 +1,5 @@
-import Link from 'next/link';
+// A link that stays in Spanish on a Spanish page (/es/...).
+import { SiteLink as Link } from '@/components/i18n/PageAddress';
 import Fade from '@/components/ui/Fade';
 import EscrowTimeline from '@/components/landing-test/EscrowTimeline';
 import { lt } from '@/components/landing-test/theme';

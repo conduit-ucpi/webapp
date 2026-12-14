@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { usePageAddress } from '@/components/i18n/PageAddress';
 
 interface SEOProps {
   title?: string;
@@ -24,8 +25,14 @@ export default function SEO({
   const baseUrl = 'https://stabledrop.me';
   // With the trailing slash: the static export serves /faq/ and redirects /faq to it, and the
   // canonical should name the address that answers (as public/sitemap.xml does).
-  const path = (canonical ?? '/').replace(/\/?$/, '/');
+  const slashed = (address: string) => address.replace(/\/?$/, '/');
+  // A page with an address in each language (lib/content/addresses.ts) is canonical at the
+  // address being shown, and names both: without the pair a search engine takes the Spanish page
+  // for a copy of the English one, or shows a Spanish searcher the English.
+  const address = usePageAddress();
+  const path = slashed(address ? address.alternate[address.locale] : canonical ?? '/');
   const fullCanonical = `${baseUrl}${path}`;
+  const spanish = address?.locale === 'es';
 
   return (
     <Head children={
@@ -38,6 +45,15 @@ export default function SEO({
 
       {/* Canonical URL */}
       <link rel="canonical" href={fullCanonical} />
+      {address && (
+        <>
+          <link rel="alternate" hrefLang="en" href={`${baseUrl}${slashed(address.alternate.en)}`} />
+          <link rel="alternate" hrefLang="es" href={`${baseUrl}${slashed(address.alternate.es)}`} />
+          <link rel="alternate" hrefLang="x-default" href={`${baseUrl}${slashed(address.alternate.en)}`} />
+          {/* es_419: Latin American Spanish, which is what ours is. */}
+          <meta property="og:locale" content={spanish ? 'es_419' : 'en_US'} />
+        </>
+      )}
 
       {/* Robots */}
       {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -58,7 +74,7 @@ export default function SEO({
       <meta property="twitter:image" content={`${baseUrl}${ogImage}`} />
 
       {/* Additional SEO tags */}
-      <meta name="language" content="English" />
+      <meta name="language" content={spanish ? 'Spanish' : 'English'} />
       <meta name="revisit-after" content="7 days" />
       <meta name="author" content="Conduit UCPI" />
 

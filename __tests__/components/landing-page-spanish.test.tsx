@@ -116,7 +116,7 @@ describe('the route and the sitemap', () => {
     expect('es' in without.props).toBe(false);
   });
 
-  it('lists a page once in the sitemap, not again for its Spanish', () => {
+  it('reads name.es.json in the sitemap script as a page\'s Spanish, never as a page at /name.es', () => {
     const script = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'generate-sitemap.js'), 'utf8');
     expect(script).toContain(".es.json");
   });

@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import Link from 'next/link';
+import { SiteLink as Link, usePageAddress, useSiteHref } from '@/components/i18n/PageAddress';
 import SEO from '@/components/SEO';
 import Fade from '@/components/ui/Fade';
 import { parseBlocks } from '@/components/dispute-rules/RulesMarkdown';
@@ -20,9 +20,10 @@ import type { LandingPage, LandingTable, RelatedPage } from '@/lib/content/types
  * It is handed its page, and the headings of the pages it points to, by pages/[...slug].tsx. It
  * must not import the content itself: that would put every page's words in every page's bundle.
  *
- * A page that has Spanish (name.es.json) is handed that too, as `es`, and draws it for a visitor
- * reading Spanish. The HTML as served is English: the language is known only in the browser, so a
- * search engine reads the English page at this address.
+ * A page's Spanish (name.es.json) has an address of its own, /es/<path> (pages/es/[...slug].tsx),
+ * where this template is handed the Spanish words as `page` and its links stay in Spanish
+ * (SiteLink). At the English address `es` is still handed over, for a partner brand that names
+ * Spanish as its language: everyone else reads English there.
  */
 
 const BASE_URL = 'https://stabledrop.me';
@@ -75,8 +76,8 @@ function Table({ table }: { table: LandingTable }) {
 }
 
 /** What a search engine is told about the page: the article, its trail and its questions. */
-export function landingStructuredData(page: LandingPage) {
-  const url = `${BASE_URL}${page.path}/`;
+export function landingStructuredData(page: LandingPage, href: (path: string) => string = (path) => path, language?: string) {
+  const url = `${BASE_URL}${href(page.path)}/`;
   return [
     {
       '@context': 'https://schema.org',
@@ -84,6 +85,7 @@ export function landingStructuredData(page: LandingPage) {
       headline: page.heading,
       description: page.seo.description,
       dateModified: page.updated,
+      ...(language ? { inLanguage: language } : {}),
       mainEntityOfPage: url,
       author: { '@type': 'Organization', name: 'Stabledrop', url: BASE_URL },
       publisher: { '@type': 'Organization', name: 'Stabledrop', url: BASE_URL },
@@ -95,7 +97,7 @@ export function landingStructuredData(page: LandingPage) {
         '@type': 'ListItem',
         position: i + 1,
         name: crumb.label,
-        item: `${BASE_URL}${crumb.href.replace(/\/?$/, '/')}`,
+        item: `${BASE_URL}${href(crumb.href).replace(/\/?$/, '/')}`,
       })),
     },
     {
@@ -119,6 +121,8 @@ export interface LandingPageProps {
 
 export default function LandingPageView({ page: english, related: englishRelated, es }: LandingPageProps) {
   const t = usePageT();
+  const href = useSiteHref();
+  const address = usePageAddress();
   const spanish = usePageLocale() === 'es' && es;
   const page = spanish ? spanish.page : english;
   const related = spanish ? spanish.related : englishRelated;
@@ -133,7 +137,7 @@ export default function LandingPageView({ page: english, related: englishRelated
         keywords={page.seo.keywords}
         canonical={page.path}
         ogType="article"
-        structuredData={landingStructuredData(page)}
+        structuredData={landingStructuredData(page, href, address?.locale)}
       />
       <Head>
         <link

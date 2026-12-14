@@ -221,8 +221,13 @@ Done ahead of step 4 (12 Dec 2026): the homepage, the FAQ, the menu and the foot
 - **The landing pages gained Spanish the same day**: `name.es.json` beside `name.json`, read by
   `loadSpanishLandingPages` and handed to the page as `es`. It is not a page of its own (no
   address, not in the sitemap), and the HTML as served is English: the language is only known in
-  the browser, so search engines see English. Spanish at its own addresses (`/es/...`) would be
-  the next step if Spanish search traffic matters. `__tests__/config/landingPagesSpanish.test.ts`
+  the browser, so search engines saw English at that address.
+- **Spanish got addresses of its own the next day (15 Dec 2026)**: `/es`, `/es/faq` and
+  `/es/<landing page>` (`pages/es/`), Spanish in the HTML as served. A page with both addresses
+  is in the language of its address and no longer follows the browser there; each names the
+  other (`hreflang`, `components/SEO.tsx`), the sitemap lists both, the header has a link across
+  and offers Spanish to a Spanish browser on the English page. It does not redirect. Rules and
+  reasons: `lib/content/addresses.ts`. Only Spanish that is fit to show has an address. `__tests__/config/landingPagesSpanish.test.ts`
   prints a warning for Spanish that is missing, behind its English or not in our words. It never
   fails a build (owner's decision, 14 Dec 2026): until the Spanish is put right, that page is
   shown in English. Nothing translates automatically and no build holds an API key: a

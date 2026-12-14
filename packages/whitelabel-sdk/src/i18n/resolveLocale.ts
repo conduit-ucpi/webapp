@@ -2,8 +2,12 @@
  * Choosing which language to render.
  *
  * Client-side by necessity: Next's built-in i18n routing needs a server, and
- * the frontend is a static export. So there are no /es/ URLs — the locale is
+ * the frontend is a static export. So for a page with one address the locale is
  * resolved in the browser and the catalogue is swapped.
+ *
+ * A page can instead have an address per language, built by hand (the app's
+ * pages/es/): it tells I18nProvider which it is (pageLocale), and this
+ * resolution then never moves a Spanish address off Spanish.
  *
  * Precedence: an explicit ?lang=, then the brand's own locale, then the
  * visitor's browser, then English.
@@ -22,7 +26,7 @@ export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALE_QUERY_KEYS = ['lang', 'locale'] as const;
 
-export type LocaleSource = 'query' | 'brand' | 'navigator' | 'default';
+export type LocaleSource = 'page' | 'query' | 'brand' | 'navigator' | 'default';
 
 export interface LocaleResolution {
   locale: Locale;

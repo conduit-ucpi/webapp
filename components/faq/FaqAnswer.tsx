@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import Link from 'next/link';
+// A link that stays in Spanish on a Spanish page (/es/...).
+import { SiteLink as Link } from '@/components/i18n/PageAddress';
 import { parseBlocks, renderInline } from '@/components/dispute-rules/RulesMarkdown';
 import type { FaqContent } from '@/config/faq/types';
 

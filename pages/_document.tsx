@@ -29,14 +29,17 @@ export default class CustomDocument extends Document<DocumentProps> {
 
   render() {
     const { farcasterBaseUrl } = this.props;
+    // The Spanish pages (pages/es/) are Spanish in the HTML as served: lib/content/addresses.ts.
+    const page = this.props.__NEXT_DATA__?.page ?? '';
+    const lang = page === '/es' || page.startsWith('/es/') ? 'es' : 'en';
   return (
-    <Html lang="en" translate="no">
+    <Html lang={lang} translate="no">
       <Head>
         {/* Google Analytics loads only after cookie consent — see components/consent/CookieConsent.tsx */}
 
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-        <meta httpEquiv="Content-Language" content="en" />
+        <meta httpEquiv="Content-Language" content={lang} />
         <meta name="google" content="notranslate" />
 
         {/* Favicons */}

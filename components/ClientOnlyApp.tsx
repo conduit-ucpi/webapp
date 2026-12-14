@@ -20,6 +20,7 @@ import { analyticsClientId } from '@/lib/consent';
 import { BRANDS, DEFAULT_BRAND_ID, HOST_BRANDS } from '@/config/brands';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import { PageAddressProvider } from '@/components/i18n/PageAddress';
 
 const DEFAULT_FONTS_HREF = BRANDS[DEFAULT_BRAND_ID]?.fonts?.stylesheetHref;
 
@@ -48,10 +49,13 @@ export default function ClientOnlyApp({ Component, pageProps }: ClientOnlyAppPro
   // Always render the provider structure to avoid hydration mismatches
   // The individual providers will handle their own loading states
   
+  // A page with an address in each language (/pricing, /es/pricing) says which it is in its props
+  // (`address`): that fixes its language, in the HTML as served too (lib/content/addresses.ts).
   return (
     <ErrorBoundary children={
       <BrandProvider brands={BRANDS} defaultBrandId={DEFAULT_BRAND_ID} hostBrands={HOST_BRANDS} remote children={
-      <BrandI18nProvider children={
+      <PageAddressProvider address={pageProps?.address} children={
+      <BrandI18nProvider pageLocale={pageProps?.address?.locale} children={
       <ThemeProvider children={
         <>
           {/* Our own brand's faces, in the pre-rendered HTML so the first paint is already in
@@ -89,6 +93,7 @@ export default function ClientOnlyApp({ Component, pageProps }: ClientOnlyAppPro
               } />
             } />
         </>
+      } />
       } />
       } />
       } />

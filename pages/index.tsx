@@ -1,6 +1,7 @@
 import { GetStaticProps } from 'next';
 import { homePage } from '@/components/home/HomeFrame';
 import HomeBody from '@/components/home/HomeBody';
+import { englishAddress } from '@/lib/content/spanishAddresses';
 import { isr } from '@/utils/isr';
 
 /*
@@ -10,4 +11,5 @@ import { isr } from '@/utils/isr';
  */
 export default homePage(HomeBody);
 
-export const getStaticProps: GetStaticProps = async () => ({ props: {}, ...isr(3600) });
+// It has a Spanish address too: pages/es/index.tsx.
+export const getStaticProps: GetStaticProps = async () => ({ props: { address: englishAddress('/') }, ...isr(3600) });

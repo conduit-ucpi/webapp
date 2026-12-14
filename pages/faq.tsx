@@ -1,10 +1,12 @@
 import SEO from '@/components/SEO'
-import Link from 'next/link'
+// A link that stays in Spanish on a Spanish page (/es/...).
+import { SiteLink as Link } from '@/components/i18n/PageAddress';
 import Head from 'next/head'
 import { GetStaticProps } from 'next'
 import { faqSchema } from '@/components/faq/FaqAnswer'
 import FaqSections, { EYEBROW, useFaqContent } from '@/components/faq/FaqSections'
 import Fade from '@/components/ui/Fade';
+import { englishAddress } from '@/lib/content/spanishAddresses';
 import { isr } from '@/utils/isr';
 
 // ---------------------------------------------------------------------------
@@ -75,7 +77,7 @@ export default function FAQ() {
 // Static generation for SEO
 export const getStaticProps: GetStaticProps = async () => {
   return {
-    props: {},
+    props: { address: englishAddress('/faq') }, // its Spanish address: pages/es/faq.tsx
     ...isr(86400), // Revalidate daily
   };
 };

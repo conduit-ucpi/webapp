@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+// A link that stays in Spanish on a Spanish page (/es/...).
+import { SiteLink as Link } from '@/components/i18n/PageAddress';
 import { useRouter } from 'next/router';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { useOptionalBrand, usePartnerBrand } from '@conduit-ucpi/whitelabel-sdk';
@@ -17,6 +18,7 @@ import { usePageLocale, usePageT } from '@/config/locales';
 import { MAKE_PAYMENT_HREF, PRODUCT_NAME } from '@/components/landing-test/content';
 import { itemClass, panelClass } from './navStyles';
 import TryMenu from './TryMenu';
+import { LanguageSwitch, SpanishPrompt } from '@/components/i18n/LanguageSwitch';
 import { useDismiss } from './useDismiss';
 
 const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
@@ -245,6 +247,7 @@ export default function SiteNav({ className = '' }: Props) {
 
   return (
     <div className={className}>
+      <SpanishPrompt />
       <nav
         className="w-full bg-white dark:bg-secondary-900 border-b border-secondary-200 dark:border-secondary-800 transition-colors"
         aria-label={t('nav.primaryAria')}
@@ -352,6 +355,7 @@ export default function SiteNav({ className = '' }: Props) {
                 </Link>
               )}
               {/* Signed in, the control is in the account menu. Signed out there is no menu, so it is here. */}
+              <LanguageSwitch className="px-2 py-2 text-sm text-secondary-600 dark:text-secondary-300 hover:text-secondary-900 dark:hover:text-white" />
               {!signedIn && <ThemeToggle className="!h-9 !w-9" />}
               <AppActions signedIn={signedIn} brand={partnerBrand?.name ?? PRODUCT_NAME} className={`${btnPrimary} !px-4 !py-2 !text-sm`} />
             </div>
@@ -393,6 +397,7 @@ export default function SiteNav({ className = '' }: Props) {
                 </div>
               ))}
               {marketing && <Link href={pricingHref} className={itemClass} onClick={closeAll}>{pricing.label}</Link>}
+              <LanguageSwitch className={itemClass} onClick={closeAll} />
               {!signedIn && (
                 <Link href="/api-keys" className={itemClass} onClick={closeAll}>
                   <span className="block font-medium">{t('nav.apiKeys')}</span>

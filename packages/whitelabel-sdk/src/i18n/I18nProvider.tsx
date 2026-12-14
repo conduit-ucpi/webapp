@@ -38,10 +38,20 @@ export interface I18nProviderProps {
   brandLocale?: string | null;
   /** The active brand's rewording of catalogue strings, per locale. See messageOverrides.ts. */
   messageOverrides?: Partial<Record<string, Record<string, string>>> | null;
+  /**
+   * For a page that has an address in each language (/pricing and /es/pricing): the language of
+   * the address being shown. 'es' is Spanish from the first render, server included, whatever
+   * the browser or the brand says: that is what puts Spanish in the HTML a search engine reads.
+   * 'en' no longer follows the browser, because the Spanish has its own address; a brand's
+   * locale and ?lang= still apply. Leave it out on a page with one address.
+   */
+  pageLocale?: Locale | null;
 }
 
-export function I18nProvider({ children, brandLocale, messageOverrides }: I18nProviderProps) {
-  const [resolution, setResolution] = useState<LocaleResolution>({
+const SPANISH_PAGE: LocaleResolution = { locale: 'es', source: 'page' };
+
+export function I18nProvider({ children, brandLocale, messageOverrides, pageLocale }: I18nProviderProps) {
+  const [resolved, setResolution] = useState<LocaleResolution>({
     locale: DEFAULT_LOCALE,
     source: 'default',
   });
@@ -51,16 +61,20 @@ export function I18nProvider({ children, brandLocale, messageOverrides }: I18nPr
     const next = resolveLocale({
       search: window.location.search,
       brandLocale,
-      navigatorLocales: navigator.languages ?? [navigator.language],
+      // An English address does not follow the browser: its Spanish is at another address.
+      navigatorLocales: pageLocale === 'en' ? [] : navigator.languages ?? [navigator.language],
     });
     // Before the re-render, not after it: date formatters read <html lang> during render
     // (utils/datetime displayLocale), so it must already be right when the translated
     // tree paints, or dates stay English for one render while the copy is Spanish.
-    document.documentElement.lang = next.locale;
+    document.documentElement.lang = pageLocale === 'es' ? 'es' : next.locale;
     setResolution((prev) =>
       prev.locale === next.locale && prev.source === next.source ? prev : next
     );
-  }, [brandLocale]);
+  }, [brandLocale, pageLocale]);
+
+  // Not from state: a Spanish address is Spanish in the very first render, the server's included.
+  const resolution = pageLocale === 'es' ? SPANISH_PAGE : resolved;
 
   // Reflect the language on <html> so screen readers announce the right voice
   // and CSS can hook onto it.

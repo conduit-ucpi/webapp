@@ -418,6 +418,13 @@ export const pagesEn = {
 
   // Added 2026-10-28: copy that was hard-coded on the white-label pages (create-chrome).
   'nav.signedIn': 'Signed in',
+  // The way to the same page in the other language (components/i18n/LanguageSwitch). Each
+  // language is named in itself, and the offer of Spanish is made in Spanish on an English page,
+  // so these four read the same in both catalogues ON PURPOSE.
+  'language.spanish': 'Español',
+  'language.english': 'English',
+  'language.availableInSpanish': 'Esta página está disponible en español.',
+  'language.viewInSpanish': 'Ver en español',
   'nav.connected': 'Connected',
   'nav.darkMode': 'Dark mode',
   'nav.switchWallet': 'Switch wallet',

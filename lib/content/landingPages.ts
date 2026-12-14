@@ -294,6 +294,7 @@ export function loadSpanishLandingPages(dir: string = contentPagesDir(), english
  */
 export function assertNoRouteCollisions(pages: LandingPage[], pagesDir: string): void {
   for (const page of pages) {
+    if (page.path === '/es' || page.path.startsWith('/es/')) throw new Error(`pages${page.path}.json: /es belongs to the Spanish pages. A page's Spanish is name.es.json beside it, not a file under es/.`);
     const taken = ['.tsx', '.ts', '.jsx', '.js', '/index.tsx', '/index.ts', '/index.jsx', '/index.js']
       .map((suffix) => path.join(pagesDir, `${page.path}${suffix}`))
       .find((file) => fs.existsSync(file));

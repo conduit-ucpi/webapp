@@ -9,6 +9,11 @@
  *
  * `lastmod` is therefore the build time rather than the request time, which is
  * closer to the truth anyway — the pages only change when a build ships.
+ *
+ * Spanish has addresses of its own under /es (lib/content/addresses.ts, 15 Dec 2026): the
+ * homepage, /faq and every landing page whose Spanish is fit to show. Each is listed, and both
+ * addresses of a pair name each other (xhtml:link hreflang), which is how a search engine learns
+ * that /es/pricing is /pricing in Spanish and not a copy of it.
  */
 const fs = require('fs');
 const path = require('path');
@@ -73,45 +78,73 @@ function contentUnder(dir) {
   });
 }
 
-// A server build told to leave the content out (CONTENT_PAGES=off, see pages/[...slug].tsx) serves
-// none of these pages and must not need the folder. The static export always lists them.
-const withContent = process.env.STATIC_EXPORT === 'true' || process.env.CONTENT_PAGES !== 'off';
-
-if (withContent && !fs.existsSync(CONTENT_DIR)) {
-  console.error(`The landing pages are not here (${CONTENT_DIR}). Run "npm run content" to fetch them, or point CONTENT_DIR at a checkout.`);
-  process.exit(1);
+/*
+ * Which landing pages have a Spanish page at /es/<path>.
+ *
+ * ⚠️ THE SAME RULES AS reviewSpanishLandingPages (lib/content/landingPages.ts), which decides
+ *    which Spanish pages are BUILT and cannot be called from here (TypeScript; this runs before
+ *    the build). A page is listed when name.es.json is beside it, is not older than it, and is
+ *    the same page: the same anchors, table sizes, link targets and related pages. Change one
+ *    and change the other: __tests__/config/sitemap-spanish.test.ts holds them together.
+ */
+const LINK = /\]\(([^)\s]+)\)/g;
+const linksIn = (text) => Array.from(String(text).matchAll(LINK), (m) => m[1]).join(' ');
+function shapeOf(page) {
+  return JSON.stringify([
+    page.breadcrumbs.map((b) => b.href),
+    linksIn(page.lead),
+    page.sections.map((sec) => [sec.id, linksIn(sec.body), sec.table ? [sec.table.head.length, sec.table.rows.map((row) => row.map(linksIn).join(' '))] : null]),
+    page.faq.map((f) => [f.id, linksIn(f.a)]),
+    page.actions.map((a) => a.href),
+    page.related,
+  ]);
 }
 
-const contentPages = (withContent ? contentUnder(CONTENT_DIR) : [])
-  .map((file) => '/' + path.relative(CONTENT_DIR, file).replace(/\.json$/, '').split(path.sep).join('/'));
+function spanishLandingPaths(dir = CONTENT_DIR) {
+  return contentUnder(dir).sort().flatMap((file) => {
+    const spanishFile = file.replace(/\.json$/, '.es.json');
+    if (!fs.existsSync(spanishFile)) return [];
+    try {
+      const english = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const spanish = JSON.parse(fs.readFileSync(spanishFile, 'utf8'));
+      if (typeof spanish.updated !== 'string' || spanish.updated < english.updated) return [];
+      if (shapeOf(spanish) !== shapeOf(english)) return [];
+    } catch {
+      return [];
+    }
+    return ['/' + path.relative(dir, file).replace(/\.json$/, '').split(path.sep).join('/')];
+  });
+}
 
-const staticPages = pagesUnder(PAGES_DIR)
-  .map((file) => {
-    const route = '/' + path.relative(PAGES_DIR, file).replace(/\.(tsx|ts|jsx|js|mdx)$/, '').split(path.sep).join('/');
-    return { file, route: route.replace(/\/index$/, '').replace(/^\/$/, '') };
-  })
-  .filter(({ file, route }) =>
-    !/\/_[^/]*$/.test(route) &&
-    !route.includes('[') &&
-    !PRIVATE.has(route) &&
-    !/noindex/.test(fs.readFileSync(file, 'utf8'))
-  )
-  .map(({ route }) => route)
-  .concat(contentPages)
-  .map((route) => {
-    const [priority, changefreq] = RANKING[route] ?? ['0.6', 'weekly'];
-    return { path: route, priority, changefreq };
-  })
-  .sort((a, b) => b.priority - a.priority || a.path.localeCompare(b.path));
+const SPANISH = '/es';
+const englishOf = (route) => (route === SPANISH ? '' : route.slice(SPANISH.length));
+const isSpanish = (route) => route === SPANISH || route.startsWith(`${SPANISH}/`);
 
-const lastmod = new Date().toISOString();
+/** Every address the sitemap lists, ranked, with the other language's address where there is one. */
+function sitemapPages({ staticPages, contentPages, spanish }) {
+  const all = [...staticPages, ...contentPages, ...spanish.map((route) => `${SPANISH}${route}`)];
+  const listed = new Set(all);
+  return all
+    .map((route) => {
+      const english = isSpanish(route) ? englishOf(route) : route;
+      const [priority, changefreq] = RANKING[english] ?? ['0.6', 'weekly'];
+      const pair = listed.has(english) && listed.has(`${SPANISH}${english}`) ? { en: english, es: `${SPANISH}${english}` } : null;
+      return { path: route, priority, changefreq, pair };
+    })
+    .sort((a, b) => b.priority - a.priority || a.path.localeCompare(b.path));
+}
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-   <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-     ${staticPages
+function sitemapXml(pages, lastmod) {
+  const alternates = (pair) => (pair ? `
+           <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}${pair.en}/"/>
+           <xhtml:link rel="alternate" hreflang="es" href="${BASE_URL}${pair.es}/"/>
+           <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}${pair.en}/"/>` : '');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+   <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+     ${pages
        .map((page) => `
        <url>
-           <loc>${BASE_URL}${page.path}/</loc>
+           <loc>${BASE_URL}${page.path}/</loc>${alternates(page.pair)}
            <lastmod>${lastmod}</lastmod>
            <changefreq>${page.changefreq}</changefreq>
            <priority>${page.priority}</priority>
@@ -120,7 +153,42 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
        .join('')}
    </urlset>
  `;
+}
 
-const out = path.join(__dirname, '..', 'public', 'sitemap.xml');
-fs.writeFileSync(out, sitemap);
-console.log(`sitemap: wrote ${staticPages.length} urls -> public/sitemap.xml`);
+function main() {
+  // A server build told to leave the content out (CONTENT_PAGES=off, see pages/[...slug].tsx) serves
+  // none of these pages and must not need the folder. The static export always lists them.
+  const withContent = process.env.STATIC_EXPORT === 'true' || process.env.CONTENT_PAGES !== 'off';
+
+  if (withContent && !fs.existsSync(CONTENT_DIR)) {
+    console.error(`The landing pages are not here (${CONTENT_DIR}). Run "npm run content" to fetch them, or point CONTENT_DIR at a checkout.`);
+    process.exit(1);
+  }
+
+  const contentPages = (withContent ? contentUnder(CONTENT_DIR) : [])
+    .map((file) => '/' + path.relative(CONTENT_DIR, file).replace(/\.json$/, '').split(path.sep).join('/'));
+
+  // pages/es/index.tsx and pages/es/faq.tsx are found here like any other page.
+  const staticPages = pagesUnder(PAGES_DIR)
+    .map((file) => {
+      const route = '/' + path.relative(PAGES_DIR, file).replace(/\.(tsx|ts|jsx|js|mdx)$/, '').split(path.sep).join('/');
+      return { file, route: route.replace(/\/index$/, '').replace(/^\/$/, '') };
+    })
+    .filter(({ file, route }) =>
+      !/\/_[^/]*$/.test(route) &&
+      !route.includes('[') &&
+      !PRIVATE.has(route) &&
+      !/noindex/.test(fs.readFileSync(file, 'utf8'))
+    )
+    .map(({ route }) => route);
+
+  const pages = sitemapPages({ staticPages, contentPages, spanish: withContent ? spanishLandingPaths() : [] });
+  const out = path.join(__dirname, '..', 'public', 'sitemap.xml');
+  fs.writeFileSync(out, sitemapXml(pages, new Date().toISOString()));
+  console.log(`sitemap: wrote ${pages.length} urls (${pages.filter((p) => isSpanish(p.path)).length} in Spanish) -> public/sitemap.xml`);
+}
+
+// Run as the build step; required by its test.
+if (require.main === module) main();
+
+module.exports = { spanishLandingPaths, sitemapPages, sitemapXml };

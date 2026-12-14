@@ -8,10 +8,10 @@ import { I18nProvider } from './I18nProvider';
  * Kept as its own component so I18nProvider stays independent of branding and
  * can be used on its own. Must sit inside BrandProvider.
  */
-export function BrandI18nProvider({ children }: { children: React.ReactNode }) {
+export function BrandI18nProvider({ children, pageLocale }: { children: React.ReactNode; pageLocale?: 'en' | 'es' | null }) {
   const brand = useOptionalBrand();
   return (
-    <I18nProvider brandLocale={brand?.locale} messageOverrides={brand?.messages}>
+    <I18nProvider brandLocale={brand?.locale} messageOverrides={brand?.messages} pageLocale={pageLocale}>
       {children}
     </I18nProvider>
   );

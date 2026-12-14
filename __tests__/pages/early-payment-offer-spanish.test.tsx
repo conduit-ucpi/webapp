@@ -145,7 +145,7 @@ describe('in English, as before', () => {
       "you'd pay to borrow. No personal guarantee — there's no loan, so there's nothing to secure against your house."
     );
     expect(text).toContain('Hi [customer name],\n\nA proposal on our 100,000 invoice, due ');
-    expect(text).toContain('© 2026 Conduit UCPI. Protected payments on blockchain. Company No. 880319.');
+    expect(text).toContain('© 2026 Conduit UCPI. Payments on blockchain with built in protection. Company No. 880319.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Export to Excel' }));
     expect(sheetCalls.name).toBe('Early payment offer');

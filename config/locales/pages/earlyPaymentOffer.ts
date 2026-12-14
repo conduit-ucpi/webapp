@@ -178,7 +178,7 @@ const en = {
   'footnote.body':
     "The discount is {discount} of your invoice — a trade discount, not interest. Nothing is invested; the payment can always pay out in full. Stabledrop's fee is a flat {fee} of the protected amount. The funder sets the senior cap and the discount rate, not Stabledrop; the residual is whatever the cap leaves and is paid after the funder. Slider bands are indicative of comparable short-dated collateralised trade paper, not quotes. Risk-free floor {riskFree}% (SOFR, 28 Jul 2026; use SONIA for sterling). Borrowing comparison based on iwoca published rates (from 1.5%/month; representative 40% APR). Simple interest, actual/365. Estimates, not financial advice.",
   'footnote.company':
-    '© 2026 Conduit UCPI. Protected payments on blockchain. Company No. 880319.',
+    '© 2026 Conduit UCPI. Payments on blockchain with built in protection. Company No. 880319.',
 
   // The exported spreadsheet
   'sheet.name': 'Early payment offer',
@@ -376,7 +376,7 @@ const es: PageCatalogue<typeof en> = {
   'footnote.body':
     'El descuento es el {discount} de tu factura: un descuento comercial, no un interés. No se invierte nada; el pago siempre puede pagarse completo. La comisión de Stabledrop es un {fee} fijo del importe protegido. El tope preferente y la tasa de descuento los fija el proveedor de liquidez, no Stabledrop; el resto es lo que deja el tope y se paga después del proveedor de liquidez. Las bandas de los controles son indicativas de papel comercial comparable, de corto plazo y con garantía, no cotizaciones. Mínimo libre de riesgo {riskFree}% (SOFR, 28 jul 2026; usa SONIA para libras esterlinas). La comparación con pedir prestado se basa en las tarifas publicadas por iwoca (desde 1.5%/mes; TAE representativa del 40%). Interés simple, real/365. Son estimaciones, no asesoría financiera.',
   'footnote.company':
-    '© 2026 Conduit UCPI. Pagos protegidos en blockchain. Empresa n.º 880319.',
+    '© 2026 Conduit UCPI. Pagos en blockchain con protección integrada. Empresa n.º 880319.',
 
   'sheet.name': 'Oferta de cobro anticipado',
   'sheet.title': 'Stabledrop — oferta de cobro anticipado',

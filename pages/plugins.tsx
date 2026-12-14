@@ -8,6 +8,8 @@ import Fade from '@/components/ui/Fade';
 import { btnOutline, btnPrimary } from '@/utils/landingStyles';
 import { useApiDocsUrl } from '@/lib/apiDocs';
 import { useApiOrigin } from '@/lib/useApiOrigin';
+import { withNodes } from '@conduit-ucpi/whitelabel-sdk';
+import { usePluginsT } from '@/config/locales/pages/plugins';
 
 // ---------------------------------------------------------------------------
 // Collapsible section — eyebrow + heading always visible, content toggles
@@ -96,25 +98,26 @@ function Collapsible({
 // ---------------------------------------------------------------------------
 
 export default function Plugins() {
+  const t = usePluginsT();
   // The MCP endpoint on this environment's own API host, never one written into the code.
   const MCP_URL = `${useApiOrigin()}/api/ap2/mcp`;
   const API_DOCS_URL = useApiDocsUrl();
-  const pageTitle = "Protected Payments for WordPress, Shopify & AI Agents (MCP) | Non-Custodial Developer Tools";
-  const pageDescription = "Non-custodial protected-payment infrastructure for e-commerce and AI agents. Open-source developer tools for WordPress and Shopify, plus an MCP server so Claude, ChatGPT or any agent can pay with buyer protection. Smart contract-based buyer protection without custody of funds.";
+  const pageTitle = t('seo.title');
+  const pageDescription = t('seo.description');
   const pageUrl = "https://stabledrop.me/plugins/";
   const imageUrl = "https://stabledrop.me/preview.png";
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Stabledrop - Protected Payments SDK",
+    "name": t('seo.appName'),
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Web",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD",
-      "description": "Open-source infrastructure with 1% transaction fee (0.30 USDC minimum), no monthly fees"
+      "description": t('seo.offer')
     },
     "aggregateRating": {
       "@type": "AggregateRating",
@@ -122,15 +125,15 @@ export default function Plugins() {
       "ratingCount": "1"
     },
     "featureList": [
-      "Non-custodial smart contract infrastructure",
-      "Open-source protected-payment SDK",
-      "WordPress and Shopify developer integration tools",
-      "MCP server for AI agents (Claude, ChatGPT, Cursor)",
-      "Audited smart contracts on Base network",
-      "Direct wallet-to-wallet settlement (no custody)",
-      "Automated dispute resolution logic",
-      "Educational resources for protected payments",
-      "3-minute integration time"
+      t('seo.feature.nonCustodial'),
+      t('seo.feature.sdk'),
+      t('seo.feature.tools'),
+      t('seo.feature.mcp'),
+      t('seo.feature.audited'),
+      t('seo.feature.settlement'),
+      t('seo.feature.disputes'),
+      t('seo.feature.education'),
+      t('seo.feature.time')
     ],
     "description": pageDescription,
     "url": pageUrl,
@@ -178,7 +181,7 @@ export default function Plugins() {
         <title>{pageTitle}</title>
         <meta name="title" content={pageTitle} />
         <meta name="description" content={pageDescription} />
-        <meta name="keywords" content="blockchain escrow SDK, smart contract developer tools, non-custodial infrastructure, WordPress blockchain integration, Shopify Web3 tools, escrow smart contracts, decentralized buyer protection, WooCommerce blockchain plugin, Base network SDK, open-source escrow infrastructure, MCP server, Model Context Protocol payments, AI agent payments, agentic commerce" />
+        <meta name="keywords" content={t('seo.keywords')} />
         <link rel="canonical" href={pageUrl} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={pageUrl} />
@@ -192,7 +195,7 @@ export default function Plugins() {
         <meta property="twitter:description" content={pageDescription} />
         <meta property="twitter:image" content={imageUrl} />
         <meta name="robots" content="index, follow" />
-        <meta name="language" content="English" />
+        <meta name="language" content={t('seo.language')} />
         <meta name="author" content="Conduit UCPI" />
         <script
           type="application/ld+json"
@@ -209,30 +212,30 @@ export default function Plugins() {
         {/* ================================================================ */}
         {/* HERO                                                             */}
         {/* ================================================================ */}
-        <section className="flex items-center" aria-label="Hero">
+        <section className="flex items-center" aria-label={t('hero.label')}>
           <div className="max-w-5xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16 lg:pb-20 w-full">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-10">
-                Integrations
+                {t('hero.eyebrow')}
               </p>
               <h1
                 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-secondary-900 dark:text-white leading-[1.1] tracking-tight max-w-3xl"
               >
-                Add protected checkout to your store.
+                {t('hero.title')}
               </h1>
               <p
                 className="mt-6 text-base text-secondary-500 dark:text-secondary-400 max-w-xl leading-relaxed"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                WordPress. Shopify. Any website. Any AI agent. Under 5 minutes.
+                {t('hero.subtitle')}
               </p>
               {/* In plain sight, not only inside a collapsed panel: developers come here looking for it. */}
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <a href={API_DOCS_URL} target="_blank" rel="noopener noreferrer">
-                  <button className={btnOutline}>API reference</button>
+                  <button className={btnOutline}>{t('hero.apiReference')}</button>
                 </a>
                 <span className="text-sm text-secondary-500 dark:text-secondary-400">
-                  Building it yourself? Prepare, fund and settle payments over HTTP.
+                  {t('hero.apiNote')}
                 </span>
               </div>
             </Fade>
@@ -244,12 +247,12 @@ export default function Plugins() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Integrations"
+          aria-label={t('integrations.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
               <h2 className="text-lg font-medium text-secondary-900 dark:text-white mb-8">
-                Integrate the checkout for your site:
+                {t('integrations.heading')}
               </h2>
             </Fade>
 
@@ -259,7 +262,7 @@ export default function Plugins() {
                 <div className="py-6 first:pt-0">
                   <Collapsible eyebrow="WordPress / WooCommerce">
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md">
-                      Open-source plugin for adding protected payments to WooCommerce stores. Non-custodial infrastructure with blockchain-enforced settlement.
+                      {t('wordpress.body')}
                     </p>
 
                     <div className="flex items-center gap-6 flex-wrap">
@@ -269,13 +272,13 @@ export default function Plugins() {
                         rel="noopener noreferrer"
                         onClick={handleWordPressClick}
                       >
-                        <button className={btnPrimary}>Get WordPress Plugin</button>
+                        <button className={btnPrimary}>{t('wordpress.cta')}</button>
                       </a>
                       <Link
                         href="/demos"
                         className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                       >
-                        Watch demo &rarr;
+                        {t('integrations.watchDemo')}{' '}&rarr;
                       </Link>
                     </div>
                   </Collapsible>
@@ -287,18 +290,18 @@ export default function Plugins() {
                 <div className="py-6">
                   <Collapsible eyebrow="Shopify">
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md">
-                      Smart contract integration for Shopify stores. Open-source protected payments with non-custodial dispute resolution.
+                      {t('shopify.body')}
                     </p>
 
                     <div className="flex items-center gap-6 flex-wrap">
                       <Link href="/shopify/install-button" onClick={handleShopifyClick}>
-                        <button className={btnPrimary}>Install Shopify Integration</button>
+                        <button className={btnPrimary}>{t('shopify.cta')}</button>
                       </Link>
                       <Link
                         href="/demos"
                         className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                       >
-                        Watch demo &rarr;
+                        {t('integrations.watchDemo')}{' '}&rarr;
                       </Link>
                     </div>
                   </Collapsible>
@@ -308,9 +311,9 @@ export default function Plugins() {
               {/* JavaScript SDK */}
               <Fade delay={0.2}>
                 <div className="py-6">
-                  <Collapsible eyebrow="Any website">
+                  <Collapsible eyebrow={t('website.eyebrow')}>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md">
-                      Add secure USDC payments with built-in buyer protection using one script and a button.
+                      {t('website.body')}
                     </p>
 
                     <div className="mb-10">
@@ -338,11 +341,11 @@ export default function Plugins() {
 
                     <div className="flex flex-wrap gap-3">
                       <Link href="/integrate">
-                        <button className={btnPrimary}>View Integration Guide</button>
+                        <button className={btnPrimary}>{t('website.cta')}</button>
                       </Link>
                       {/* No script at all: prepare, fund and settle from a server, as described here. */}
                       <a href={API_DOCS_URL} target="_blank" rel="noopener noreferrer">
-                        <button className={btnOutline}>API Reference</button>
+                        <button className={btnOutline}>{t('integrations.apiReference')}</button>
                       </a>
                     </div>
                   </Collapsible>
@@ -352,16 +355,18 @@ export default function Plugins() {
               {/* MCP server */}
               <Fade delay={0.3}>
                 <div className="py-6 last:pb-0">
-                  <Collapsible eyebrow="AI agents (MCP)" id="mcp" defaultOpen={hash === '#mcp'}>
+                  <Collapsible eyebrow={t('mcp.eyebrow')} id="mcp" defaultOpen={hash === '#mcp'}>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-6 max-w-md">
-                      Stabledrop is an MCP server. Connect it to Claude, ChatGPT, Cursor or any MCP client and the agent gets tools to prepare a protected payment, settle it, check what happened and verify the receipt. The server holds no key and can only act on a signature the payer provides.
+                      {t('mcp.body')}
                     </p>
                     <p className="text-sm text-secondary-700 dark:text-secondary-300 mb-6 max-w-md">
-                      First, <Link href="/myAPIAccessCode" className="underline font-medium">get your free access code</Link>. It takes a minute, and you add it to the settings below.
+                      {withNodes(t('mcp.first'), {
+                        link: <Link href="/myAPIAccessCode" className="underline font-medium">{t('mcp.first.link')}</Link>,
+                      })}
                     </p>
 
                     <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-2">
-                      Endpoint
+                      {t('mcp.endpoint')}
                     </p>
                     <div className="mb-8">
                       <pre className="bg-secondary-900 dark:bg-secondary-800 text-green-400 p-6 rounded-lg overflow-x-auto text-xs sm:text-sm leading-relaxed">
@@ -380,7 +385,7 @@ export default function Plugins() {
                     </div>
 
                     <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-2">
-                      Cursor, Windsurf and other JSON configs
+                      {t('mcp.jsonConfigs')}
                     </p>
                     <div className="mb-8">
                       <pre className="bg-secondary-900 dark:bg-secondary-800 text-green-400 p-6 rounded-lg overflow-x-auto text-xs sm:text-sm leading-relaxed">
@@ -396,17 +401,19 @@ export default function Plugins() {
                     </div>
 
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-10 max-w-md">
-                      In Claude.ai or ChatGPT, add a custom connector with the endpoint address and your code on the end: <code className="break-all">{`${MCP_URL}?code=<your access code>`}</code>. Then ask the agent to pay someone by email address with a dispute window, and it will do the rest.
+                      {withNodes(t('mcp.connector'), {
+                        address: <code className="break-all">{`${MCP_URL}?code=<your access code>`}</code>,
+                      })}
                     </p>
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 mb-10">
                       {[
-                        { name: 'prepare_escrow_payment', text: 'Where the money must go and what the seller will receive, before anyone signs.' },
-                        { name: 'settle_escrow_payment', text: 'Relay the payer\'s signed authorisation, or confirm a direct transfer.' },
-                        { name: 'check_escrow_payment', text: 'What happened to a payment in flight.' },
-                        { name: 'verify_escrow_receipt', text: 'Check a signed AP2 receipt from anywhere.' },
-                        { name: 'payment_qr', text: 'A QR code a human can scan to fund the payment.' },
-                        { name: 'read_published_page', text: 'The FAQ, dispute policy and terms, for the agent to read.' },
+                        { name: 'prepare_escrow_payment', text: t('mcp.tool.prepare') },
+                        { name: 'settle_escrow_payment', text: t('mcp.tool.settle') },
+                        { name: 'check_escrow_payment', text: t('mcp.tool.check') },
+                        { name: 'verify_escrow_receipt', text: t('mcp.tool.verify') },
+                        { name: 'payment_qr', text: t('mcp.tool.qr') },
+                        { name: 'read_published_page', text: t('mcp.tool.read') },
                       ].map((tool) => (
                         <div key={tool.name}>
                           <h3 className="text-sm font-medium text-secondary-900 dark:text-white mb-1 font-mono">
@@ -425,7 +432,7 @@ export default function Plugins() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <button className={btnPrimary}>API Reference</button>
+                        <button className={btnPrimary}>{t('integrations.apiReference')}</button>
                       </a>
                       <a
                         href="/.well-known/mcp.json"
@@ -433,7 +440,7 @@ export default function Plugins() {
                         rel="noopener noreferrer"
                         className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                       >
-                        Server card &rarr;
+                        {t('mcp.serverCard')}{' '}&rarr;
                       </a>
                       <a
                         href="https://registry.modelcontextprotocol.io/?search=stabledrop"
@@ -441,7 +448,7 @@ export default function Plugins() {
                         rel="noopener noreferrer"
                         className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                       >
-                        MCP registry &rarr;
+                        {t('mcp.registry')}{' '}&rarr;
                       </a>
                     </div>
                   </Collapsible>
@@ -456,20 +463,20 @@ export default function Plugins() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Market opportunity"
+          aria-label={t('opportunity.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
               <Collapsible
-                eyebrow="The opportunity"
-                heading="$9.7 trillion in monthly crypto volume. Almost none of it spent on goods — yet."
+                eyebrow={t('opportunity.eyebrow')}
+                heading={t('opportunity.heading')}
               >
                 <div className="space-y-6 max-w-2xl">
                   <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
-                    Commerce represents 0.003% of crypto transaction volume — over 100x less than traditional finance. The reason? No buyer protection. Without purchase guarantees, rational consumers won&apos;t use crypto to buy things.
+                    {t('opportunity.p1')}
                   </p>
                   <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
-                    Protected payments solve both sides: buyers get time-locked purchase protection, and merchants eliminate chargeback fraud through blockchain-enforced settlements.
+                    {t('opportunity.p2')}
                   </p>
                 </div>
               </Collapsible>
@@ -482,38 +489,20 @@ export default function Plugins() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Features"
+          aria-label={t('features.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
-              <Collapsible eyebrow="What you get" heading="Non-custodial protected-payment infrastructure.">
+              <Collapsible eyebrow={t('features.eyebrow')} heading={t('features.heading')}>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-10">
-                  {[
-                    {
-                      label: 'Rapid integration',
-                      text: 'Production-ready plugins with under 5 minutes integration time. Single-line SDK for WordPress, Shopify, or any website. One URL for any MCP-capable AI agent.',
-                    },
-                    {
-                      label: 'Transparent pricing',
-                      text: '1% infrastructure fee (0.30 USDC minimum). No monthly fees, no custody fees, no hidden charges.',
-                    },
-                    {
-                      label: 'Audited smart contracts',
-                      text: 'Automated dispute resolution via blockchain-enforced payment logic. All operations executed by audited contracts on Base network.',
-                    },
-                    {
-                      label: 'Non-custodial',
-                      text: 'Direct wallet-to-wallet settlement. We never hold, control, or have access to user funds. All payment logic is on-chain.',
-                    },
-                    {
-                      label: 'Technical infrastructure only',
-                      text: 'No financial services, no custody, no exchange. Developers integrate our SDK — end users maintain full control of their wallets.',
-                    },
-                    {
-                      label: 'Open source',
-                      text: 'Full codebase available for review. Verify the smart contracts, inspect the infrastructure, contribute improvements.',
-                    },
-                  ].map((item, i) => (
+                  {([
+                    'features.rapid',
+                    'features.pricing',
+                    'features.audited',
+                    'features.nonCustodial',
+                    'features.infrastructure',
+                    'features.openSource',
+                  ] as const).map((key) => ({ label: t(`${key}.label`), text: t(`${key}.text`) })).map((item, i) => (
                     <div key={i}>
                       <h3 className="text-sm font-medium text-secondary-900 dark:text-white mb-1">
                         {item.label}
@@ -534,29 +523,17 @@ export default function Plugins() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="How it works"
+          aria-label={t('how.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
-              <Collapsible eyebrow="How it works" heading="Protect, dispute, settle.">
+              <Collapsible eyebrow={t('how.eyebrow')} heading={t('how.heading')}>
                 <div className="grid md:grid-cols-3 gap-x-12 gap-y-16">
-                  {[
-                    {
-                      num: '01',
-                      title: 'Protect',
-                      desc: 'Funds are secured in audited smart contracts on Base network. Settlement is automated and cryptographically guaranteed — no intermediary custody.',
-                    },
-                    {
-                      num: '02',
-                      title: 'Dispute',
-                      desc: 'Buyers can trigger dispute resolution through the smart contract. The time lock prevents premature fund release during dispute windows.',
-                    },
-                    {
-                      num: '03',
-                      title: 'Settle',
-                      desc: 'Undisputed transactions settle automatically after the protection period. Disputed transactions enter a structured dispute process with blockchain-recorded resolution.',
-                    },
-                  ].map((step, i) => (
+                  {([
+                    { num: '01', key: 'how.protect' },
+                    { num: '02', key: 'how.dispute' },
+                    { num: '03', key: 'how.settle' },
+                  ] as const).map(({ num, key }) => ({ num, title: t(`${key}.title`), desc: t(`${key}.desc`) })).map((step) => (
                     <div key={step.num}>
                       <span className="text-[3.5rem] sm:text-[5rem] leading-none font-extralight text-secondary-100 dark:text-secondary-800 select-none block mb-4">
                         {step.num}
@@ -576,7 +553,7 @@ export default function Plugins() {
                     href="/dispute-policy"
                     className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                   >
-                    View the dispute policy and dispute resolution procedures &rarr;
+                    {t('how.policyLink')}{' '}&rarr;
                   </Link>
                 </div>
               </Collapsible>
@@ -589,29 +566,29 @@ export default function Plugins() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Disclaimer"
+          aria-label={t('disclaimer.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
-              <Collapsible eyebrow="Non-custodial developer infrastructure" heading="Technical infrastructure, not financial services.">
+              <Collapsible eyebrow={t('disclaimer.eyebrow')} heading={t('disclaimer.heading')}>
                 <div className="space-y-4 text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed max-w-2xl">
                   <p>
-                    <strong className="text-secondary-900 dark:text-white">What this is:</strong> Open-source smart contract infrastructure for adding protected payments to e-commerce applications. Similar to how Stripe provides payment infrastructure, we provide blockchain-based protected-payment infrastructure.
+                    <strong className="text-secondary-900 dark:text-white">{t('disclaimer.is.label')}</strong> {t('disclaimer.is.text')}
                   </p>
                   <div>
-                    <strong className="text-secondary-900 dark:text-white">What this is not:</strong>
+                    <strong className="text-secondary-900 dark:text-white">{t('disclaimer.isNot.label')}</strong>
                     <ul className="mt-2 space-y-1 list-disc ml-5">
-                      <li>Not a cryptocurrency exchange or trading platform</li>
-                      <li>Not selling, issuing, or trading any digital assets</li>
-                      <li>Not a custodial service — we never hold or control user funds</li>
-                      <li>Not a financial services provider — technical infrastructure only</li>
+                      <li>{t('disclaimer.isNot.exchange')}</li>
+                      <li>{t('disclaimer.isNot.assets')}</li>
+                      <li>{t('disclaimer.isNot.custodial')}</li>
+                      <li>{t('disclaimer.isNot.financial')}</li>
                     </ul>
                   </div>
                   <p>
-                    All funds remain under user control through non-custodial wallet connections. Payment logic is executed by audited smart contracts on the Base network. We provide the integration layer and user interface — settlement occurs directly between buyer and seller wallets.
+                    {t('disclaimer.control')}
                   </p>
                   <p className="text-xs text-secondary-400 dark:text-secondary-500 italic">
-                    This is developer tooling for blockchain-based protected payments, not a regulated financial product or cryptocurrency service.
+                    {t('disclaimer.note')}
                   </p>
                 </div>
               </Collapsible>
@@ -627,7 +604,7 @@ export default function Plugins() {
             <Fade>
               <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-secondary-400 dark:text-secondary-500">
                 <Link href="/faq" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-                  FAQ
+                  {t('footer.faq')}
                 </Link>
                 <a
                   href={API_DOCS_URL}
@@ -635,16 +612,16 @@ export default function Plugins() {
                   rel="noopener noreferrer"
                   className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
                 >
-                  API reference
+                  {t('footer.apiReference')}
                 </a>
                 <Link href="/white-label" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-                  White-label partners
+                  {t('footer.whiteLabel')}
                 </Link>
                 <a
                   href="mailto:info@stabledrop.me"
                   className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
                 >
-                  Technical support
+                  {t('footer.support')}
                 </a>
               </div>
             </Fade>

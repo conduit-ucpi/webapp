@@ -1,13 +1,14 @@
 import path from 'path';
 import type { GetStaticPaths, GetStaticProps } from 'next';
-import LandingPageView from '@/components/landing-pages/LandingPageView';
-import { assertNoRouteCollisions, buildsContentPages, loadLandingPages } from '@/lib/content/landingPages';
+import LandingPageView, { LandingPageProps } from '@/components/landing-pages/LandingPageView';
+import { assertNoRouteCollisions, buildsContentPages, loadLandingPages, loadSpanishLandingPages } from '@/lib/content/landingPages';
 import type { LandingPage, RelatedPage } from '@/lib/content/types';
 
 /**
  * Every search landing page: one route for all of them. The words are the files under
  * content/pages (one file, one page, at the address the file sits at), the template is
- * components/landing-pages/LandingPageView.
+ * components/landing-pages/LandingPageView. A file named name.es.json is not a page: it is the
+ * page beside it in Spanish, handed to that page as `es`.
  *
  * A page file elsewhere under pages/ always wins over this one, so this only ever answers for
  * addresses the app has no page of its own at; anything that is not a content file is a 404, as
@@ -20,13 +21,10 @@ import type { LandingPage, RelatedPage } from '@/lib/content/types';
  *    is on its way to a repository other people edit (CONTENT_REPO_PLAN.md). The static export
  *    ignores the setting: the site without its content is not a site.
  */
-interface Props {
-  page: LandingPage;
-  related: RelatedPage[];
-}
+type Props = LandingPageProps;
 
-export default function ContentPage({ page, related }: Props) {
-  return <LandingPageView page={page} related={related} />;
+export default function ContentPage(props: Props) {
+  return <LandingPageView {...props} />;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -44,9 +42,14 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const address = `/${(params?.slug as string[]).join('/')}`;
   const page = pages.find((p) => p.path === address);
   if (!page) return { notFound: true };
-  const related = page.related
-    .map((other) => pages.find((p) => p.path === other))
+  const relatedTo = (from: LandingPage, named: LandingPage[]): RelatedPage[] => from.related
+    .map((other) => named.find((p) => p.path === other))
     .filter((other): other is LandingPage => Boolean(other))
     .map((other) => ({ path: other.path, heading: other.heading }));
-  return { props: { page, related } };
+  // The page in Spanish, where name.es.json is beside it. A page it points to is named in Spanish
+  // if that one has been translated, and in English until then.
+  const spanish = loadSpanishLandingPages(undefined, pages);
+  const inSpanish = spanish.find((p) => p.path === address);
+  const named = pages.map((p) => spanish.find((s) => s.path === p.path) ?? p);
+  return { props: { page, related: relatedTo(page, pages), ...(inSpanish ? { es: { page: inSpanish, related: relatedTo(inSpanish, named) } } : {}) } };
 };

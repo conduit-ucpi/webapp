@@ -12,6 +12,8 @@ import { formatDateTimeWithTZ } from '@/utils/validation';
 import { useEscrowMaturities, usePayoutAmounts } from '@/hooks/useEscrowReads';
 import { annualisedYield, daysUntil, hoursUntil, looksWithdrawable, needsOpening, offerStatusLabel } from '@/utils/marketplace';
 import type { OfferView } from '@/types/marketplace';
+import { withNodes } from '@conduit-ucpi/whitelabel-sdk';
+import { offerStatusText, useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface MyOffersListProps {
   lpAddress?: string;
@@ -33,6 +35,7 @@ interface MyOffersListProps {
  *    screen puts it in front of the people who do not lose by staleness.
  */
 export default function MyOffersList({ lpAddress }: MyOffersListProps) {
+  const t = useMarketplaceT();
   const { config } = useConfig();
   const { data, loading, error, refetch } = useLpOffers(lpAddress);
   const { refresh, refreshing, lastResult, error: refreshError } = useRefreshFromChain(refetch);
@@ -174,7 +177,7 @@ export default function MyOffersList({ lpAddress }: MyOffersListProps) {
       await action();
       await refetch();
     } catch (e: any) {
-      setActionError(e?.message || 'That transaction did not go through.');
+      setActionError(e?.message || t('my.error.transaction'));
     } finally {
       setBusyVault(null);
     }
@@ -183,8 +186,8 @@ export default function MyOffersList({ lpAddress }: MyOffersListProps) {
   if (!lpAddress) {
     return (
       <EmptyState
-        title="Connect a wallet"
-        description="Your offers are listed against the wallet that made them."
+        title={t('my.connect.title')}
+        description={t('my.connect.description')}
       />
     );
   }
@@ -193,21 +196,24 @@ export default function MyOffersList({ lpAddress }: MyOffersListProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your offers</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('common.yourOffers')}</h2>
           <p className="text-sm text-gray-500 dark:text-secondary-400">
             {lastResult
-              ? `Checked against the chain — ${lastResult.eventsFound} event${lastResult.eventsFound === 1 ? '' : 's'} found across ${lastResult.escrowsReconciled} protected payment${lastResult.escrowsReconciled === 1 ? '' : 's'}.`
-              : 'An offer can become withdrawable without anything telling you. Check for updates if one looks stale.'}
+              ? t('my.checked', {
+                  events: t(lastResult.eventsFound === 1 ? 'my.checked.events.one' : 'my.checked.events.other', { count: lastResult.eventsFound }),
+                  payments: t(lastResult.escrowsReconciled === 1 ? 'my.checked.payments.one' : 'my.checked.payments.other', { count: lastResult.escrowsReconciled })
+                })
+              : t('my.stale')}
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => refresh()} disabled={refreshing}>
           {refreshing ? (
             <>
               <LoadingSpinner className="w-4 h-4 mr-2" />
-              Checking…
+              {t('common.checking')}
             </>
           ) : (
-            'Check for updates'
+            t('common.checkForUpdates')
           )}
         </Button>
       </div>
@@ -224,8 +230,8 @@ export default function MyOffersList({ lpAddress }: MyOffersListProps) {
         </div>
       ) : offers.length === 0 ? (
         <EmptyState
-          title="No offers yet"
-          description="Offers you make appear here, along with anything you need to act on."
+          title={t('my.empty.title')}
+          description={t('my.empty.description')}
         />
       ) : (
         <div className="space-y-3">
@@ -250,7 +256,7 @@ export default function MyOffersList({ lpAddress }: MyOffersListProps) {
                   // refused open as a success and quietly re-render the same stuck row.
                   const result = await openFundedOffer(offer.vaultAddress);
                   if (!result.success) {
-                    throw new Error(result.error || 'The offer could not be opened.');
+                    throw new Error(result.error || t('my.error.open'));
                   }
                 })
               }
@@ -287,6 +293,7 @@ function OfferRow({
   onRelease: () => void;
   onOpen: () => void;
 }) {
+  const t = useMarketplaceT();
   // "Live" means capital is committed to this position and its return is still in play:
   // standing, or accepted and waiting on the escrow. A withdrawn or declined offer has no
   // yield to quote, and quoting one would suggest money is still working.
@@ -313,25 +320,27 @@ function OfferRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-sm font-medium text-gray-900 dark:text-white">
-            {displayCurrency(offer.offerAmount ?? 0, 'microUSDC')} {tokenSymbol}{' '}
             {/*
               Once accepted the money has moved — it left the vault for the seller in the same
               transaction that handed over the cashflow. Still calling it "offered" describes a
               bid that is no longer outstanding, on the one row where the LP is looking for
               confirmation that their capital actually went.
             */}
-            {offer.status === 'ACCEPTED' ? 'paid' : 'offered'}
+            {t(offer.status === 'ACCEPTED' ? 'my.row.paid' : 'my.row.offered', {
+              amount: displayCurrency(offer.offerAmount ?? 0, 'microUSDC'),
+              token: tokenSymbol
+            })}
           </div>
           <div className="text-xs font-mono text-gray-400 dark:text-secondary-500 mt-0.5 truncate">
-            payment {offer.escrowContract}
+            {t('my.row.payment', { address: offer.escrowContract ?? '' })}
           </div>
           <div className="text-xs text-gray-500 dark:text-secondary-400 mt-1">
             {offer.status === 'OPEN' && !offer.expired && offer.offerExpiry ? (
-              <>Standing — lapses in {hoursUntil(offer.offerExpiry)}h</>
+              t('my.row.standing', { hours: hoursUntil(offer.offerExpiry) })
             ) : (
-              offerStatusLabel(offer)
+              offerStatusText(t, offerStatusLabel(offer))
             )}
-            {offer.lastEventAt ? ` · last activity ${formatTimestamp(offer.lastEventAt).date}` : ''}
+            {offer.lastEventAt ? ` · ${t('my.row.lastActivity', { date: formatTimestamp(offer.lastEventAt).date })}` : ''}
           </div>
           {/*
             Two different clocks, and confusing them is expensive: the offer LAPSES on one date
@@ -341,7 +350,7 @@ function OfferRow({
           */}
           {maturity !== undefined && (
             <div className="text-xs text-gray-500 dark:text-secondary-400 mt-0.5">
-              Cashflow matures {formatDateTimeWithTZ(maturity)}
+              {t('my.row.matures', { date: formatDateTimeWithTZ(maturity) })}
             </div>
           )}
           {/*
@@ -351,18 +360,23 @@ function OfferRow({
           */}
           {isLive && payout !== undefined && (
             <div className="text-xs text-gray-600 dark:text-secondary-300 mt-1">
-              Collects{' '}
-              <span className="font-medium text-gray-900 dark:text-white">
-                {displayCurrency(payout.toString(), 'microUSDC')} {tokenSymbol}
-              </span>{' '}
-              at maturity
+              {withNodes(t('my.row.collects'), {
+                amount: (
+                  <span className="font-medium text-gray-900 dark:text-white">
+                    {displayCurrency(payout.toString(), 'microUSDC')} {tokenSymbol}
+                  </span>
+                )
+              })}
               {effectiveYield !== null && (
                 <>
                   {' · '}
-                  <span className="font-medium text-gray-900 dark:text-white">
-                    {effectiveYield.toFixed(1)}%
-                  </span>{' '}
-                  annualised
+                  {withNodes(t('my.row.annualised'), {
+                    rate: (
+                      <span className="font-medium text-gray-900 dark:text-white">
+                        {effectiveYield.toFixed(1)}%
+                      </span>
+                    )
+                  })}
                 </>
               )}
             </div>
@@ -372,12 +386,12 @@ function OfferRow({
         <div className="flex flex-col items-end gap-2">
           {openable && (
             <Button type="button" size="sm" onClick={onOpen} disabled={busy}>
-              {busy ? <LoadingSpinner className="w-4 h-4" /> : 'Open this offer'}
+              {busy ? <LoadingSpinner className="w-4 h-4" /> : t('my.open')}
             </Button>
           )}
           {withdrawable && (
             <Button type="button" size="sm" onClick={onWithdraw} disabled={busy}>
-              {busy ? <LoadingSpinner className="w-4 h-4" /> : 'Withdraw your capital'}
+              {busy ? <LoadingSpinner className="w-4 h-4" /> : t('my.withdraw')}
             </Button>
           )}
           {/*
@@ -397,7 +411,7 @@ function OfferRow({
               onClick={onRelease}
               disabled={busy || !releasable}
             >
-              {busy ? <LoadingSpinner className="w-4 h-4" /> : 'Release the residual'}
+              {busy ? <LoadingSpinner className="w-4 h-4" /> : t('my.release')}
             </Button>
           )}
         </div>
@@ -405,41 +419,28 @@ function OfferRow({
 
       {openable && (
         <p className="text-xs text-amber-700 dark:text-amber-300 mt-3">
-          Your {displayCurrency(offer.depositedAmount!, 'microUSDC')} {tokenSymbol} arrived, but this
-          offer was never opened, so no seller can see it. Opening it costs you nothing and moves
-          no money — do not send again.
+          {t('my.openable', { amount: displayCurrency(offer.depositedAmount!, 'microUSDC'), token: tokenSymbol })}
         </p>
       )}
 
       {withdrawable && (
         <p className="text-xs text-amber-700 dark:text-amber-300 mt-3">
           {offer.status === 'REJECTED'
-            ? 'The seller declined this offer. Your capital sits in your vault until you withdraw it — nothing returns it automatically.'
+            ? t('my.withdrawable.rejected')
             : offer.status === 'PENDING'
-              ? 'This offer lapsed before it was ever opened, and your deposit is still sitting in the vault. Withdraw to get it back — nothing returns it automatically.'
-              : 'This offer has lapsed and can no longer be accepted. Withdraw to get your capital back.'}
+              ? t('my.withdrawable.pending')
+              : t('my.withdrawable.lapsed')}
         </p>
       )}
 
       {offer.status === 'ACCEPTED' && hasResidual && (
         <p className="text-xs text-gray-500 dark:text-secondary-400 mt-3">
-          You are holding {displayCurrency(offer.holdback!, 'microUSDC')} {tokenSymbol} as a residual.{' '}
-          {releasable ? (
-            <>
-              The payment has paid out, so releasing now returns the residual to the seller and any
-              balance to you. Nobody can do this on your behalf.
-            </>
-          ) : escrowSettled === false ? (
-            <>
-              It cannot be released until the payment pays out — the contract refuses before then,
-              so the button stays disabled rather than spending your gas to be turned down.
-            </>
-          ) : (
-            <>
-              Checking whether the payment has paid out. Until that is known the release stays
-              disabled, because the contract refuses it before settlement.
-            </>
-          )}
+          {t('my.residual.holding', { amount: displayCurrency(offer.holdback!, 'microUSDC'), token: tokenSymbol })}{' '}
+          {releasable
+            ? t('my.residual.releasable')
+            : escrowSettled === false
+              ? t('my.residual.notSettled')
+              : t('my.residual.checking')}
         </p>
       )}
     </div>

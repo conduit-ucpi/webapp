@@ -8,7 +8,8 @@ import LandingFooter from '@/components/landing-test/LandingFooter';
 import { lt, themeCss } from '@/components/landing-test/theme';
 import { LANDING_PAGE_LOOK } from '@/config/looks';
 import { Announcement } from '@/components/landing-test/scrolly';
-import { site } from '@/lib/content/site';
+import { usePageLocale } from '@/config/locales';
+import { homeWords } from '@/components/landing-test/content';
 
 /*
  * Everything on the homepage that is not its body: the search-engine tags, the look, the
@@ -30,13 +31,15 @@ export function homePage(Body: ComponentType<HomeBodyProps>) {
   return function Home() {
     const [siteName, setSiteName] = useState('Stabledrop.me');
     useEffect(() => setSiteName(getSiteNameFromDomain()), []);
+    // English in the HTML the server writes; the visitor's language once the browser has it.
+    const { seo } = homeWords(usePageLocale());
 
     return (
       <>
         <SEO
-          title={site.home.seo.title}
-          description={site.home.seo.description}
-          keywords={site.home.seo.keywords}
+          title={seo.title}
+          description={seo.description}
+          keywords={seo.keywords}
           canonical="/"
           structuredData={[financialServiceSchema, articleSchema]}
         />

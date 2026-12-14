@@ -17,7 +17,7 @@
     "build:static": "STATIC_EXPORT=true next build",
     "content": "scripts/fetch-content.sh",
     "precheck-content": "node scripts/sync-site-content.js",
-    "check-content": "jest __tests__/config/landingPages.test.ts __tests__/config/siteContent.test.ts __tests__/pages/content-route.test.ts",
+    "check-content": "jest __tests__/config/landingPages.test.ts __tests__/config/landingPagesSpanish.test.ts __tests__/config/siteContent.test.ts __tests__/config/siteContentSpanish.test.ts __tests__/pages/content-route.test.ts",
     "local": "scripts/local-stack/stack.sh",
     "local:up": "scripts/local-stack/stack.sh up",
     "local:up:api": "scripts/local-stack/stack.sh up api",

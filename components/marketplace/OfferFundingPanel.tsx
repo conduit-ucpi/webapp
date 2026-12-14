@@ -8,6 +8,7 @@ import { useMarketplaceActions } from '@/hooks/useMarketplaceActions';
 import Button from '@/components/ui/Button';
 import PaymentActionPanel from '@/components/contracts/PaymentActionPanel';
 import QrPaymentPanel from '@/components/contracts/QrPaymentPanel';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface OfferFundingPanelProps {
   /** The deployed vault. It exists and is PENDING; this panel is only about getting money in. */
@@ -48,6 +49,7 @@ export default function OfferFundingPanel({
   onFunded,
   onCancel,
 }: OfferFundingPanelProps) {
+  const t = useMarketplaceT();
   const { config } = useConfig();
   const { getTokenBalance } = useSimpleEthers();
   const { authenticatedFetch } = useAuth();
@@ -65,7 +67,7 @@ export default function OfferFundingPanel({
   const [error, setError] = useState<string | null>(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
 
-  const networkName = config ? getNetworkName(config.chainId) : 'Unknown Network';
+  const networkName = config ? getNetworkName(config.chainId) : t('fund.unknownNetwork');
   const tokenSymbol = config?.tokenSymbol || 'USDC';
   const decimals = config?.defaultToken?.decimals ?? 6;
   const amountInTokens = Number(offerAmount) / 10 ** decimals;
@@ -121,13 +123,13 @@ export default function OfferFundingPanel({
   const payFromConnectedWallet = async () => {
     setError(null);
     setIsFunding(true);
-    setLoadingMessage(`Sending ${tokenSymbol} to your offer vault…`);
+    setLoadingMessage(t('fund.sending', { token: tokenSymbol }));
     let depositLanded = false;
     try {
       await fundOffer(vaultAddress, tokenAddress, offerAmount, () => {
         depositLanded = true;
         setDeposited(true);
-        setLoadingMessage('Deposit received. Opening your offer…');
+        setLoadingMessage(t('fund.received'));
       });
       await onFunded();
     } catch (e: any) {
@@ -137,7 +139,7 @@ export default function OfferFundingPanel({
       //    twice, the second a guaranteed revert. Here it drives the recovery button, which is
       //    a no-op until this address is set, and its poll retries the open once.
       if (depositLanded) void qr.createContract();
-      setError(e?.message || 'The deposit did not go through.');
+      setError(e?.message || t('fund.error'));
     } finally {
       setIsFunding(false);
       setLoadingMessage('');
@@ -162,18 +164,17 @@ export default function OfferFundingPanel({
       {deposited && !isFunding ? (
         <div className="space-y-3">
           <div className="rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-200">
-            <div className="font-medium">Your {tokenSymbol} is in your offer vault.</div>
+            <div className="font-medium">{t('fund.parked.title', { token: tokenSymbol })}</div>
             <p className="mt-1">
-              Opening the offer did not complete, so the seller cannot see it yet. Your capital
-              is safe and still yours — this only needs another attempt. Do not send again.
+              {t('fund.parked.body')}
             </p>
           </div>
           <Button type="button" className="w-full" onClick={() => void qr.checkAndActivate()}>
-            {qr.qrActivationStatus === 'checking' ? 'Opening…' : 'Open my offer'}
+            {qr.qrActivationStatus === 'checking' ? t('fund.opening') : t('fund.open')}
           </Button>
           {qr.qrActivationStatus === 'waiting' && (
             <p className="text-xs text-secondary-500 dark:text-secondary-400">
-              Not open yet. If your transfer is still confirming, wait a moment and try again.
+              {t('fund.notOpenYet')}
             </p>
           )}
         </div>
@@ -212,10 +213,10 @@ export default function OfferFundingPanel({
           isMobileDevice={typeof navigator !== 'undefined' && /iPhone|iPad|Android/i.test(navigator.userAgent)}
           copiedAddress={copiedAddress}
           onCopyAddress={copyAddress}
-          createButtonLabel="Show the payment link"
+          createButtonLabel={t('fund.showLink')}
           createDisabled={false}
           onCancel={onCancel}
-          successMessage="Your offer is funded and live. The seller can now accept it."
+          successMessage={t('fund.success')}
         />
       )}
     </div>

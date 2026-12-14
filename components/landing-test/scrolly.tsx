@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Fade from '@/components/ui/Fade';
 import { GLOSSARY, PROOF_POINT_LINKS, PROOF_POINTS } from './content';
 import { lt } from './theme';
+import { usePageT } from '@/config/locales';
 
 /*
  * The pieces the scrollytelling landings (09's pattern, pages 11–15) are built from.
@@ -20,24 +21,30 @@ export const card = `${lt.card} border ${lt.border} ${lt.radius}`;
 
 /** 07's banner: the one thing we are shouting about this month. */
 export function Announcement() {
+  const t = usePageT();
   return (
     <div className={`${lt.accentBg} text-[#131313] text-center text-sm font-medium py-2.5 px-4`}>
       <Link href="/plugins#mcp" className="hover:underline">
-        New: let Claude or ChatGPT pay for you, with a human veto <span aria-hidden="true">→</span>
+        {t('home.announcement')} <span aria-hidden="true">→</span>
       </Link>
     </div>
   );
 }
 
 /** The strip of facts under every hero. */
+/** The facts in the page's language: PROOF_POINTS is the English, and what the links are keyed by. */
+const PROOF_POINT_KEYS = ['home.proof.flatFee', 'home.proof.noVetting', 'home.proof.checkout'] as const;
+
 export function ProofPoints({ className = '' }: { className?: string }) {
+  const t = usePageT();
   return (
     <div className={`flex flex-wrap gap-x-6 gap-y-2 text-xs ${lt.muted} ${className}`}>
-      {PROOF_POINTS.map((p) => {
+      {PROOF_POINTS.map((p, i) => {
         const href = PROOF_POINT_LINKS[p];
+        const words = t(PROOF_POINT_KEYS[i]);
         return href
-          ? <Link key={p} href={href} className={`underline underline-offset-4 ${lt.accentText}`}>{p}</Link>
-          : <span key={p}>{p}</span>;
+          ? <Link key={p} href={href} className={`underline underline-offset-4 ${lt.accentText}`}>{words}</Link>
+          : <span key={p}>{words}</span>;
       })}
     </div>
   );

@@ -14,6 +14,7 @@ import { daysUntil, escrowTitle } from '@/utils/marketplace';
 import { usePayoutAmounts } from '@/hooks/useEscrowReads';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import type { Contract } from '@/types';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 /**
  * "Your payments" — the seller's side (MARKETPLACE_OPENSPEC §15.6d).
@@ -24,6 +25,7 @@ import type { Contract } from '@/types';
  * after the platform fee and any reserve (§8.5a).
  */
 export default function OffersPage() {
+  const t = useMarketplaceT();
   const { user, isLoading, isConnected } = useAuth();
   const { walletAddress } = useWalletAddress();
   const { contracts, isLoading: contractsLoading, refetch } = useCombinedContracts({ enabled: isConnected });
@@ -85,32 +87,32 @@ export default function OffersPage() {
   }
 
   if (!isConnected) {
-    return <SignInPrompt eyebrow="Your payments" body="If anyone has offered to pay you early, the offer will be here." />;
+    return <SignInPrompt eyebrow={t('offers.title')} body={t('offers.signIn.body')} />;
   }
 
   return (
     <>
       <Head>
-        <title>Your payments — get paid early</title>
+        <title>{t('offers.seo.title')}</title>
       </Head>
 
       <div className="bg-white dark:bg-secondary-900 transition-colors min-h-screen">
         <div className="max-w-4xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16">
-          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">Your payments</h1>
+          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">{t('offers.title')}</h1>
           <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8">
-            Payments owed to you that are still locked — and any offers to pay you early.
+            {t('offers.subtitle')}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
             <StatsCard
-              title="Owed to you"
+              title={t('offers.stats.owed')}
               value={displayCurrency(totalOwed, 'microUSDC')}
-              sub={`Across ${sellable.length} payment${sellable.length === 1 ? '' : 's'}`}
+              sub={t(sellable.length === 1 ? 'offers.stats.across.one' : 'offers.stats.across.other', { count: sellable.length })}
             />
             <StatsCard
-              title="Payments open to offers"
+              title={t('common.openToOffers')}
               value={sellable.length}
-              sub="Funded and not yet matured"
+              sub={t('offers.stats.funded')}
             />
           </div>
 
@@ -121,8 +123,8 @@ export default function OffersPage() {
             </div>
           ) : sellable.length === 0 ? (
             <EmptyState
-              title="Nothing locked at the moment"
-              description="Once a payment is funded and waiting on a release date, it shows up here and liquidity providers can offer to pay you early."
+              title={t('offers.empty.title')}
+              description={t('offers.empty.description')}
             />
           ) : (
             <div className="space-y-4">
@@ -134,11 +136,13 @@ export default function OffersPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-gray-50 dark:bg-secondary-900/60 border-b border-gray-200 dark:border-secondary-700">
                     <div>
                       <div className="text-sm font-medium text-gray-900 dark:text-white">
-                        {escrowTitle(contract)}
+                        {escrowTitle(contract, t('common.protectedPayment'))}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-secondary-400 mt-0.5">
-                        Matures {formatTimestamp(contract.expiryTimestamp).date} ·{' '}
-                        {daysUntil(contract.expiryTimestamp)} days away
+                        {t('offers.row.matures', {
+                          date: formatTimestamp(contract.expiryTimestamp).date,
+                          days: daysUntil(contract.expiryTimestamp)
+                        })}
                       </div>
                     </div>
                     <div className="text-right">
@@ -147,8 +151,8 @@ export default function OffersPage() {
                       </div>
                       <div className="text-xs text-gray-500 dark:text-secondary-400">
                         {payoutFor(contract).isNet
-                          ? 'you receive at maturity'
-                          : 'locked in the payment contract, before the platform fee'}
+                          ? t('offers.row.net')
+                          : t('offers.row.gross')}
                       </div>
                     </div>
                   </div>

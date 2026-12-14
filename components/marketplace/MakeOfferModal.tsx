@@ -10,6 +10,7 @@ import { annualisedYield, daysUntil, escrowTitle, priceOffer } from '@/utils/mar
 import { EvidenceAsymmetryNotice, ExistingHoldbackNotice } from '@/components/marketplace/OfferDisclosures';
 import OfferFundingPanel from '@/components/marketplace/OfferFundingPanel';
 import type { SellableEscrow } from '@/types/marketplace';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface MakeOfferModalProps {
   escrow: SellableEscrow;
@@ -43,6 +44,7 @@ type Step = 'compose' | 'creating' | 'funding' | 'done';
  *    creator fee — on every offer, in the LP's favour on screen and against them in reality.
  */
 export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade }: MakeOfferModalProps) {
+  const t = useMarketplaceT();
   const { config } = useConfig();
   const { createOfferVault } = useMarketplaceActions();
 
@@ -136,7 +138,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
     setStep('creating');
     try {
       if (!tokenAddress) {
-        throw new Error('This protected payment\u2019s token could not be determined, so there is nothing to deposit.');
+        throw new Error(t('make.error.noToken'));
       }
       // The platform deploys the vault. No money moves and the LP signs nothing. Everything
       // after this — which wallet the capital comes from, and opening the offer once it
@@ -149,12 +151,12 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
       });
 
       if (!created.success || !created.vaultAddress) {
-        throw new Error(created.error || 'The offer vault could not be created.');
+        throw new Error(created.error || t('make.error.vault'));
       }
       setVaultAddress(created.vaultAddress);
       setStep('funding');
     } catch (e: any) {
-      setError(e?.message || 'The offer could not be completed.');
+      setError(e?.message || t('make.error.generic'));
       setStep('compose');
     }
   };
@@ -166,7 +168,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Offer on {escrowTitle(escrow, 'this payment')}
+          {t('make.title', { title: escrowTitle(escrow, t('make.thisPayment')) })}
         </h3>
         <p className="text-sm text-gray-500 dark:text-secondary-400 font-mono mt-1">
           {escrow.escrowContract}
@@ -175,13 +177,12 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
         {step === 'done' ? (
           <div className="mt-6 space-y-4">
             <div className="rounded-md border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-800 dark:text-green-200">
-              <div className="font-medium">Your offer is funded and live.</div>
+              <div className="font-medium">{t('make.done.title')}</div>
               <p className="mt-1">
-                The seller can now accept it. Nothing moves until they do — and if they never do,
-                you withdraw your capital from your offer list once it lapses.
+                {t('make.done.body')}
               </p>
             </div>
-            <Button type="button" className="w-full" onClick={onClose}>Done</Button>
+            <Button type="button" className="w-full" onClick={onClose}>{t('make.done.button')}</Button>
           </div>
         ) : (
           <div className="mt-6 space-y-4">
@@ -197,7 +198,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
 
             <div>
               <label htmlFor="discount" className="block text-sm font-medium text-gray-700 dark:text-secondary-200 mb-1">
-                Your discount rate (%)
+                {t('make.discount.label')}
               </label>
               <input
                 id="discount"
@@ -214,7 +215,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
 
             <div>
               <label htmlFor="residual" className="block text-sm font-medium text-gray-700 dark:text-secondary-200 mb-1">
-                Residual (% of the cashflow)
+                {t('make.residual.label')}
               </label>
               <input
                 id="residual"
@@ -228,33 +229,21 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
                 className="w-full px-3 py-2 border border-gray-300 dark:border-secondary-700 bg-white dark:bg-secondary-900 text-gray-900 dark:text-white rounded-md disabled:opacity-50"
               />
               <p className="text-xs text-gray-500 dark:text-secondary-400 mt-1">
-                {residualAllowed ? (
-                  <>
-                    A share of your deposit withheld from the seller at acceptance and paid to
-                    them at maturity instead. It does not change what you deposit or what you
-                    collect — so it costs you no yield — but it covers your loss first if the
-                    payment is disputed. One of the few levers you have.
-                  </>
-                ) : (
-                  <>
-                    This protected payment already carries a residual from an earlier sale, and a
-                    payment can hold only one. You cannot set another.
-                  </>
-                )}
+                {residualAllowed ? t('make.residual.allowed') : t('make.residual.notAllowed')}
               </p>
             </div>
 
             <div className="rounded-md bg-gray-50 dark:bg-secondary-900/60 p-3 text-sm space-y-1">
               <div className="flex justify-between text-gray-600 dark:text-secondary-300">
-                <span>You collect at maturity</span>
+                <span>{t('make.collect')}</span>
                 <span>{displayCurrency(basis.toString(), 'microUSDC')} {tokenSymbol}</span>
               </div>
               <div className="flex justify-between text-gray-600 dark:text-secondary-300">
-                <span>Your discount ({discount}%)</span>
+                <span>{t('make.discountLine', { rate: discount })}</span>
                 <span>− {displayCurrency((basis - offerAmount).toString(), 'microUSDC')} {tokenSymbol}</span>
               </div>
               <div className="flex justify-between font-medium text-gray-900 dark:text-white border-t border-gray-200 dark:border-secondary-700 pt-2 mt-1">
-                <span>You deposit now</span>
+                <span>{t('make.deposit')}</span>
                 <span>{displayCurrency(offerAmount.toString(), 'microUSDC')} {tokenSymbol}</span>
               </div>
 
@@ -266,11 +255,11 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
               */}
               {yieldPercent !== null && (
                 <div className="flex justify-between font-medium text-gray-900 dark:text-white">
-                  <span>Annualised yield</span>
+                  <span>{t('make.yield')}</span>
                   <span>
                     {yieldPercent.toFixed(1)}%
                     <span className="font-normal text-gray-500 dark:text-secondary-400">
-                      {' '}over {days} {days === 1 ? 'day' : 'days'}
+                      {' '}{t(days === 1 ? 'make.over.one' : 'make.over.other', { count: days })}
                     </span>
                   </span>
                 </div>
@@ -287,11 +276,11 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
               {holdbackAmount > BigInt(0) && supplierNow >= BigInt(0) && (
                 <div className="pt-2 mt-1 border-t border-gray-200 dark:border-secondary-700 space-y-1">
                   <div className="flex justify-between text-xs text-gray-500 dark:text-secondary-400">
-                    <span>↳ to the seller on acceptance, before the fee</span>
+                    <span>{t('make.split.now')}</span>
                     <span>{displayCurrency(supplierNow.toString(), 'microUSDC')} {tokenSymbol}</span>
                   </div>
                   <div className="flex justify-between text-xs text-gray-500 dark:text-secondary-400">
-                    <span>↳ residual, to the seller at maturity</span>
+                    <span>{t('make.split.residual')}</span>
                     <span>{displayCurrency(holdbackAmount.toString(), 'microUSDC')} {tokenSymbol}</span>
                   </div>
                 </div>
@@ -299,15 +288,12 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
 
               {residualExceedsDeposit && (
                 <p className="text-xs text-red-600 dark:text-red-400 pt-1">
-                  The residual plus the venue fee would exceed your deposit, so there would be
-                  nothing left to pay the seller and the contract would reject this offer. Lower
-                  the residual, the discount, or both.
+                  {t('make.residualExceeds')}
                 </p>
               )}
               {payoutUnavailable && (
                 <p className="text-xs text-amber-700 dark:text-amber-300 pt-1">
-                  The payment&apos;s exact payout could not be read, so this is priced off the gross
-                  amount. The real figure is slightly lower — the creator fee comes out of it.
+                  {t('make.payoutUnavailable')}
                 </p>
               )}
             </div>
@@ -317,8 +303,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
               and any residual come out of the LP's deposit before they see it (§8.5a).
             */}
             <p className="text-xs text-gray-500 dark:text-secondary-400">
-              The seller sees what they would receive after the platform fee and any residual — a
-              smaller number than your deposit. They accept or decline; nothing moves until they do.
+              {t('make.sellerSees')}
             </p>
 
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -344,15 +329,15 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
             ) : (
               <div className="flex gap-3">
                 <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={step === 'creating'}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="button" className="flex-1" onClick={submit} disabled={!canSubmit}>
                   {step === 'compose' ? (
-                    'Make this offer'
+                    t('make.submit')
                   ) : (
                     <>
                       <LoadingSpinner className="w-4 h-4 mr-2" />
-                      Creating vault…
+                      {t('make.creating')}
                     </>
                   )}
                 </Button>
@@ -361,7 +346,7 @@ export default function MakeOfferModal({ escrow, lpAddress, onClose, onOfferMade
 
             {!ethers.isAddress(lpAddress) && (
               <p className="text-xs text-red-600 dark:text-red-400">
-                Connect a wallet before making an offer.
+                {t('make.connect')}
               </p>
             )}
           </div>

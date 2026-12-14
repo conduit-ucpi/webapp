@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { lt } from './theme';
+import { usePageT } from '@/config/locales';
 
 const display = { fontFamily: 'var(--lt-font-display)' } as const;
 
+/** The words are config/locales (timeline.*), so the card is in the page's language. */
 const STAGES = [
-  { key: 'create', label: 'Create', who: 'Seller', line: 'Sets $1,200 and a payout date 14 days out.' },
-  { key: 'fund', label: 'Fund', who: 'Buyer', line: 'Pays into the contract. Neither side can touch it.' },
-  { key: 'release', label: 'Release', who: 'Contract', line: 'Payout date arrives. $1,188 lands with the seller.' },
+  { key: 'create', label: 'timeline.create', who: 'timeline.seller', line: 'timeline.createLine' },
+  { key: 'fund', label: 'timeline.fund', who: 'timeline.buyer', line: 'timeline.fundLine' },
+  { key: 'release', label: 'timeline.release', who: 'timeline.contract', line: 'timeline.releaseLine' },
 ] as const;
 
 /**
@@ -16,6 +18,7 @@ const STAGES = [
  * has no screen of its own.
  */
 export default function EscrowTimeline({ stage: controlled }: { stage?: number } = {}) {
+  const t = usePageT();
   const [own, setStage] = useState(0);
   const [paused, setPaused] = useState(false);
   // A page can drive the stage from its own scroll position; then the loop stays off.
@@ -39,11 +42,11 @@ export default function EscrowTimeline({ stage: controlled }: { stage?: number }
       data-testid="escrow-timeline"
     >
       <div className="flex items-center justify-between">
-        <span className={`text-xs uppercase tracking-[0.2em] ${lt.muted}`}>A protected payment, live</span>
-        <span className={`text-xs ${lt.muted}`}>{paused ? 'paused' : 'playing'}</span>
+        <span className={`text-xs uppercase tracking-[0.2em] ${lt.muted}`}>{t('timeline.title')}</span>
+        <span className={`text-xs ${lt.muted}`}>{paused ? t('timeline.paused') : t('timeline.playing')}</span>
       </div>
 
-      <div className="mt-5 flex items-center gap-2" role="tablist" aria-label="Protected payment stages">
+      <div className="mt-5 flex items-center gap-2" role="tablist" aria-label={t('timeline.stagesAria')}>
         {STAGES.map((s, i) => (
           <button
             key={s.key}
@@ -59,7 +62,7 @@ export default function EscrowTimeline({ stage: controlled }: { stage?: number }
               animate={{ width: i < stage ? '100%' : i === stage ? '100%' : '0%' }}
               transition={{ duration: i === stage ? 2.4 : 0.2, ease: 'linear' }}
             />
-            <span className="sr-only">{s.label}</span>
+            <span className="sr-only">{t(s.label)}</span>
           </button>
         ))}
       </div>
@@ -68,7 +71,7 @@ export default function EscrowTimeline({ stage: controlled }: { stage?: number }
         {STAGES.map((s, i) => (
           <div key={s.key} className={`text-sm ${i === stage ? lt.fg : lt.muted}`}>
             <span className={`block text-2xl font-light ${i === stage ? lt.accentText : ''}`} style={display}>0{i + 1}</span>
-            {s.label}
+            {t(s.label)}
           </div>
         ))}
       </div>
@@ -76,21 +79,21 @@ export default function EscrowTimeline({ stage: controlled }: { stage?: number }
       <div className={`mt-6 p-4 ${lt.bg} ${lt.radius} min-h-[120px]`}>
         <AnimatePresence mode="wait">
           <motion.div key={current.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-            <p className={`text-xs uppercase tracking-[0.2em] ${lt.muted}`}>{current.who}</p>
-            <p className={`mt-2 text-lg ${lt.fg}`} style={display}>{current.line}</p>
+            <p className={`text-xs uppercase tracking-[0.2em] ${lt.muted}`}>{t(current.who)}</p>
+            <p className={`mt-2 text-lg ${lt.fg}`} style={display}>{t(current.line)}</p>
           </motion.div>
         </AnimatePresence>
       </div>
 
       <div className={`mt-4 flex items-center justify-between text-sm border-t pt-4 ${lt.border}`}>
-        <span className={lt.muted}>Contract balance</span>
-        <span className={`font-medium ${lt.fg}`}>{released ? '$0.00' : locked ? '$1,200.00 locked' : '$0.00'}</span>
+        <span className={lt.muted}>{t('timeline.balance')}</span>
+        <span className={`font-medium ${lt.fg}`}>{released ? '$0.00' : locked ? t('timeline.locked') : '$0.00'}</span>
       </div>
       <div className={`flex items-center justify-between text-sm pt-2`}>
-        <span className={lt.muted}>Seller wallet</span>
+        <span className={lt.muted}>{t('timeline.sellerWallet')}</span>
         <span className={`font-medium ${released ? lt.accentText : lt.fg}`}>{released ? '+$1,188.00' : '—'}</span>
       </div>
-      <p className={`mt-4 text-[11px] ${lt.muted}`}>The buyer can dispute before release date and freeze the funds. After that, nothing can.</p>
+      <p className={`mt-4 text-[11px] ${lt.muted}`}>{t('timeline.note')}</p>
     </div>
   );
 }

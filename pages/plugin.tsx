@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Head from 'next/head'
 import { useLocale } from '@conduit-ucpi/whitelabel-sdk'
 import { usePageT } from '@/config/locales'
+import { usePluginT } from '@/config/locales/pages/plugin'
 import TermsOfService from '@/components/legal/TermsOfService'
 import PrivacyPolicy, { PRIVACY_FILE } from '@/components/legal/PrivacyPolicy'
 import DisputePolicyText from '@/components/legal/DisputePolicyText'
@@ -41,6 +42,7 @@ interface PluginPageProps {
 
 export default function PluginPage({ termsUpdated, termsVersion, privacyUpdated }: PluginPageProps) {
   const t = usePageT()
+  const tp = usePluginT()
   const locale = useLocale()
   const [activeSection, setActiveSection] = useState<keyof typeof SECTIONS>('faq')
 
@@ -63,7 +65,7 @@ export default function PluginPage({ termsUpdated, termsVersion, privacyUpdated 
 
             {/* Navigation */}
             <div className="border-b border-secondary-200 dark:border-secondary-700">
-              <nav className="flex space-x-8 px-6" aria-label="Tabs">
+              <nav className="flex space-x-8 px-6" aria-label={tp('tabs.ariaLabel')}>
                 {(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((key) => (
                   <button
                     key={key}

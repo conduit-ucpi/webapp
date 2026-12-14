@@ -6,6 +6,8 @@ import { displayCurrency } from '@/utils/currency';
 import { hoursUntil } from '@/utils/marketplace';
 import { AcceptFlowNotice } from '@/components/marketplace/OfferDisclosures';
 import type { OfferView } from '@/types/marketplace';
+import { withNodes } from '@conduit-ucpi/whitelabel-sdk';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface OfferDetailsModalProps {
   isOpen: boolean;
@@ -98,6 +100,7 @@ export default function OfferDetailsModal({
   onAccept,
   onDecline,
 }: OfferDetailsModalProps) {
+  const t = useMarketplaceT();
   const num = (v: string | null | undefined) => Number(v ?? 0);
 
   const netNow = num(offer.netAmount);
@@ -121,7 +124,7 @@ export default function OfferDetailsModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Offer details"
+      title={t('details.title')}
       size="large"
       children={
         <div className="space-y-6">
@@ -129,14 +132,14 @@ export default function OfferDetailsModal({
           <div className="flex flex-col sm:flex-row sm:items-start justify-between pb-4 border-b border-secondary-200 gap-3">
             <div>
               <h3 className="text-xl font-semibold text-secondary-900">
-                There is an offer to buy this payment
+                {t('details.heading')}
               </h3>
               <div className="text-sm text-secondary-600 mt-1">
-                From <ExpandableHash hash={offer.lp || ''} />
+                {withNodes(t('details.from'), { lp: <ExpandableHash hash={offer.lp || ''} /> })}
               </div>
               {offer.offerExpiry && (
                 <p className="text-sm text-secondary-500 mt-1">
-                  Lapses in {hoursUntil(offer.offerExpiry)}h
+                  {t('details.lapses', { hours: hoursUntil(offer.offerExpiry) })}
                 </p>
               )}
             </div>
@@ -145,7 +148,7 @@ export default function OfferDetailsModal({
                 {displayCurrency(netNow, 'microUSDC')}
               </p>
               <p className="text-sm text-secondary-500 mt-1">
-                paid to you today
+                {t('details.paidToday')}
               </p>
             </div>
           </div>
@@ -154,36 +157,36 @@ export default function OfferDetailsModal({
             {/* ── What waiting is worth ── */}
             <div className="space-y-3">
               <h4 className="font-semibold text-secondary-900 text-lg">
-                If you wait
+                {t('details.wait.heading')}
               </h4>
               <div className="rounded-lg bg-secondary-50 p-3 text-sm space-y-1">
                 {nominalAmount !== undefined ? (
                   <>
-                    <Row label="Payment amount" value={nominalAmount} tokenSymbol={tokenSymbol} />
+                    <Row label={t('details.wait.amount')} value={nominalAmount} tokenSymbol={tokenSymbol} />
                     {platformFee !== null && platformFee > 0 && (
                       <Row
-                        label="Platform fee"
+                        label={t('common.platformFee')}
                         value={platformFee}
                         tokenSymbol={tokenSymbol}
                         negative
                       />
                     )}
                     <Row
-                      label="You receive at maturity"
+                      label={t('details.wait.receive')}
                       value={payoutAmount ?? nominalAmount}
                       tokenSymbol={tokenSymbol}
                       strong
                       divider
                       note={
                         maturity
-                          ? `On ${new Date(maturity * 1000).toLocaleDateString()}, once the dispute window closes.`
-                          : 'Once the dispute window closes.'
+                          ? t('details.wait.note.date', { date: new Date(maturity * 1000).toLocaleDateString() })
+                          : t('details.wait.note.noDate')
                       }
                     />
                   </>
                 ) : (
                   <p className="text-secondary-500">
-                    The payment's own figures could not be read just now.
+                    {t('details.wait.unreadable')}
                   </p>
                 )}
               </div>
@@ -192,16 +195,16 @@ export default function OfferDetailsModal({
             {/* ── What the offer is worth ── */}
             <div className="space-y-3">
               <h4 className="font-semibold text-secondary-900 text-lg">
-                If you accept
+                {t('details.accept.heading')}
               </h4>
               <div className="rounded-lg bg-secondary-50 p-3 text-sm space-y-1">
-                <Row label="Offer" value={deposit} tokenSymbol={tokenSymbol} />
-                <Row label="Marketplace fee" value={venueFee} tokenSymbol={tokenSymbol} negative />
+                <Row label={t('common.offer')} value={deposit} tokenSymbol={tokenSymbol} />
+                <Row label={t('details.accept.marketplaceFee')} value={venueFee} tokenSymbol={tokenSymbol} negative />
                 {residual > 0 && (
-                  <Row label="Residual, held back" value={residual} tokenSymbol={tokenSymbol} negative />
+                  <Row label={t('details.accept.residualHeld')} value={residual} tokenSymbol={tokenSymbol} negative />
                 )}
                 <Row
-                  label="You receive today"
+                  label={t('details.accept.receiveToday')}
                   value={netNow}
                   tokenSymbol={tokenSymbol}
                   strong
@@ -209,15 +212,15 @@ export default function OfferDetailsModal({
                 />
                 {residual > 0 && (
                   <Row
-                    label="Residual, at maturity"
+                    label={t('details.accept.residualAtMaturity')}
                     value={residual}
                     tokenSymbol={tokenSymbol}
-                    note="Your own money, held back until the payment settles. It comes to you in full if nobody disputes the payment."
+                    note={t('details.accept.residualNote')}
                   />
                 )}
                 {residual > 0 && (
                   <Row
-                    label="Total, if undisputed"
+                    label={t('details.accept.total')}
                     value={totalIfClean}
                     tokenSymbol={tokenSymbol}
                     strong
@@ -234,11 +237,12 @@ export default function OfferDetailsModal({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h4 className="font-semibold text-blue-900">
-                    What this costs you
+                    {t('details.cost.heading')}
                   </h4>
                   <p className="text-blue-800 text-sm mt-1">
-                    Getting paid today instead of waiting
-                    {maturity ? ` until ${new Date(maturity * 1000).toLocaleDateString()}` : ' until maturity'}.
+                    {maturity
+                      ? t('details.cost.date', { date: new Date(maturity * 1000).toLocaleDateString() })
+                      : t('details.cost.maturity')}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">
@@ -253,10 +257,7 @@ export default function OfferDetailsModal({
 
           {residual > 0 && (
             <p className="text-sm text-secondary-600">
-              If the payment is disputed and the buyer is refunded, the residual covers that loss
-              first and you receive less than the{' '}
-              {displayCurrency(residual, 'microUSDC')} {tokenSymbol} above — that is what it is
-              for. The figures here assume no dispute is raised.
+              {t('details.residualWarning', { amount: displayCurrency(residual, 'microUSDC'), token: tokenSymbol })}
             </p>
           )}
 
@@ -271,13 +272,13 @@ export default function OfferDetailsModal({
 
           <div className="flex flex-wrap gap-2 justify-end border-t border-secondary-200 pt-4">
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
-              Close
+              {t('details.close')}
             </Button>
             <Button type="button" variant="outline" onClick={onDecline} disabled={busy}>
-              Decline
+              {t('common.decline')}
             </Button>
             <Button type="button" onClick={onAccept} disabled={busy}>
-              {busy ? <LoadingSpinner className="w-4 h-4" /> : 'Accept — get paid today'}
+              {busy ? <LoadingSpinner className="w-4 h-4" /> : t('details.acceptButton')}
             </Button>
           </div>
         </div>

@@ -9,6 +9,8 @@ import { acceptableOffers, hoursUntil, reconciledLabel } from '@/utils/marketpla
 import { AcceptFlowNotice, NetProceedsBreakdown } from '@/components/marketplace/OfferDisclosures';
 import OfferDetailsModal from '@/components/marketplace/OfferDetailsModal';
 import type { OfferView } from '@/types/marketplace';
+import { withNodes } from '@conduit-ucpi/whitelabel-sdk';
+import { reconciledText, useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface SellerOfferBookProps {
   escrowContract: string;
@@ -43,6 +45,7 @@ export default function SellerOfferBook({
   maturity,
   onAccepted
 }: SellerOfferBookProps) {
+  const t = useMarketplaceT();
   const { config } = useConfig();
   const { data, loading, error, refetch } = useOfferBook(escrowContract);
   const { refresh, refreshing } = useRefreshFromChain(refetch);
@@ -67,16 +70,16 @@ export default function SellerOfferBook({
    */
   const accept = async (offer: OfferView) => {
     if (!offer.lp) {
-      setActionError('This offer has no LP recorded, so the transfer target cannot be set.');
+      setActionError(t('book.error.noLp'));
       return;
     }
     setBusyVault(offer.vaultAddress);
     setActionError(null);
     try {
-      setStage('Authorising the swap…');
+      setStage(t('common.stage.authorising'));
       await approveRecipientTransfer(escrowContract, offer.vaultAddress, offer.lp);
 
-      setStage('Completing the swap…');
+      setStage(t('common.stage.completing'));
       await acceptOffer(offer.vaultAddress);
 
       setConfirming(null);
@@ -106,7 +109,7 @@ export default function SellerOfferBook({
     } catch (e: any) {
       setActionError(
         e?.message ||
-          'The swap did not complete. If the five-minute authorisation lapsed, simply start again — nothing is at risk.'
+          t('book.error.swap')
       );
     } finally {
       setBusyVault(null);
@@ -134,7 +137,7 @@ export default function SellerOfferBook({
        */
       if (!(await refresh())) await refetch();
     } catch (e: any) {
-      setActionError(e?.message || 'Declining did not go through.');
+      setActionError(e?.message || t('book.error.decline'));
     } finally {
       setBusyVault(null);
     }
@@ -153,10 +156,10 @@ export default function SellerOfferBook({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-gray-500 dark:text-secondary-400">
           {/* "No offers" and "no offers as of an hour ago" are different answers. */}
-          {reconciledLabel(data?.lastReconciledAt)}
+          {reconciledText(t, reconciledLabel(data?.lastReconciledAt))}
         </p>
         <Button type="button" size="sm" variant="ghost" onClick={() => refresh()} disabled={refreshing}>
-          {refreshing ? 'Checking…' : 'Check for updates'}
+          {refreshing ? t('common.checking') : t('common.checkForUpdates')}
         </Button>
       </div>
 
@@ -168,7 +171,7 @@ export default function SellerOfferBook({
 
       {offers.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-secondary-400 py-2">
-          No offers on this payment yet.
+          {t('book.none')}
         </p>
       ) : (
         offers.map((offer) => {
@@ -185,42 +188,47 @@ export default function SellerOfferBook({
                 <div>
                   {/* The net is the headline. Everything else is the explanation of it. */}
                   <div className="text-base font-medium text-gray-900 dark:text-white">
-                    Get{' '}
-                    <span className="text-primary-600 dark:text-primary-400">
-                      {displayCurrency(offer.netAmount ?? 0, 'microUSDC')} {tokenSymbol}
-                    </span>{' '}
-                    today
+                    {withNodes(t('book.get'), {
+                      amount: (
+                        <span className="text-primary-600 dark:text-primary-400">
+                          {displayCurrency(offer.netAmount ?? 0, 'microUSDC')} {tokenSymbol}
+                        </span>
+                      )
+                    })}
                   </div>
                   {givenUp !== null && givenUp > 0 && (
                     <div className="text-sm text-gray-600 dark:text-secondary-300 mt-1">
-                      Instead of waiting {maturity ? `until ${new Date(maturity * 1000).toLocaleDateString()}` : 'until maturity'} for{' '}
-                      {displayCurrency(maturityAmount!, 'microUSDC')} {tokenSymbol} — you give up{' '}
-                      {displayCurrency(givenUp, 'microUSDC')} {tokenSymbol}
+                      {t(maturity ? 'book.instead.date' : 'book.instead.maturity', {
+                        date: maturity ? new Date(maturity * 1000).toLocaleDateString() : '',
+                        amount: displayCurrency(maturityAmount!, 'microUSDC'),
+                        givenUp: displayCurrency(givenUp, 'microUSDC'),
+                        token: tokenSymbol
+                      })}
                     </div>
                   )}
                   {offer.offerExpiry && (
                     <div className="text-xs text-gray-500 dark:text-secondary-400 mt-1">
-                      Offer lapses in {hoursUntil(offer.offerExpiry)}h
+                      {t('book.lapses', { hours: hoursUntil(offer.offerExpiry) })}
                     </div>
                   )}
                 </div>
 
                 <div className="flex gap-2 flex-shrink-0">
                   <Button type="button" size="sm" variant="ghost" onClick={() => setViewing(offer)} disabled={isBusy}>
-                    View details
+                    {t('book.viewDetails')}
                   </Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => decline(offer)} disabled={isBusy}>
-                    Decline
+                    {t('common.decline')}
                   </Button>
                   <Button type="button" size="sm" onClick={() => setConfirming(offer)} disabled={isBusy}>
-                    {isBusy ? <LoadingSpinner className="w-4 h-4" /> : 'Accept'}
+                    {isBusy ? <LoadingSpinner className="w-4 h-4" /> : t('book.accept')}
                   </Button>
                 </div>
               </div>
 
               {confirming?.vaultAddress === offer.vaultAddress && (
                 <div className="mt-4 border-t border-gray-200 dark:border-secondary-700 pt-4 space-y-3">
-                  <h4 className="font-medium text-gray-900 dark:text-white">Accept this offer?</h4>
+                  <h4 className="font-medium text-gray-900 dark:text-white">{t('book.confirm.title')}</h4>
 
                   <NetProceedsBreakdown
                     offerAmount={offer.offerAmount}
@@ -231,8 +239,7 @@ export default function SellerOfferBook({
                   />
 
                   <p className="text-sm text-gray-700 dark:text-secondary-200">
-                    Accepting hands this payment to the buyer of your cashflow and pays you now. It
-                    happens in one on-chain swap and cannot be undone.
+                    {t('book.confirm.body')}
                   </p>
 
                   <AcceptFlowNotice />
@@ -246,10 +253,10 @@ export default function SellerOfferBook({
 
                   <div className="flex gap-2 justify-end">
                     <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(null)} disabled={isBusy}>
-                      Cancel
+                      {t('common.cancel')}
                     </Button>
                     <Button type="button" size="sm" onClick={() => accept(offer)} disabled={isBusy}>
-                      Confirm — get paid now
+                      {t('book.confirm.button')}
                     </Button>
                   </div>
                 </div>

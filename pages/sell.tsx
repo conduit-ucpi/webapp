@@ -10,6 +10,30 @@ import { getSiteNameFromDomain } from '@/utils/siteName';
 import { useAuth } from '@/components/auth';
 import { motion } from 'framer-motion';
 import { isr } from '@/utils/isr';
+import { useSellT, sellEn } from '@/config/locales/pages/sell';
+
+type SellKey = keyof typeof sellEn;
+
+const STEPS: { num: string; title: SellKey; desc: SellKey }[] = [
+  { num: '01', title: 'how.1.title', desc: 'how.1.desc' },
+  { num: '02', title: 'how.2.title', desc: 'how.2.desc' },
+  { num: '03', title: 'how.3.title', desc: 'how.3.desc' },
+];
+
+const pairs = (section: string, names: string[]) =>
+  names.map((name) => ({ label: `${section}.${name}.label` as SellKey, text: `${section}.${name}.text` as SellKey }));
+
+const REASONS = pairs('why', ['chargebacks', 'processor', 'settlement', 'anySale', 'buyer', 'signup']);
+const USE_CASES = pairs('who', ['freelancers', 'online', 'services', 'crossBorder']);
+
+const PRICING_ROWS: { label: SellKey; value: SellKey }[] = [
+  { label: 'pricing.setup', value: 'pricing.none' },
+  { label: 'pricing.monthly', value: 'pricing.none' },
+  { label: 'pricing.chargeback', value: 'pricing.none' },
+  { label: 'pricing.hold', value: 'pricing.none' },
+  { label: 'pricing.vetting', value: 'pricing.none' },
+  { label: 'pricing.testing', value: 'pricing.free' },
+];
 
 // ---------------------------------------------------------------------------
 // Page
@@ -17,6 +41,7 @@ import { isr } from '@/utils/isr';
 
 export default function Sell() {
   const router = useRouter();
+  const t = useSellT();
   const { user, connect } = useAuth();
 
   const handleConnectAndNavigate = async (destination: string) => {
@@ -46,9 +71,9 @@ export default function Sell() {
   return (
     <>
       <SEO
-        title={`Sell with ${siteName} — Get Paid in Stablecoins with Payment Protection`}
-        description="Create secure payment requests and get paid in USDC. A time-locked protected payment covers both sides. No chargebacks, instant settlement, 1% flat fee."
-        keywords="sell crypto, accept USDC, stablecoin payments, escrow payment request, get paid crypto, freelancer payments, secure invoicing"
+        title={t('seo.title', { siteName })}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
         canonical="/sell"
         structuredData={[financialServiceSchema, articleSchema]}
       />
@@ -64,15 +89,15 @@ export default function Sell() {
         {/* ================================================================ */}
         {/* HERO                                                             */}
         {/* ================================================================ */}
-        <section className="min-h-[90vh] flex items-center" aria-label="Hero">
+        <section className="min-h-[90vh] flex items-center" aria-label={t('hero.aria')}>
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-24 lg:py-32 w-full">
             <motion.div variants={heroStagger} initial="hidden" animate="show">
               <motion.h1
                 variants={heroChild}
                 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-secondary-900 dark:text-white leading-[1.1] tracking-tight max-w-3xl"
               >
-                Get paid in stablecoins.{' '}
-                <span className="text-primary-500">No chargebacks.</span>
+                {t('hero.title')}{' '}
+                <span className="text-primary-500">{t('hero.titleAccent')}</span>
               </motion.h1>
 
               <motion.p
@@ -80,12 +105,12 @@ export default function Sell() {
                 className="mt-6 text-base text-secondary-500 dark:text-secondary-400 max-w-xl leading-relaxed"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Send a payment request, your buyer pays into a time-locked protected payment, and you get paid automatically on the payout date. 1&nbsp;% fee. No middleman holding your money.
+                {t('hero.lead')}
               </motion.p>
 
               <motion.div variants={heroChild} className="mt-12 flex flex-wrap gap-3">
-                <button className={btnPrimary} onClick={() => handleConnectAndNavigate('/create')}>Create Payment Request</button>
-                <button className={btnOutline} onClick={() => handleConnectAndNavigate('/dashboard')}>View Dashboard</button>
+                <button className={btnPrimary} onClick={() => handleConnectAndNavigate('/create')}>{t('cta.create')}</button>
+                <button className={btnOutline} onClick={() => handleConnectAndNavigate('/dashboard')}>{t('cta.dashboard')}</button>
               </motion.div>
 
               <motion.div variants={heroChild} className="mt-8 pt-8 border-t border-secondary-200 dark:border-secondary-700 max-w-md">
@@ -93,7 +118,7 @@ export default function Sell() {
                   href="/for/merchants"
                   className="text-sm text-secondary-500 dark:text-secondary-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
                 >
-                  Looking to add crypto checkout to your store? See merchant integrations &rarr;
+                  {t('hero.merchants')}
                 </Link>
               </motion.div>
 
@@ -101,11 +126,11 @@ export default function Sell() {
                 variants={heroChild}
                 className="mt-14 flex flex-wrap gap-x-8 gap-y-2 text-xs text-secondary-400 dark:text-secondary-500"
               >
-                <span>1% flat fee</span>
-                <span>Instant settlement</span>
-                <span>No chargebacks</span>
-                <span>No vetting</span>
-                <a href="https://github.com/conduit-ucpi/contracts" target="_blank" rel="noopener noreferrer" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors underline">Open source</a>
+                <span>{t('facts.fee')}</span>
+                <span>{t('facts.settlement')}</span>
+                <span>{t('facts.chargebacks')}</span>
+                <span>{t('facts.vetting')}</span>
+                <a href="https://github.com/conduit-ucpi/contracts" target="_blank" rel="noopener noreferrer" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors underline">{t('facts.openSource')}</a>
               </motion.div>
             </motion.div>
           </div>
@@ -116,43 +141,27 @@ export default function Sell() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="How selling works"
+          aria-label={t('how.aria')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-24 lg:py-32">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-16">
-                How it works
+                {t('how.eyebrow')}
               </p>
             </Fade>
 
             <div className="grid md:grid-cols-3 gap-x-12 gap-y-16">
-              {[
-                {
-                  num: '01',
-                  title: 'Create a request',
-                  desc: 'Set the amount, describe what you\'re selling, and choose a payout date. You\'ll get a payment link you can share with anyone.',
-                },
-                {
-                  num: '02',
-                  title: 'Buyer pays into a protected payment',
-                  desc: 'Your buyer clicks the link, connects a wallet, and pays. Funds are locked in a smart contract — safe from both sides until the payout date.',
-                },
-                {
-                  num: '03',
-                  title: 'You get paid',
-                  desc: 'On the payout date, funds release to your wallet automatically. If the buyer has a problem, they can raise a dispute before that date.',
-                },
-              ].map((step, i) => (
+              {STEPS.map((step, i) => (
                 <Fade key={step.num} delay={i * 0.1}>
                   <div>
                     <span className="text-[3.5rem] sm:text-[5rem] leading-none font-extralight text-secondary-100 dark:text-secondary-800 select-none block mb-4">
                       {step.num}
                     </span>
                     <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">
-                      {step.title}
+                      {t(step.title)}
                     </h3>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
-                      {step.desc}
+                      {t(step.desc)}
                     </p>
                   </div>
                 </Fade>
@@ -166,55 +175,30 @@ export default function Sell() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800 bg-secondary-50 dark:bg-secondary-900"
-          aria-label="Why sellers choose this"
+          aria-label={t('why.aria')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-24 lg:py-32">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-                Why sellers use {siteName}
+                {t('why.eyebrow', { siteName })}
               </p>
               <h2
                 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-16"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Get paid without giving up control.
+                {t('why.title')}
               </h2>
             </Fade>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-10">
-              {[
-                {
-                  label: 'No chargebacks',
-                  text: 'Once the payout date passes, the funds are yours. No surprise reversals weeks later.',
-                },
-                {
-                  label: 'No payment processor',
-                  text: 'Funds go from the payment contract to your wallet. No one holds your money, takes a float, or freezes your account.',
-                },
-                {
-                  label: 'Instant settlement',
-                  text: 'Funds arrive in your wallet the moment the payout date passes. No 3-5 business day wait.',
-                },
-                {
-                  label: 'Works for any sale',
-                  text: 'Freelance work, physical goods, digital products, services — if you can describe it, you can sell it.',
-                },
-                {
-                  label: 'Buyer gets protection too',
-                  text: 'Payment protection gives your buyer confidence to pay. They know funds are safe until you deliver.',
-                },
-                {
-                  label: 'No sign-up required',
-                  text: 'No KYC, no applications, no waiting. Connect a wallet and create your first payment request in minutes.',
-                },
-              ].map((item, i) => (
+              {REASONS.map((item, i) => (
                 <Fade key={i} delay={i * 0.06}>
                   <div>
                     <h3 className="text-sm font-medium text-secondary-900 dark:text-white mb-1">
-                      {item.label}
+                      {t(item.label)}
                     </h3>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
-                      {item.text}
+                      {t(item.text)}
                     </p>
                   </div>
                 </Fade>
@@ -228,47 +212,30 @@ export default function Sell() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Use cases"
+          aria-label={t('who.aria')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-24 lg:py-32">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-                Who it&apos;s for
+                {t('who.eyebrow')}
               </p>
               <h2
                 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-16"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                From freelancers to storefronts.
+                {t('who.title')}
               </h2>
             </Fade>
 
             <div className="grid sm:grid-cols-2 gap-x-12 gap-y-10">
-              {[
-                {
-                  label: 'Freelancers & contractors',
-                  text: 'Send a payment request before you start work. Your client funds the protected payment upfront, and you get paid when the job is delivered.',
-                },
-                {
-                  label: 'Online sellers',
-                  text: 'List a product, share the payment link, and ship when the buyer pays. No marketplace fees, no platform lock-in.',
-                },
-                {
-                  label: 'Service providers',
-                  text: 'Consultants, designers, developers — set a payout date that matches your delivery timeline and get paid automatically.',
-                },
-                {
-                  label: 'Cross-border payments',
-                  text: 'USDC settles globally with no currency conversion, no wire fees, and no 3-day hold. Same cost whether your buyer is next door or overseas.',
-                },
-              ].map((item, i) => (
+              {USE_CASES.map((item, i) => (
                 <Fade key={i} delay={i * 0.06}>
                   <div>
                     <h3 className="text-sm font-medium text-secondary-900 dark:text-white mb-1">
-                      {item.label}
+                      {t(item.label)}
                     </h3>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
-                      {item.text}
+                      {t(item.text)}
                     </p>
                   </div>
                 </Fade>
@@ -282,7 +249,7 @@ export default function Sell() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Pricing"
+          aria-label={t('pricing.aria')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-24 lg:py-32">
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
@@ -292,37 +259,22 @@ export default function Sell() {
                     1<span className="text-primary-500">%</span>
                   </span>
                   <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-2">
-                    per transaction. Nothing else.
+                    {t('pricing.per')}
                   </p>
                 </div>
               </Fade>
 
               <Fade delay={0.1}>
                 <div className="space-y-4 text-sm text-secondary-500 dark:text-secondary-400 pb-4">
-                  <div className="flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3">
-                    <span>Setup costs</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">None</span>
-                  </div>
-                  <div className="flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3">
-                    <span>Monthly fees</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">None</span>
-                  </div>
-                  <div className="flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3">
-                    <span>Chargeback fees</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">None</span>
-                  </div>
-                  <div className="flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3">
-                    <span>Payment hold / float</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">None</span>
-                  </div>
-                  <div className="flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3">
-                    <span>KYC / KYB / vetting</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">None</span>
-                  </div>
-                  <div className="flex justify-between pb-3">
-                    <span>Testing</span>
-                    <span className="text-secondary-900 dark:text-white font-medium">Free</span>
-                  </div>
+                  {PRICING_ROWS.map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={i < PRICING_ROWS.length - 1 ? 'flex justify-between border-b border-secondary-100 dark:border-secondary-800 pb-3' : 'flex justify-between pb-3'}
+                    >
+                      <span>{t(row.label)}</span>
+                      <span className="text-secondary-900 dark:text-white font-medium">{t(row.value)}</span>
+                    </div>
+                  ))}
                 </div>
               </Fade>
             </div>
@@ -334,7 +286,7 @@ export default function Sell() {
         {/* ================================================================ */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Get started"
+          aria-label={t('final.aria')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 pt-24 lg:pt-28 pb-16 lg:pb-20">
             <Fade>
@@ -342,14 +294,14 @@ export default function Sell() {
                 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug mb-3"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Ready to get paid?
+                {t('final.title')}
               </h2>
               <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8 max-w-md">
-                Connect your wallet and create your first payment request. No sign-up forms, no approval process.
+                {t('final.lead')}
               </p>
               <div className="flex flex-wrap gap-3">
-                <button className={btnPrimary} onClick={() => handleConnectAndNavigate('/create')}>Create Payment Request</button>
-                <button className={btnOutline} onClick={() => handleConnectAndNavigate('/dashboard')}>View Dashboard</button>
+                <button className={btnPrimary} onClick={() => handleConnectAndNavigate('/create')}>{t('cta.create')}</button>
+                <button className={btnOutline} onClick={() => handleConnectAndNavigate('/dashboard')}>{t('cta.dashboard')}</button>
               </div>
             </Fade>
 
@@ -357,10 +309,10 @@ export default function Sell() {
             <Fade delay={0.2}>
               <div className="mt-14 pt-8 border-t border-secondary-100 dark:border-secondary-800 flex flex-wrap gap-x-8 gap-y-3 text-xs text-secondary-400 dark:text-secondary-500">
                 <Link href="/how-it-works" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-                  How it works
+                  {t('links.how')}
                 </Link>
                 <Link href="/faq" className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors">
-                  FAQ
+                  {t('links.faq')}
                 </Link>
                 <a
                   href="https://github.com/conduit-ucpi/contracts"
@@ -368,7 +320,7 @@ export default function Sell() {
                   rel="noopener noreferrer"
                   className="hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
                 >
-                  Source code
+                  {t('links.source')}
                 </a>
                 <a
                   href="mailto:info@stabledrop.me"

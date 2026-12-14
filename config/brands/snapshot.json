@@ -328,7 +328,6 @@
         "id": "stabledrop",
         "name": "Stabledrop.me",
         "tagline": "Protected payments",
-        "locale": "en",
         "theme": {
           "primary": {
             "50": "250 255 236",

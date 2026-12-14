@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import SEO from '@/components/SEO';
+import { useSavingsCalculatorT } from '@/config/locales/pages/savingsCalculator';
 
 interface CostRow {
   label: string;
@@ -27,6 +28,7 @@ interface Calculations {
 }
 
 export default function MerchantSavingsCalculator() {
+  const t = useSavingsCalculatorT();
   const [monthlyVolume, setMonthlyVolume] = useState(25000);
   const [avgTransaction, setAvgTransaction] = useState(75);
   const [chargebackRate, setChargebackRate] = useState(0.5);
@@ -73,83 +75,83 @@ export default function MerchantSavingsCalculator() {
       yearlyChargebacks,
       rows: [
         {
-          label: 'Payment processing fee',
+          label: t('row.processing'),
           traditional: 0,
           stablecoin: escrowFee,
-          traditionalNote: 'Broken out below',
-          stablecoinNote: '1% — that\'s it',
+          traditionalNote: t('row.processing.cardNote'),
+          stablecoinNote: t('row.processing.stablecoinNote'),
           highlight: false
         },
         {
-          label: 'Interchange fees',
+          label: t('row.interchange'),
           traditional: interchange,
           stablecoin: 0,
-          traditionalNote: '~2% to issuing bank',
-          stablecoinNote: 'No intermediaries',
+          traditionalNote: t('row.interchange.cardNote'),
+          stablecoinNote: t('row.interchange.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Network fees',
+          label: t('row.network'),
           traditional: networkFee,
           stablecoin: 0,
-          traditionalNote: '0.14% to Visa/MC',
-          stablecoinNote: 'No card network',
+          traditionalNote: t('row.network.cardNote'),
+          stablecoinNote: t('row.network.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Processor markup',
+          label: t('row.processorMarkup'),
           traditional: processorMarkup,
           stablecoin: 0,
-          traditionalNote: '~0.4%',
-          stablecoinNote: 'No processor',
+          traditionalNote: t('row.processorMarkup.cardNote'),
+          stablecoinNote: t('row.processorMarkup.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Per-transaction fees',
+          label: t('row.perTransaction'),
           traditional: perTransactionFee,
           stablecoin: 0,
-          traditionalNote: '$0.25 each',
-          stablecoinNote: 'None',
+          traditionalNote: t('row.perTransaction.cardNote'),
+          stablecoinNote: t('row.perTransaction.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'PCI compliance',
+          label: t('row.pci'),
           traditional: pciCompliance,
           stablecoin: 0,
-          traditionalNote: 'Annual audit',
-          stablecoinNote: 'No card data',
+          traditionalNote: t('row.pci.cardNote'),
+          stablecoinNote: t('row.pci.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Chargeback fees',
+          label: t('row.chargeback'),
           traditional: chargebackFees,
           stablecoin: 0,
-          traditionalNote: `$20 × ${yearlyChargebacks} disputes`,
-          stablecoinNote: 'Protected payments, not chargebacks',
+          traditionalNote: t('row.chargeback.cardNote', { count: yearlyChargebacks }),
+          stablecoinNote: t('row.chargeback.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Fraud losses',
+          label: t('row.fraud'),
           traditional: fraudLosses,
           stablecoin: 0,
-          traditionalNote: '~0.5% CNP fraud',
-          stablecoinNote: 'No stolen card numbers',
+          traditionalNote: t('row.fraud.cardNote'),
+          stablecoinNote: t('row.fraud.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Settlement delay cost',
+          label: t('row.settlement'),
           traditional: floatCost,
           stablecoin: 0,
-          traditionalNote: '2-3 day float',
-          stablecoinNote: 'Instant settlement',
+          traditionalNote: t('row.settlement.cardNote'),
+          stablecoinNote: t('row.settlement.stablecoinNote'),
           highlight: true
         },
         {
-          label: 'Gas fees',
+          label: t('row.gas'),
           traditional: 0,
           stablecoin: 0,
-          traditionalNote: 'N/A',
-          stablecoinNote: 'Covered',
+          traditionalNote: t('row.gas.cardNote'),
+          stablecoinNote: t('row.gas.stablecoinNote'),
           highlight: false
         },
       ],
@@ -163,13 +165,13 @@ export default function MerchantSavingsCalculator() {
       profitIncrease,
       newProfit
     };
-  }, [monthlyVolume, avgTransaction, chargebackRate, profitMargin]);
+  }, [monthlyVolume, avgTransaction, chargebackRate, profitMargin, t]);
 
   const exportSpreadsheet = async () => {
     const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Conduit Checkout Cost Calculator';
-    const ws = wb.addWorksheet('Cost Comparison');
+    const ws = wb.addWorksheet(t('sheet.name'));
 
     // Column widths
     ws.columns = [
@@ -211,58 +213,58 @@ export default function MerchantSavingsCalculator() {
 
     // ── Title ──
     const titleCell = ws.getCell('A1');
-    titleCell.value = 'Checkout Cost Calculator';
+    titleCell.value = t('header.title');
     titleCell.font = headerFont;
     titleCell.fill = fillDark;
 
     // ── Inputs (rows 3-6) ──
     // Labels in A, editable values in B
-    ws.getCell('A3').value = 'Monthly Card Volume';
+    ws.getCell('A3').value = t('input.monthlyVolume');
     ws.getCell('A3').font = labelFont;
     ws.getCell('B3').value = monthlyVolume;
     ws.getCell('B3').numFmt = currency;
     ws.getCell('B3').font = inputFont;
     ws.getCell('B3').fill = fillRow;
 
-    ws.getCell('A4').value = 'Average Transaction';
+    ws.getCell('A4').value = t('input.avgTransaction');
     ws.getCell('A4').font = labelFont;
     ws.getCell('B4').value = avgTransaction;
     ws.getCell('B4').numFmt = currency;
     ws.getCell('B4').font = inputFont;
     ws.getCell('B4').fill = fillRow;
 
-    ws.getCell('A5').value = 'Chargeback Rate';
+    ws.getCell('A5').value = t('input.chargebackRate');
     ws.getCell('A5').font = labelFont;
     ws.getCell('B5').value = chargebackRate / 100;
     ws.getCell('B5').numFmt = pct;
     ws.getCell('B5').font = inputFont;
     ws.getCell('B5').fill = fillRow;
 
-    ws.getCell('A6').value = 'Profit Margin';
+    ws.getCell('A6').value = t('sheet.profitMargin');
     ws.getCell('A6').font = labelFont;
     ws.getCell('B6').value = profitMargin ? profitMargin / 100 : 0;
     ws.getCell('B6').numFmt = pct;
     ws.getCell('B6').font = inputFont;
     ws.getCell('B6').fill = fillRow;
 
-    ws.getCell('C3').value = '← Change these values';
+    ws.getCell('C3').value = t('sheet.changeValues');
     ws.getCell('C3').font = { italic: true, size: 9, color: { argb: '666666' } };
 
     // ── Derived values (row 8-10) ──
     // B3=monthlyVolume, B4=avgTransaction, B5=chargebackRate
-    ws.getCell('A8').value = 'Annual Volume';
+    ws.getCell('A8').value = t('sheet.annualVolume');
     ws.getCell('A8').font = labelFont;
     ws.getCell('B8').value = { formula: 'B3*12' };
     ws.getCell('B8').numFmt = currency;
     ws.getCell('B8').font = { bold: true, size: 11, color: { argb: 'FFFFFF' } };
 
-    ws.getCell('A9').value = 'Annual Transactions';
+    ws.getCell('A9').value = t('sheet.annualTransactions');
     ws.getCell('A9').font = labelFont;
     ws.getCell('B9').value = { formula: 'ROUND((B3/B4)*12,0)' };
     ws.getCell('B9').numFmt = '#,##0';
     ws.getCell('B9').font = { size: 11, color: { argb: 'FFFFFF' } };
 
-    ws.getCell('A10').value = 'Annual Chargebacks';
+    ws.getCell('A10').value = t('sheet.annualChargebacks');
     ws.getCell('A10').font = labelFont;
     ws.getCell('B10').value = { formula: 'ROUND(B9*B5,0)' };
     ws.getCell('B10').numFmt = '#,##0';
@@ -272,28 +274,28 @@ export default function MerchantSavingsCalculator() {
     const tableStart = 12;
 
     // Header row
-    ws.getCell(`A${tableStart}`).value = 'Cost Category';
+    ws.getCell(`A${tableStart}`).value = t('table.costCategory');
     ws.getCell(`A${tableStart}`).font = subFont;
     ws.getCell(`A${tableStart}`).fill = fillHeader;
-    ws.getCell(`B${tableStart}`).value = 'Card Payment';
+    ws.getCell(`B${tableStart}`).value = t('label.cardPayment');
     ws.getCell(`B${tableStart}`).font = { bold: true, size: 11, color: { argb: red } };
     ws.getCell(`B${tableStart}`).fill = fillHeader;
-    ws.getCell(`C${tableStart}`).value = 'Stablecoin';
+    ws.getCell(`C${tableStart}`).value = t('label.stablecoin');
     ws.getCell(`C${tableStart}`).font = { bold: true, size: 11, color: { argb: green } };
     ws.getCell(`C${tableStart}`).fill = fillHeader;
 
     // Cost rows with formulas referencing B8 (annual volume), B9 (annual txns), B10 (annual chargebacks)
     const costRows: Array<{ label: string; cardFormula: string; stableFormula: string }> = [
-      { label: 'Payment processing fee',   cardFormula: '0',              stableFormula: 'B8*0.01' },
-      { label: 'Interchange fees (~2%)',    cardFormula: 'B8*0.02',       stableFormula: '0' },
-      { label: 'Network fees (0.14%)',      cardFormula: 'B8*0.0014',     stableFormula: '0' },
-      { label: 'Processor markup (0.4%)',   cardFormula: 'B8*0.004',      stableFormula: '0' },
-      { label: 'Per-transaction ($0.25)',   cardFormula: 'B9*0.25',       stableFormula: '0' },
-      { label: 'PCI compliance',            cardFormula: '300',           stableFormula: '0' },
-      { label: 'Chargeback fees ($20)',     cardFormula: 'B10*20',        stableFormula: '0' },
-      { label: 'Fraud losses (0.5%)',       cardFormula: 'B8*0.005',      stableFormula: '0' },
-      { label: 'Settlement delay cost',     cardFormula: '(B3*0.08*3)/365*12', stableFormula: '0' },
-      { label: 'Gas fees',                  cardFormula: '0',             stableFormula: '0' },
+      { label: t('row.processing'), cardFormula: '0',              stableFormula: 'B8*0.01' },
+      { label: t('sheet.row.interchange'), cardFormula: 'B8*0.02',       stableFormula: '0' },
+      { label: t('sheet.row.network'), cardFormula: 'B8*0.0014',     stableFormula: '0' },
+      { label: t('sheet.row.processorMarkup'), cardFormula: 'B8*0.004',      stableFormula: '0' },
+      { label: t('sheet.row.perTransaction'), cardFormula: 'B9*0.25',       stableFormula: '0' },
+      { label: t('row.pci'), cardFormula: '300',           stableFormula: '0' },
+      { label: t('sheet.row.chargeback'), cardFormula: 'B10*20',        stableFormula: '0' },
+      { label: t('sheet.row.fraud'), cardFormula: 'B8*0.005',      stableFormula: '0' },
+      { label: t('row.settlement'), cardFormula: '(B3*0.08*3)/365*12', stableFormula: '0' },
+      { label: t('row.gas'), cardFormula: '0',             stableFormula: '0' },
     ];
 
     costRows.forEach((row, i) => {
@@ -320,7 +322,7 @@ export default function MerchantSavingsCalculator() {
     const lastDataRow = tableStart + costRows.length;
     const totalRow = lastDataRow + 1;
 
-    ws.getCell(`A${totalRow}`).value = 'ANNUAL TOTAL';
+    ws.getCell(`A${totalRow}`).value = t('sheet.annualTotal');
     ws.getCell(`A${totalRow}`).font = { bold: true, size: 12, color: { argb: 'FFFFFF' } };
     ws.getCell(`A${totalRow}`).fill = fillHeader;
 
@@ -336,7 +338,7 @@ export default function MerchantSavingsCalculator() {
 
     // % of volume row
     const pctRow = totalRow + 1;
-    ws.getCell(`A${pctRow}`).value = '% of volume';
+    ws.getCell(`A${pctRow}`).value = t('sheet.percentOfVolume');
     ws.getCell(`A${pctRow}`).font = labelFont;
     ws.getCell(`B${pctRow}`).value = { formula: `IF(B8=0,0,B${totalRow}/B8)` };
     ws.getCell(`B${pctRow}`).numFmt = pct;
@@ -346,38 +348,38 @@ export default function MerchantSavingsCalculator() {
     ws.getCell(`C${pctRow}`).font = stableFont;
 
     // ── Summary section (right side, rows 3-10) ──
-    ws.getCell('E3').value = 'Annual Savings';
+    ws.getCell('E3').value = t('result.annualSavings');
     ws.getCell('E3').font = { bold: true, size: 10, color: { argb: green } };
     ws.getCell('F3').value = { formula: `B${totalRow}-C${totalRow}` };
     ws.getCell('F3').numFmt = currency;
     ws.getCell('F3').font = { bold: true, size: 16, color: { argb: green } };
     ws.getCell('F3').fill = fillRow;
 
-    ws.getCell('E4').value = 'Savings vs Cards';
+    ws.getCell('E4').value = t('sheet.savingsVsCards');
     ws.getCell('E4').font = labelFont;
     ws.getCell('F4').value = { formula: `IF(B${totalRow}=0,0,(B${totalRow}-C${totalRow})/B${totalRow})` };
     ws.getCell('F4').numFmt = pct;
     ws.getCell('F4').font = { bold: true, size: 11, color: { argb: green } };
 
-    ws.getCell('E6').value = 'Current Profit';
+    ws.getCell('E6').value = t('result.currentProfit');
     ws.getCell('E6').font = labelFont;
     ws.getCell('F6').value = { formula: 'B8*B6' };
     ws.getCell('F6').numFmt = currency;
     ws.getCell('F6').font = { size: 11, color: { argb: '888888' } };
 
-    ws.getCell('E7').value = 'New Profit';
+    ws.getCell('E7').value = t('result.newProfit');
     ws.getCell('E7').font = labelFont;
     ws.getCell('F7').value = { formula: `F6+F3` };
     ws.getCell('F7').numFmt = currency;
     ws.getCell('F7').font = { bold: true, size: 11, color: { argb: green } };
 
-    ws.getCell('E8').value = 'Profit Increase';
+    ws.getCell('E8').value = t('result.profitIncrease');
     ws.getCell('E8').font = labelFont;
     ws.getCell('F8').value = { formula: 'IF(F6=0,0,F3/F6)' };
     ws.getCell('F8').numFmt = pct;
     ws.getCell('F8').font = { bold: true, size: 11, color: { argb: green } };
 
-    ws.getCell('E10').value = 'Even with 5% adoption';
+    ws.getCell('E10').value = t('sheet.partialAdoption');
     ws.getCell('E10').font = { italic: true, size: 9, color: { argb: '888888' } };
     ws.getCell('F10').value = { formula: 'F3*0.05' };
     ws.getCell('F10').numFmt = currency;
@@ -385,7 +387,7 @@ export default function MerchantSavingsCalculator() {
 
     // ── Disclaimer ──
     const disclaimerRow = pctRow + 2;
-    ws.getCell(`A${disclaimerRow}`).value = 'Estimates based on typical e-commerce card-not-present rates. Actual costs vary by merchant category, processor, and card mix.';
+    ws.getCell(`A${disclaimerRow}`).value = t('sheet.disclaimer');
     ws.getCell(`A${disclaimerRow}`).font = { italic: true, size: 8, color: { argb: '555555' } };
 
     // Download
@@ -414,13 +416,13 @@ export default function MerchantSavingsCalculator() {
   return (
     <>
       <SEO
-        title="Merchant Savings Calculator - Compare Card vs Stablecoin Payment Costs"
-        description="Calculate how much you can save by accepting stablecoin payments instead of traditional card payments. Compare interchange fees, network fees, chargeback costs, and more."
+        title={t('seo.title')}
+        description={t('seo.description')}
         structuredData={{
           "@context": "https://schema.org",
           "@type": "WebApplication",
-          "name": "Merchant Savings Calculator",
-          "description": "Interactive calculator comparing traditional card payment costs vs protected stablecoin payment costs for online merchants",
+          "name": t('seo.appName'),
+          "description": t('seo.appDescription'),
           "applicationCategory": "FinanceApplication",
           "offers": {
             "@type": "Offer",
@@ -582,14 +584,14 @@ export default function MerchantSavingsCalculator() {
               margin: 0,
               letterSpacing: '-1px'
             }}>
-              Checkout Cost Calculator
+              {t('header.title')}
             </h1>
             <p style={{
               color: 'var(--msc-dim)',
               fontSize: '0.8rem',
               marginTop: '6px'
             }}>
-              See what you're really paying for
+              {t('header.subtitle')}
             </p>
           </header>
 
@@ -610,7 +612,7 @@ export default function MerchantSavingsCalculator() {
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
                   <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Monthly Card Volume
+                    {t('input.monthlyVolume')}
                   </span>
                 </label>
                 <input
@@ -648,14 +650,14 @@ export default function MerchantSavingsCalculator() {
                   onChange={(e) => setMonthlyVolume(Number(e.target.value))}
                 />
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
-                  Slider: $1k - $50M (type for higher amounts)
+                  {t('input.monthlyVolume.hint')}
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
                   <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Average Transaction
+                    {t('input.avgTransaction')}
                   </span>
                 </label>
                 <input
@@ -693,14 +695,14 @@ export default function MerchantSavingsCalculator() {
                   onChange={(e) => setAvgTransaction(Number(e.target.value))}
                 />
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
-                  Slider: $10 - $5k (type for higher amounts)
+                  {t('input.avgTransaction.hint')}
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
                   <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Chargeback Rate
+                    {t('input.chargebackRate')}
                   </span>
                 </label>
                 <input
@@ -738,14 +740,14 @@ export default function MerchantSavingsCalculator() {
                   onChange={(e) => setChargebackRate(Number(e.target.value))}
                 />
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
-                  Slider: 0% - 5% (type for higher rates)
+                  {t('input.chargebackRate.hint')}
                 </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '10px' }}>
                   <span style={{ color: 'var(--msc-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Current Profit Margin
+                    {t('input.profitMargin')}
                   </span>
                 </label>
                 <input
@@ -786,7 +788,7 @@ export default function MerchantSavingsCalculator() {
                   }}
                 />
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-dim)', marginTop: '5px' }}>
-                  Slider: 0% - 50% (type for higher margins)
+                  {t('input.profitMargin.hint')}
                 </div>
               </div>
             </div>
@@ -817,7 +819,7 @@ export default function MerchantSavingsCalculator() {
                   letterSpacing: '2px',
                   marginBottom: '8px'
                 }}>
-                  Annual Savings
+                  {t('result.annualSavings')}
                 </div>
                 <div className="savings-title" style={{
                   fontFamily: "'Space Grotesk', sans-serif",
@@ -833,7 +835,7 @@ export default function MerchantSavingsCalculator() {
                   color: 'var(--msc-muted)',
                   fontSize: '0.8rem'
                 }}>
-                  {formatPercent(calculations.savingsPercent)} less than cards
+                  {t('result.lessThanCards', { percent: formatPercent(calculations.savingsPercent) })}
                 </div>
 
                 {calculations.currentProfit && (
@@ -850,7 +852,7 @@ export default function MerchantSavingsCalculator() {
                     }}>
                       <div>
                         <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
-                          Current Profit
+                          {t('result.currentProfit')}
                         </div>
                         <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--msc-muted)' }}>
                           {formatCurrency(calculations.currentProfit)}
@@ -858,7 +860,7 @@ export default function MerchantSavingsCalculator() {
                       </div>
                       <div>
                         <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
-                          New Profit
+                          {t('result.newProfit')}
                         </div>
                         <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                           {formatCurrency(calculations.newProfit!)}
@@ -867,7 +869,7 @@ export default function MerchantSavingsCalculator() {
                     </div>
                     <div style={{ marginTop: '8px' }}>
                       <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
-                        Profit Increase
+                        {t('result.profitIncrease')}
                       </div>
                       <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                         +{formatPercent(calculations.profitIncrease!)}
@@ -889,24 +891,24 @@ export default function MerchantSavingsCalculator() {
               }}>
                 <div>
                   <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
-                    Card Processing
+                    {t('result.cardProcessing')}
                   </div>
                   <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-red)' }}>
                     {formatCurrency(calculations.traditionalTotal)}
                   </div>
                   <div style={{ fontSize: '0.65rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
-                    {formatPercent(calculations.traditionalPercent)} of volume
+                    {t('result.ofVolume', { percent: formatPercent(calculations.traditionalPercent) })}
                   </div>
                 </div>
                 <div>
                   <div style={{ color: 'var(--msc-dim)', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>
-                    Stablecoin
+                    {t('label.stablecoin')}
                   </div>
                   <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
                     {formatCurrency(calculations.stablecoinTotal)}
                   </div>
                   <div style={{ fontSize: '0.65rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
-                    {formatPercent(calculations.stablecoinPercent)} of volume
+                    {t('result.ofVolume', { percent: formatPercent(calculations.stablecoinPercent) })}
                   </div>
                 </div>
               </div>
@@ -920,10 +922,10 @@ export default function MerchantSavingsCalculator() {
                 textAlign: 'center'
               }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginBottom: '4px' }}>
-                  Even with just 5% adoption
+                  {t('result.partialAdoption')}
                 </div>
                 <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--msc-green)' }}>
-                  {formatCurrency(calculations.annualSavings * 0.05)}/year saved
+                  {t('result.savedPerYear', { amount: formatCurrency(calculations.annualSavings * 0.05) })}
                 </div>
               </div>
 
@@ -959,7 +961,7 @@ export default function MerchantSavingsCalculator() {
                     e.currentTarget.style.boxShadow = '0 0 30px var(--msc-green-a3)';
                   }}
                 >
-                  Find out more
+                  {t('cta.findOutMore')}
                 </a>
                 <button
                   onClick={exportSpreadsheet}
@@ -986,9 +988,9 @@ export default function MerchantSavingsCalculator() {
                     e.currentTarget.style.borderColor = 'var(--msc-line-b)';
                     e.currentTarget.style.color = 'var(--msc-text)';
                   }}
-                  title="Download as spreadsheet"
+                  title={t('cta.export.title')}
                 >
-                  Export
+                  {t('cta.export')}
                 </button>
               </div>
             </div>
@@ -1017,7 +1019,7 @@ export default function MerchantSavingsCalculator() {
                   textTransform: 'uppercase',
                   letterSpacing: '1px'
                 }}>
-                  Cost Category
+                  {t('table.costCategory')}
                 </span>
               </div>
               <div className="table-header-padding" style={{
@@ -1032,7 +1034,7 @@ export default function MerchantSavingsCalculator() {
                   letterSpacing: '1px',
                   fontWeight: 600
                 }}>
-                  Card Payment
+                  {t('label.cardPayment')}
                 </span>
               </div>
               <div className="table-header-padding" style={{
@@ -1047,7 +1049,7 @@ export default function MerchantSavingsCalculator() {
                   letterSpacing: '1px',
                   fontWeight: 600
                 }}>
-                  Stablecoin
+                  {t('label.stablecoin')}
                 </span>
               </div>
             </div>
@@ -1111,10 +1113,10 @@ export default function MerchantSavingsCalculator() {
                   fontWeight: 600,
                   fontSize: '1rem'
                 }}>
-                  Annual Total
+                  {t('table.annualTotal')}
                 </span>
                 <div style={{ fontSize: '0.75rem', color: 'var(--msc-dim)', marginTop: '2px' }}>
-                  on {formatCurrency(calculations.yearlyVolume)} volume
+                  {t('table.onVolume', { amount: formatCurrency(calculations.yearlyVolume) })}
                 </div>
               </div>
               <div className="table-total-padding" style={{
@@ -1130,7 +1132,7 @@ export default function MerchantSavingsCalculator() {
                   {formatCurrency(calculations.traditionalTotal)}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--msc-muted)' }}>
-                  {formatPercent(calculations.traditionalPercent)} of volume
+                  {t('result.ofVolume', { percent: formatPercent(calculations.traditionalPercent) })}
                 </div>
               </div>
               <div className="table-total-padding" style={{
@@ -1146,7 +1148,7 @@ export default function MerchantSavingsCalculator() {
                   {formatCurrency(calculations.stablecoinTotal)}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--msc-muted)' }}>
-                  {formatPercent(calculations.stablecoinPercent)} of volume
+                  {t('result.ofVolume', { percent: formatPercent(calculations.stablecoinPercent) })}
                 </div>
               </div>
             </div>
@@ -1175,13 +1177,13 @@ export default function MerchantSavingsCalculator() {
                   fontWeight: 600,
                   marginBottom: '5px'
                 }}>
-                  Card Payment
+                  {t('label.cardPayment')}
                 </div>
                 <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--msc-red)' }}>
                   {formatCurrency(calculations.traditionalTotal)}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
-                  {formatPercent(calculations.traditionalPercent)} of volume
+                  {t('result.ofVolume', { percent: formatPercent(calculations.traditionalPercent) })}
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
@@ -1193,13 +1195,13 @@ export default function MerchantSavingsCalculator() {
                   fontWeight: 600,
                   marginBottom: '5px'
                 }}>
-                  Stablecoin
+                  {t('label.stablecoin')}
                 </div>
                 <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--msc-green)' }}>
                   {formatCurrency(calculations.stablecoinTotal)}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--msc-muted)', marginTop: '2px' }}>
-                  {formatPercent(calculations.stablecoinPercent)} of volume
+                  {t('result.ofVolume', { percent: formatPercent(calculations.stablecoinPercent) })}
                 </div>
               </div>
             </div>
@@ -1241,7 +1243,7 @@ export default function MerchantSavingsCalculator() {
                         letterSpacing: '1px',
                         marginBottom: '5px'
                       }}>
-                        Card
+                        {t('label.card')}
                       </div>
                       <div style={{
                         fontSize: '1.1rem',
@@ -1269,7 +1271,7 @@ export default function MerchantSavingsCalculator() {
                         letterSpacing: '1px',
                         marginBottom: '5px'
                       }}>
-                        Stablecoin
+                        {t('label.stablecoin')}
                       </div>
                       <div style={{
                         fontSize: '1.1rem',
@@ -1308,7 +1310,7 @@ export default function MerchantSavingsCalculator() {
                 textAlign: 'center',
                 color: 'var(--msc-muted)'
               }}>
-                Annual Total on {formatCurrency(calculations.yearlyVolume)} volume
+                {t('table.annualTotalOnVolume', { amount: formatCurrency(calculations.yearlyVolume) })}
               </div>
               <div style={{
                 display: 'grid',
@@ -1317,7 +1319,7 @@ export default function MerchantSavingsCalculator() {
               }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.65rem', color: 'var(--msc-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Card Total
+                    {t('label.cardTotal')}
                   </div>
                   <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--msc-red)' }}>
                     {formatCurrency(calculations.traditionalTotal)}
@@ -1328,7 +1330,7 @@ export default function MerchantSavingsCalculator() {
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.65rem', color: 'var(--msc-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                    Stablecoin Total
+                    {t('label.stablecoinTotal')}
                   </div>
                   <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--msc-green)' }}>
                     {formatCurrency(calculations.stablecoinTotal)}
@@ -1350,11 +1352,7 @@ export default function MerchantSavingsCalculator() {
             lineHeight: 1.6
           }}>
             <p style={{ margin: 0 }}>
-              Estimates based on typical e-commerce card-not-present rates. Actual costs vary by merchant category,
-              processor, and card mix. Traditional costs assume: interchange (~2%), network fees (0.14%),
-              processor markup (0.4%), per-transaction fees ($0.25), PCI compliance ($300/yr),
-              chargeback fees ($20 each), estimated fraud losses (0.5% of volume), and opportunity cost
-              of 3-day settlement float at 8% annual rate.
+              {t('footer.disclaimer')}
             </p>
           </footer>
         </div>

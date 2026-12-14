@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import Button from '@/components/ui/Button';
+import { useHowItWorksT } from '@/config/locales/pages/howItWorks';
 
 interface DemoStep {
   id: number;
@@ -43,6 +44,7 @@ const CheckIcon = ({ className = "w-6 h-6" }) => (
 );
 
 export default function InteractiveDemo() {
+  const t = useHowItWorksT();
   const [activeStep, setActiveStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasAutoPlayed, setHasAutoPlayed] = useState(false);
@@ -52,17 +54,17 @@ export default function InteractiveDemo() {
   const steps: DemoStep[] = [
     {
       id: 1,
-      title: "Sarah creates payment request",
-      description: "Sarah is selling her laptop for $800. She creates a payment request with a 7-day delivery window.",
-      action: "Create Request",
+      title: t('demo.step1.title'),
+      description: t('demo.step1.description'),
+      action: t('demo.step1.action'),
       visual: (
         <div className="flex items-center space-x-4">
           <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
             <span className="text-purple-600 font-semibold">S</span>
           </div>
           <div className="flex-1">
-            <h4 className="font-medium text-secondary-900">Laptop Sale</h4>
-            <p className="text-sm text-secondary-600">$800 • 7 days delivery</p>
+            <h4 className="font-medium text-secondary-900">{t('demo.step1.item')}</h4>
+            <p className="text-sm text-secondary-600">{t('demo.step1.terms')}</p>
           </div>
           <MoneyIcon className="w-6 h-6 text-primary-500" />
         </div>
@@ -70,9 +72,9 @@ export default function InteractiveDemo() {
     },
     {
       id: 2,
-      title: "John puts money in secure trust",
-      description: "John wants the laptop. He deposits $800 into a protected payment - money doesn't go to Sarah yet.",
-      action: "Fund Payment",
+      title: t('demo.step2.title'),
+      description: t('demo.step2.description'),
+      action: t('demo.step2.action'),
       visual: (
         <div className="space-y-3">
           <div className="flex items-center space-x-4">
@@ -95,7 +97,7 @@ export default function InteractiveDemo() {
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-center space-x-2">
               <ShieldIcon className="w-5 h-5 text-blue-500" />
-              <span className="text-sm font-medium text-blue-700">Protected Payment</span>
+              <span className="text-sm font-medium text-blue-700">{t('demo.step2.protected')}</span>
               <span className="text-sm text-blue-600">$800</span>
             </div>
           </div>
@@ -104,9 +106,9 @@ export default function InteractiveDemo() {
     },
     {
       id: 3,
-      title: "Sarah ships the laptop",
-      description: "Sarah sees the payment is secured and ships the laptop to John with tracking.",
-      action: "Ship Item",
+      title: t('demo.step3.title'),
+      description: t('demo.step3.description'),
+      action: t('demo.step3.action'),
       visual: (
         <div className="space-y-3">
           <div className="flex items-center space-x-4">
@@ -114,8 +116,8 @@ export default function InteractiveDemo() {
               <span className="text-purple-600 font-semibold">S</span>
             </div>
             <div className="flex-1">
-              <h4 className="font-medium text-secondary-900">Laptop Shipped</h4>
-              <p className="text-sm text-secondary-600">Tracking: #TRK123456</p>
+              <h4 className="font-medium text-secondary-900">{t('demo.step3.shipped')}</h4>
+              <p className="text-sm text-secondary-600">{t('demo.step3.tracking')}</p>
             </div>
             <div className="text-green-500">
               <CheckIcon className="w-6 h-6" />
@@ -124,7 +126,7 @@ export default function InteractiveDemo() {
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-center space-x-2">
               <ShieldIcon className="w-5 h-5 text-blue-500" />
-              <span className="text-sm font-medium text-blue-700">Funds Still Protected</span>
+              <span className="text-sm font-medium text-blue-700">{t('demo.step3.stillProtected')}</span>
               <span className="text-sm text-blue-600">$800</span>
             </div>
           </div>
@@ -133,16 +135,16 @@ export default function InteractiveDemo() {
     },
     {
       id: 4,
-      title: "Automatic payment after 7 days",
-      description: "Time's up! John received the laptop and didn't dispute. Sarah automatically gets paid.",
-      action: "Auto Release",
+      title: t('demo.step4.title'),
+      description: t('demo.step4.description'),
+      action: t('demo.step4.action'),
       visual: (
         <div className="space-y-3">
           <div className="bg-green-50 border border-green-200 rounded-lg p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <CheckIcon className="w-5 h-5 text-green-500" />
-                <span className="text-sm font-medium text-green-700">Payment Released</span>
+                <span className="text-sm font-medium text-green-700">{t('demo.step4.released')}</span>
               </div>
               <motion.div
                 animate={{ scale: [1, 1.1, 1] }}
@@ -158,8 +160,8 @@ export default function InteractiveDemo() {
               <span className="text-purple-600 font-semibold">S</span>
             </div>
             <div className="flex-1">
-              <h4 className="font-medium text-secondary-900">Sarah gets paid!</h4>
-              <p className="text-sm text-secondary-600">Transaction complete</p>
+              <h4 className="font-medium text-secondary-900">{t('demo.step4.paid')}</h4>
+              <p className="text-sm text-secondary-600">{t('demo.step4.complete')}</p>
             </div>
             <MoneyIcon className="w-6 h-6 text-green-500" />
           </div>
@@ -191,10 +193,10 @@ export default function InteractiveDemo() {
     <div ref={containerRef} className="bg-secondary-50 dark:bg-secondary-800 rounded-2xl p-8 lg:p-12">
       <div className="text-center mb-8">
         <h2 className="text-3xl lg:text-4xl font-bold text-secondary-900 dark:text-white mb-4">
-          Watch a Transaction in 30 Seconds
+          {t('demo.title')}
         </h2>
         <p className="text-lg text-secondary-600 dark:text-secondary-400 max-w-2xl mx-auto">
-          Follow Sarah and John through a real transaction to see how secure payments work
+          {t('demo.subtitle')}
         </p>
       </div>
 
@@ -231,11 +233,11 @@ export default function InteractiveDemo() {
 
       <div className="mt-8 text-center">
         <p className="text-sm text-secondary-600 dark:text-secondary-400 mb-4">
-          Want to try it yourself? Create a test payment with just $0.001
+          {t('demo.try.prompt')}
         </p>
         <Link href="/create">
           <Button variant="outline" className="">
-            Start Free Test
+            {t('demo.try.button')}
           </Button>
         </Link>
       </div>

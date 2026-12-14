@@ -11,6 +11,7 @@ import { displayCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/datetime';
 import { daysUntil, escrowTitle } from '@/utils/marketplace';
 import type { SellableEscrow } from '@/types/marketplace';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 interface LiquidityExplorerProps {
   /** The connected wallet — the LP who would be making the offers. */
@@ -34,6 +35,7 @@ const MATURITY_FILTERS = [7, 30, 60, 90];
  *    and it is the only thing that decides.
  */
 export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerProps) {
+  const t = useMarketplaceT();
   const { config } = useConfig();
   const [maxDays, setMaxDays] = useState<number | null>(null);
   const [search, setSearch] = useState('');
@@ -99,19 +101,19 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <StatsCard
-          title="Payments open to offers"
+          title={t('common.openToOffers')}
           value={loading && !data ? '—' : escrows.length}
-          sub={data?.unreadable ? `${data.unreadable} could not be read` : 'Verified against the chain'}
+          sub={data?.unreadable ? t('explorer.stats.unreadable', { count: data.unreadable }) : t('explorer.stats.verified')}
         />
         <StatsCard
-          title="Collectible at maturity"
+          title={t('explorer.stats.collectible')}
           value={`${displayCurrency(totals.locked.toString(), 'microUSDC')}`}
-          sub={`${tokenSymbol} across the listed protected payments`}
+          sub={t('explorer.stats.collectibleSub', { token: tokenSymbol })}
         />
         <StatsCard
-          title="Average maturity"
-          value={totals.avgDays ? `${totals.avgDays} days` : '—'}
-          sub="Time to maturity is your risk window"
+          title={t('explorer.stats.avgMaturity')}
+          value={totals.avgDays ? t('common.days.other', { count: totals.avgDays }) : '—'}
+          sub={t('explorer.stats.riskWindow')}
         />
       </div>
 
@@ -121,14 +123,12 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
       */}
       {!!data?.unreadable && (
         <div className="rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
-          {data.unreadable} protected payment{data.unreadable === 1 ? '' : 's'} could not be read from the
-          chain and {data.unreadable === 1 ? 'is' : 'are'} not shown. This list is incomplete, not
-          empty.
+          {t(data.unreadable === 1 ? 'explorer.unreadable.one' : 'explorer.unreadable.other', { count: data.unreadable })}
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-gray-600 dark:text-secondary-300 mr-1">Matures within</span>
+        <span className="text-sm text-gray-600 dark:text-secondary-300 mr-1">{t('explorer.filter.label')}</span>
         <button
           type="button"
           onClick={() => setMaxDays(null)}
@@ -138,7 +138,7 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
               : 'border-secondary-300 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300'
           }`}
         >
-          Any
+          {t('explorer.filter.any')}
         </button>
         {MATURITY_FILTERS.map((days) => (
           <button
@@ -151,13 +151,13 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
                 : 'border-secondary-300 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300'
             }`}
           >
-            {days} days
+            {t('common.days.other', { count: days })}
           </button>
         ))}
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Contract address or description"
+          placeholder={t('explorer.search.placeholder')}
           className="sm:ml-auto w-full sm:w-64 px-3 py-1.5 text-sm border border-gray-300 dark:border-secondary-700 bg-white dark:bg-secondary-900 text-gray-900 dark:text-white rounded-md"
         />
       </div>
@@ -174,20 +174,20 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          title="No payments are open to offers"
+          title={t('explorer.empty.title')}
           description={
             search
-              ? 'Nothing matches that search. Clear it to see everything currently listed.'
-              : 'Protected payments appear here once they are funded and still short of maturity. Check back, or widen the maturity filter.'
+              ? t('explorer.empty.search')
+              : t('explorer.empty.none')
           }
         />
       ) : (
         <div className="rounded-lg border border-gray-200 dark:border-secondary-700 overflow-hidden bg-white dark:bg-secondary-800">
           <div className="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 text-[11px] uppercase tracking-wider text-gray-500 dark:text-secondary-400 bg-gray-50 dark:bg-secondary-900/60 border-b border-gray-200 dark:border-secondary-700">
-            <div className="col-span-5">Payment</div>
-            <div className="col-span-2">Collects</div>
-            <div className="col-span-2">Matures</div>
-            <div className="col-span-1">Offers</div>
+            <div className="col-span-5">{t('explorer.col.payment')}</div>
+            <div className="col-span-2">{t('explorer.col.collects')}</div>
+            <div className="col-span-2">{t('explorer.col.matures')}</div>
+            <div className="col-span-1">{t('explorer.col.offers')}</div>
             <div className="col-span-2" />
           </div>
 
@@ -202,14 +202,14 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
               >
                 <div className="md:col-span-5">
                   <div className="text-sm font-medium text-gray-900 dark:text-white">
-                    {escrowTitle(escrow)}
+                    {escrowTitle(escrow, t('common.protectedPayment'))}
                   </div>
                   <div className="text-xs font-mono text-gray-400 dark:text-secondary-500 mt-0.5">
                     {escrow.escrowContract}
                   </div>
                   {escrow.previouslySold && (
                     <span className="inline-block mt-1 text-[11px] rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5">
-                      Previously sold — carries a residual
+                      {t('explorer.previouslySold')}
                     </span>
                   )}
                 </div>
@@ -219,8 +219,7 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
                     {displayCurrency(collectible(escrow).amount.toString(), 'microUSDC')}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-secondary-400">
-                    {escrow.currencySymbol}
-                    {collectible(escrow).isNet ? ' at maturity' : ' before fees'}
+                    {t(collectible(escrow).isNet ? 'explorer.atMaturity' : 'explorer.beforeFees', { symbol: escrow.currencySymbol })}
                   </div>
                 </div>
 
@@ -229,7 +228,7 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
                     {formatTimestamp(escrow.maturity).date}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-secondary-400">
-                    {days} {days === 1 ? 'day' : 'days'}
+                    {t(days === 1 ? 'common.days.one' : 'common.days.other', { count: days })}
                   </div>
                 </div>
 
@@ -245,7 +244,7 @@ export default function LiquidityExplorer({ walletAddress }: LiquidityExplorerPr
                     disabled={own || !walletAddress}
                     onClick={() => setBidding(escrow)}
                   >
-                    {own ? 'Your payment' : 'Make offer'}
+                    {own ? t('explorer.ownPayment') : t('explorer.makeOffer')}
                   </Button>
                 </div>
               </div>

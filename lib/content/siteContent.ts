@@ -14,6 +14,11 @@ import type { FaqContent, FaqItem } from '@/config/faq/types';
  * | site/faq.en.json, site/faq.es.json | the /faq page, one file per language |
  * | site/menu.json | the menu in the header of every page |
  * | site/footer.json | the footer of the app's pages, in each language, and the homepage's |
+ * | site/menu.es.json, site/home.es.json, site/footer.landing.es.json | the menu, the homepage and the homepage's footer in Spanish |
+ *
+ * ⚠️ A SPANISH FILE IS THE SAME PAGE IN OTHER WORDS. It has the links of its English file, in the
+ *    same order and opening the same way (sameLinks below); only the text differs. The English
+ *    files keep their plain names because the app released before 14 Dec 2026 reads them by name.
  *
  * ⚠️ THE FILES HOLD DATA, NEVER CODE. See ./types.ts: nothing here may become a way to put
  *    markup, a style or a script on a page. These are on EVERY page, signed-in ones included.
@@ -202,23 +207,31 @@ export function parseFooter(json: unknown, file: string): SiteFooter {
       contact: c.text(w.contact, `${at}.contact`),
     };
   };
-  const landing = c.object(o.landing, 'landing', ['line', 'links', 'cookieSettings']);
+  return { app: { en: words(app.en, 'app.en'), es: words(app.es, 'app.es') }, landing: landingFooter(c, o.landing, 'landing.') };
+}
+
+export type LandingFooter = SiteFooter['landing'];
+
+function landingFooter(c: Checker, value: unknown, prefix: string): LandingFooter {
+  const landing = c.object(value, prefix ? prefix.slice(0, -1) : 'footer', ['line', 'links', 'cookieSettings']);
   return {
-    app: { en: words(app.en, 'app.en'), es: words(app.es, 'app.es') },
-    landing: {
-      line: c.text(landing.line, 'landing.line'),
-      links: c.list(landing.links, 'landing.links', 1).map((item, i) => {
-        const at = `landing.links[${i}]`;
-        const l = c.object(item, at, ['label', 'href'], ['external']);
-        return {
-          label: c.text(l.label, `${at}.label`),
-          href: c.href(l.href, `${at}.href`),
-          ...('external' in l ? { external: c.bool(l.external, `${at}.external`) } : {}),
-        };
-      }),
-      cookieSettings: c.text(landing.cookieSettings, 'landing.cookieSettings'),
-    },
+    line: c.text(landing.line, `${prefix}line`),
+    links: c.list(landing.links, `${prefix}links`, 1).map((item, i) => {
+      const at = `${prefix}links[${i}]`;
+      const l = c.object(item, at, ['label', 'href'], ['external']);
+      return {
+        label: c.text(l.label, `${at}.label`),
+        href: c.href(l.href, `${at}.href`),
+        ...('external' in l ? { external: c.bool(l.external, `${at}.external`) } : {}),
+      };
+    }),
+    cookieSettings: c.text(landing.cookieSettings, `${prefix}cookieSettings`),
   };
+}
+
+/** The homepage's footer in another language: a file that is only that footer. */
+export function parseLandingFooter(json: unknown, file: string): LandingFooter {
+  return landingFooter(new Checker(file), json, '');
 }
 
 /** One language's /faq page. The shape, and what an answer's Markdown may hold, is config/faq/types.ts. */
@@ -256,22 +269,103 @@ export function parseFaq(json: unknown, file: string): FaqContent {
   };
 }
 
+/** The words that come in more than one language as whole files. */
+export interface SiteWords {
+  menu: SiteMenu;
+  home: SiteHome;
+  landingFooter: LandingFooter;
+}
+
 export interface SiteContent {
   faq: { en: FaqContent; es: FaqContent };
+  /** In English. Spanish is `es`. */
   menu: SiteMenu;
   home: SiteHome;
   footer: SiteFooter;
+  /** The menu, the homepage and the homepage's footer in Spanish. */
+  es: SiteWords;
 }
 
 /** The files, by name, as they are in site/ of the content repository. */
-export const SITE_FILES = ['faq.en.json', 'faq.es.json', 'footer.json', 'home.json', 'menu.json'] as const;
+export const SITE_FILES = ['faq.en.json', 'faq.es.json', 'footer.json', 'footer.landing.es.json', 'home.es.json', 'home.json', 'menu.es.json', 'menu.json'] as const;
 
-/** All five files as the site's words, or an error naming the file and the field that is wrong. */
+export type SiteLocale = 'en' | 'es';
+
+/** The menu, the homepage and its footer in the language asked for; English for any other. */
+export function wordsIn(site: SiteContent, locale: string): SiteWords {
+  return locale === 'es' ? site.es : { menu: site.menu, home: site.home, landingFooter: site.footer.landing };
+}
+
+/**
+ * Holds a translated file to its English one: the same links, in the same order, opening the
+ * same way. `links` lists each as [where it is, what it must equal].
+ */
+function sameLinks(file: string, english: string, theirs: [string, unknown][], ours: [string, unknown][]): void {
+  const c = new Checker(file);
+  if (theirs.length !== ours.length) {
+    c.fail('links', `has ${theirs.length} where ${english} has ${ours.length}: a translation has the same links as the English file, in the same order`);
+  }
+  theirs.forEach(([at, value], i) => {
+    if (value !== ours[i][1]) c.fail(at, `is ${JSON.stringify(value)} where ${english} has ${JSON.stringify(ours[i][1])}: a translation changes the words, never where a link leads or how it opens`);
+  });
+}
+
+const menuShape = (menu: SiteMenu): [string, unknown][] => [
+  ['groups', menu.groups.length],
+  ...menu.groups.flatMap((g, gi): [string, unknown][] => [
+    [`groups[${gi}].columns`, g.columns.length],
+    ...g.columns.flatMap((col, ci): [string, unknown][] => {
+      const at = `groups[${gi}].columns[${ci}]`;
+      return [
+        [`${at}.href`, col.href],
+        [`${at}.items`, col.items.length],
+        ...col.items.flatMap((item, ii): [string, unknown][] => [
+          [`${at}.items[${ii}].href`, item.href],
+          [`${at}.items[${ii}].external`, item.external],
+          [`${at}.items[${ii}].static`, item.static],
+          [`${at}.items[${ii}].description`, 'description' in item],
+        ]),
+      ];
+    }),
+  ]),
+  ['pricing.href', menu.pricing.href],
+];
+
+const homeShape = (home: SiteHome): [string, unknown][] => [
+  ['hero.demo.href', home.hero.demo.href],
+  ['why.reasons', home.why.reasons.length],
+  ...home.why.reasons.map((r, i): [string, unknown] => [`why.reasons[${i}].href`, r.href]),
+  ['pricing.price', home.pricing.price],
+  ['pricing.links', home.pricing.links.length],
+  ...home.pricing.links.map((l, i): [string, unknown] => [`pricing.links[${i}].href`, l.href]),
+  ['audiences.items', home.audiences.items.length],
+  ...home.audiences.items.map((a, i): [string, unknown] => [`audiences.items[${i}].href`, a.href]),
+];
+
+const footerShape = (footer: LandingFooter): [string, unknown][] => [
+  ['line', footer.line.includes('{brand}')],
+  ['links', footer.links.length],
+  ...footer.links.flatMap((l, i): [string, unknown][] => [[`links[${i}].href`, l.href], [`links[${i}].external`, l.external]]),
+];
+
+/** All the files as the site's words, or an error naming the file and the field that is wrong. */
 export function parseSiteContent(files: Record<(typeof SITE_FILES)[number], unknown>): SiteContent {
+  const menu = parseMenu(files['menu.json'], 'site/menu.json');
+  const home = parseHome(files['home.json'], 'site/home.json');
+  const footer = parseFooter(files['footer.json'], 'site/footer.json');
+  const es: SiteWords = {
+    menu: parseMenu(files['menu.es.json'], 'site/menu.es.json'),
+    home: parseHome(files['home.es.json'], 'site/home.es.json'),
+    landingFooter: parseLandingFooter(files['footer.landing.es.json'], 'site/footer.landing.es.json'),
+  };
+  sameLinks('site/menu.es.json', 'site/menu.json', menuShape(es.menu), menuShape(menu));
+  sameLinks('site/home.es.json', 'site/home.json', homeShape(es.home), homeShape(home));
+  sameLinks('site/footer.landing.es.json', 'site/footer.json', footerShape(es.landingFooter), footerShape(footer.landing));
   return {
     faq: { en: parseFaq(files['faq.en.json'], 'site/faq.en.json'), es: parseFaq(files['faq.es.json'], 'site/faq.es.json') },
-    menu: parseMenu(files['menu.json'], 'site/menu.json'),
-    home: parseHome(files['home.json'], 'site/home.json'),
-    footer: parseFooter(files['footer.json'], 'site/footer.json'),
+    menu,
+    home,
+    footer,
+    es,
   };
 }

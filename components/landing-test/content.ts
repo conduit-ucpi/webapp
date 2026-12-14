@@ -1,5 +1,5 @@
-import { site } from '@/lib/content/site';
-import { API_PLACEHOLDER as SITE_API_PLACEHOLDER } from '@/lib/content/siteContent';
+import { site, siteIn } from '@/lib/content/site';
+import { API_PLACEHOLDER as SITE_API_PLACEHOLDER, SiteHome } from '@/lib/content/siteContent';
 
 /**
  * Everything the homepage says and links to, in one place.
@@ -10,6 +10,11 @@ import { API_PLACEHOLDER as SITE_API_PLACEHOLDER } from '@/lib/content/siteConte
  *    lib/content/site.ts, so that changing them is a content change and not an app release.
  *    What is left here is what the code needs by name: addresses, the product's name, and the
  *    sections older pages still draw.
+ *
+ * ⚠️ THEY COME IN ENGLISH AND SPANISH. A component asks for the language its page is in
+ *    (usePageLocale) through navGroups, navPricing, homeWords and footerLinks below. The constants of
+ *    the same words (NAV_GROUPS, NAV_PRICING, FOOTER_LINKS, HOME_AUDIENCES, HOME_REASONS,
+ *    TRY_LABEL) are the English, for the tests and anything that is not on a page.
  */
 
 export const DEMO_SELLER = '0x4f118f99a4e8bb384061bcfe081e3bbdec28482d';
@@ -90,10 +95,12 @@ function columned(label: string, columns: NavColumn[]): NavGroup {
  *    a column that has a page of its own is headed with that page's name. A column with no page
  *    ("Integrations" has one, "Help" does not) is a plain label. __tests__ holds both.
  */
-export const NAV_GROUPS: NavGroup[] = site.menu.groups.map((group) => columned(group.label, group.columns));
+export const navGroups = (locale: string): NavGroup[] => siteIn(locale).menu.groups.map((group) => columned(group.label, group.columns));
+export const NAV_GROUPS: NavGroup[] = navGroups('en');
 
 /** The pricing page (content/pages/pricing.json). It used to be a section of the homepage. */
-export const NAV_PRICING: NavLink = site.menu.pricing;
+export const navPricing = (locale: string): NavLink => siteIn(locale).menu.pricing;
+export const NAV_PRICING: NavLink = navPricing('en');
 
 export const PROOF_POINTS = ['1% flat fee', 'No vetting', 'Put a checkout on your site in 10 minutes'] as const;
 
@@ -321,7 +328,11 @@ ${API_PLACEHOLDER}${MCP_PATH}?code=<your access code>`,
 ];
 
 /** The homepage footer's links (site/footer.json). */
-export const FOOTER_LINKS: NavLink[] = site.footer.landing.links;
+export const footerLinks = (locale: string): NavLink[] => siteIn(locale).landingFooter.links;
+export const FOOTER_LINKS: NavLink[] = footerLinks('en');
+
+/** Everything the homepage says (site/home.json, site/home.es.json), in the language asked for. */
+export const homeWords = (locale: string): SiteHome => siteIn(locale).home;
 
 export const SEO_TITLE = 'Stabledrop - Stablecoin Payments with Buyer Protection';
 export const SEO_DESCRIPTION =

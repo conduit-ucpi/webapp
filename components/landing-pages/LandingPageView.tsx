@@ -6,6 +6,7 @@ import { parseBlocks } from '@/components/dispute-rules/RulesMarkdown';
 import { answerText, renderWithLinks } from '@/components/faq/FaqAnswer';
 import { EYEBROW, FAQItem } from '@/components/faq/FaqSections';
 import { btnPrimary } from '@/utils/landingStyles';
+import { usePageLocale, usePageT } from '@/config/locales';
 import type { LandingPage, LandingTable, RelatedPage } from '@/lib/content/types';
 
 /**
@@ -18,6 +19,10 @@ import type { LandingPage, LandingTable, RelatedPage } from '@/lib/content/types
  *
  * It is handed its page, and the headings of the pages it points to, by pages/[...slug].tsx. It
  * must not import the content itself: that would put every page's words in every page's bundle.
+ *
+ * A page that has Spanish (name.es.json) is handed that too, as `es`, and draws it for a visitor
+ * reading Spanish. The HTML as served is English: the language is known only in the browser, so a
+ * search engine reads the English page at this address.
  */
 
 const BASE_URL = 'https://stabledrop.me';
@@ -105,7 +110,18 @@ export function landingStructuredData(page: LandingPage) {
   ];
 }
 
-export default function LandingPageView({ page, related }: { page: LandingPage; related: RelatedPage[] }) {
+export interface LandingPageProps {
+  page: LandingPage;
+  related: RelatedPage[];
+  /** The same page in Spanish, where it has been written. */
+  es?: { page: LandingPage; related: RelatedPage[] };
+}
+
+export default function LandingPageView({ page: english, related: englishRelated, es }: LandingPageProps) {
+  const t = usePageT();
+  const spanish = usePageLocale() === 'es' && es;
+  const page = spanish ? spanish.page : english;
+  const related = spanish ? spanish.related : englishRelated;
   const border = 'border-t border-secondary-100 dark:border-secondary-800';
   const column = 'max-w-5xl mx-auto px-6 sm:px-8';
 
@@ -129,7 +145,7 @@ export default function LandingPageView({ page, related }: { page: LandingPage; 
       <article className="bg-white dark:bg-secondary-900 transition-colors">
         <header className={`${column} pt-20 lg:pt-28 pb-10 lg:pb-12`}>
           <Fade>
-            <nav aria-label="Breadcrumb" className="mb-8 text-xs text-secondary-400 dark:text-secondary-500">
+            <nav aria-label={t('landing.breadcrumb')} className="mb-8 text-xs text-secondary-400 dark:text-secondary-500">
               <ol className="flex flex-wrap gap-x-2">
                 {page.breadcrumbs.map((crumb, i) => (
                   <li key={crumb.href} className="flex gap-x-2">
@@ -180,7 +196,7 @@ export default function LandingPageView({ page, related }: { page: LandingPage; 
           <div className={`${column} py-10 lg:py-12`}>
             <Fade>
               <h2 id="questions-heading" className="text-2xl font-semibold text-secondary-900 dark:text-white tracking-tight">
-                Questions people ask
+                {t('landing.questions')}
               </h2>
               <div className="mt-4 max-w-3xl divide-y divide-secondary-100 dark:divide-secondary-800">
                 {page.faq.map((item) => (
@@ -199,7 +215,7 @@ export default function LandingPageView({ page, related }: { page: LandingPage; 
           <section className={border} aria-labelledby="related-heading">
             <div className={`${column} py-10 lg:py-12`}>
               <Fade>
-                <h2 id="related-heading" className={EYEBROW}>Read next</h2>
+                <h2 id="related-heading" className={EYEBROW}>{t('landing.readNext')}</h2>
                 <ul className="mt-5 space-y-3">
                   {related.map((other) => (
                     <li key={other.path}>

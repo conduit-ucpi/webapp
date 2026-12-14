@@ -1,10 +1,12 @@
-import { API_PLACEHOLDER, NAV_GROUPS, NAV_PRICING, NavColumn, NavGroup, NavLink } from '@/components/landing-test/content';
+import type { PagesMessageKey } from '@/config/locales';
+import { API_PLACEHOLDER, navGroups, navPricing, NAV_PRICING, NavColumn, NavGroup, NavLink } from '@/components/landing-test/content';
 
 /**
  * Every link the site navigation shows, in one place.
  *
  * The groups are the landing page's (components/landing-test/content.ts), so the homepage and
- * the app pages cannot drift; their words are site/menu.json in conduit-ucpi/site-content. One
+ * the app pages cannot drift; their words are site/menu.json in conduit-ucpi/site-content, and
+ * site/menu.es.json for a page read in Spanish. One
  * addition from the old app drawer: the account links that only make sense signed in, which are
  * part of the app and stay here.
  */
@@ -32,15 +34,17 @@ export interface SiteNavOptions {
   projectsLive: boolean;
   /** This environment's API host (useApiOrigin), for links to the API reference. */
   apiOrigin: string;
+  /** The language the page is in (usePageLocale). English when not given. */
+  locale?: string;
 }
 
-export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): SiteNavGroup[] {
+export function siteNavGroups({ projectsLive, apiOrigin, locale = 'en' }: SiteNavOptions): SiteNavGroup[] {
   const here = ({ static: isStatic, ...i }: NavLink): SiteNavLink => ({
     ...i,
     href: i.href.split(API_PLACEHOLDER).join(apiOrigin),
     ...(isStatic ? { isStatic } : {}),
   });
-  return NAV_GROUPS.map((group: NavGroup) => {
+  return navGroups(locale).map((group: NavGroup) => {
     let items: SiteNavLink[] = group.items.map(here);
     let columns: SiteNavColumn[] | undefined = group.columns?.map((col: NavColumn) => ({ ...col, items: col.items.map(here) }));
     if (!projectsLive) {
@@ -52,6 +56,7 @@ export function siteNavGroups({ projectsLive, apiOrigin }: SiteNavOptions): Site
 }
 
 /** Pricing has a page of its own. */
+export const siteNavPricing = (locale: string): SiteNavLink => navPricing(locale);
 export const SITE_NAV_PRICING: SiteNavLink = NAV_PRICING;
 
 export interface AccountLink {
@@ -60,6 +65,18 @@ export interface AccountLink {
   /** Only for admins (user.isAdmin). */
   admin?: boolean;
 }
+
+/** Each account link's words in the page's language (config/locales), by where it leads. */
+export const ACCOUNT_LABEL_KEYS: Record<string, PagesMessageKey> = {
+  '/dashboard': 'account.dashboard',
+  '/disputes': 'account.disputes',
+  '/wallet': 'account.wallet',
+  '/offers': 'account.offers',
+  '/api-keys': 'account.apiKeys',
+  '/myAPIAccessCode': 'account.accessCode',
+  '/email-verification': 'account.verifyEmail',
+  '/admin': 'account.admin',
+};
 
 export function accountLinks({ emailVerificationLive, isAdmin }: { emailVerificationLive: boolean; isAdmin: boolean }): AccountLink[] {
   return [

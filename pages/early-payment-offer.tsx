@@ -1,6 +1,14 @@
 import { useState, useMemo, useRef, type ReactNode } from "react";
 import * as XLSX from "xlsx";
+import { useLocale, withNodes } from "@conduit-ucpi/whitelabel-sdk";
 import SEO from "@/components/SEO";
+import {
+  useEarlyPaymentOfferT,
+  type earlyPaymentOfferEn,
+} from "@/config/locales/pages/earlyPaymentOffer";
+
+/** An entry of the page's catalogue. The words below are held as keys and translated at render. */
+type TextKey = keyof typeof earlyPaymentOfferEn;
 
 /* ==================================================================
    Stabledrop — /early-payment-offer
@@ -53,69 +61,66 @@ const FEE_RATE = 1.0; // Stabledrop, flat, taken at funding
 /* ---- funder regimes ---- */
 const REGIMES = {
   none: {
-    label: "No track record",
+    label: "regime.none.label",
     cap: 86,
     rate: 22,
-    blurb:
-      "Day one. The funder is pricing dispute risk it can't measure, on a contract with no production history. Wide on both parameters.",
+    blurb: "regime.none.blurb",
   },
   junior: {
-    label: "You take first loss",
+    label: "regime.junior.label",
     cap: 90,
     rate: 15,
-    blurb:
-      "You hold a junior strip beneath the funder. Costs you the tail, buys a much tighter senior rate. This is how the first deal gets done.",
+    blurb: "regime.junior.blurb",
   },
   season: {
-    label: "Seasoned book",
+    label: "regime.season.label",
     cap: 93,
     rate: 7,
-    blurb:
-      "Two to three years of dispute data, approved Third Voters only, audited contract. Prices like forfaiting paper — risk-free plus 250–500bp.",
+    blurb: "regime.season.blurb",
   },
 } as const;
 
 type RegimeKey = keyof typeof REGIMES;
 
 interface Band {
-  label: string;
+  label: TextKey;
   from: number;
   to: number;
   colour: string;
 }
 
 const CAP_BANDS: Band[] = [
-  { label: "no history", from: 85, to: 87, colour: C.red },
-  { label: "first loss", from: 89, to: 91, colour: C.amber },
-  { label: "seasoned", from: 92, to: 94, colour: C.green },
+  { label: "band.noHistory", from: 85, to: 87, colour: C.red },
+  { label: "band.firstLoss", from: 89, to: 91, colour: C.amber },
+  { label: "band.seasoned", from: 92, to: 94, colour: C.green },
 ];
 const RATE_BANDS: Band[] = [
-  { label: "seasoned", from: 6, to: 9, colour: C.green },
-  { label: "first loss", from: 12, to: 18, colour: C.amber },
-  { label: "no history", from: 18, to: 30, colour: C.red },
+  { label: "band.seasoned", from: 6, to: 9, colour: C.green },
+  { label: "band.firstLoss", from: 12, to: 18, colour: C.amber },
+  { label: "band.noHistory", from: 18, to: 30, colour: C.red },
 ];
 const BORROW_BANDS: Band[] = [
-  { label: "iwoca floor", from: 18, to: 22, colour: C.amber },
-  { label: "representative", from: 36, to: 44, colour: C.red },
+  { label: "band.iwocaFloor", from: 18, to: 22, colour: C.amber },
+  { label: "band.representative", from: 36, to: 44, colour: C.red },
 ];
 const YIELD_BANDS: Band[] = [
-  { label: "risk-free", from: 3.4, to: 4.0, colour: C.green },
-  { label: "deposit acct", from: 1.5, to: 3.0, colour: C.amber },
+  { label: "band.riskFree", from: 3.4, to: 4.0, colour: C.green },
+  { label: "band.depositAcct", from: 1.5, to: 3.0, colour: C.amber },
 ];
 const BAD_DEBT_BANDS: Band[] = [
-  { label: "typical SME", from: 0.8, to: 2.5, colour: C.amber },
+  { label: "band.typicalSme", from: 0.8, to: 2.5, colour: C.amber },
 ];
 const SHARE_BANDS: Band[] = [
-  { label: "usual ask", from: 20, to: 50, colour: C.amber },
+  { label: "band.usualAsk", from: 20, to: 50, colour: C.amber },
 ];
 
 /* ---- helpers ---- */
 const money = (n: number) => Math.round(n).toLocaleString("en-GB");
 const pct = (n: number, d = 1) => `${n.toFixed(d)}%`;
-const addDays = (d: number) => {
+const addDays = (d: number, dateLocale: string) => {
   const x = new Date();
   x.setDate(x.getDate() + d);
-  return x.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return x.toLocaleDateString(dateLocale, { day: "numeric", month: "short" });
 };
 
 /* ---- slider with optional marked bands ---- */
@@ -146,6 +151,7 @@ function Slider({
   big,
   allowType,
 }: SliderProps) {
+  const t = useEarlyPaymentOfferT();
   const [typing, setTyping] = useState<string | null>(null);
   const posOf = (v: number) =>
     ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * 100;
@@ -192,7 +198,7 @@ function Slider({
               width: 130,
               padding: "3px 7px",
             }}
-            aria-label={`${label} value`}
+            aria-label={t("slider.valueAria", { label })}
           />
         ) : (
           <span
@@ -299,7 +305,7 @@ function Slider({
                     color: on ? b.colour : C.dimmer,
                   }}
                 >
-                  {b.label}
+                  {t(b.label)}
                   <br />
                   <span style={{ opacity: 0.7 }}>
                     {b.from}–{b.to}
@@ -421,6 +427,8 @@ function Panel({ children, glow }: { children: ReactNode; glow?: boolean }) {
 /* ================= main ================= */
 
 export default function EarlyPaymentOffer() {
+  const t = useEarlyPaymentOfferT();
+  const locale = useLocale();
   const [invoice, setInvoice] = useState(100000);
   const [terms, setTerms] = useState(60);
   const [badDebt, setBadDebt] = useState(2.0);
@@ -507,7 +515,7 @@ export default function EarlyPaymentOffer() {
     };
   }, [invoice, terms, badDebt, cap, discRate, borrowRate, buyerYield, buyerShare, jobDays]);
 
-  const due = addDays(terms);
+  const due = addDays(terms, locale === "es" ? "es" : "en-GB");
   const noSub = cap >= 99;
   const buyerBetter = m.discount - m.buyerEarn;
   const aheadOfBorrowing = m.total - m.borrowAlt;
@@ -515,21 +523,18 @@ export default function EarlyPaymentOffer() {
     ? (m.discount / m.face) * (365 / terms) * 100
     : 0;
 
-  const message = `Hi ${custName || "[customer name]"},
-
-A proposal on our ${money(invoice)} invoice, due ${due}.
-
-Paying at the end of the terms makes sense for you today: holding the cash for ${terms} days earns you roughly ${money(m.buyerEarn)} at ${pct(buyerYield, 2)}.
-
-We'd like to beat that. Fund the invoice as a protected payment today and we'll take ${money(m.discount)} off — you pay ${money(m.face)} instead of ${money(invoice)}. That's equivalent to earning ${pct(buyerApr, 2)} APR on the cash over the same period, better than holding it.
-
-The money doesn't come to us. It sits locked in a Stabledrop protected payment until ${due} — the day you'd have paid anyway — and is released to us then only if we've delivered. If we haven't, you get it back. Buyer protection and dispute management are built in.
-
-Paying this way genuinely helps us: it guarantees payment on time, and lets us sell the protected payment to access the capital early and keep working on your next orders.
-
-Happy to walk through the numbers.
-
-${signOff || "[your name]"}`;
+  const message = t("message.text", {
+    customer: custName || t("message.placeholder.customer"),
+    invoice: money(invoice),
+    due,
+    days: terms,
+    earn: money(m.buyerEarn),
+    yield: pct(buyerYield, 2),
+    discount: money(m.discount),
+    face: money(m.face),
+    apr: pct(buyerApr, 2),
+    signOff: signOff || t("message.placeholder.you"),
+  });
 
   const copy = () => {
     if (!custName.trim()) {
@@ -548,48 +553,48 @@ ${signOff || "[your name]"}`;
 
   const exportXlsx = () => {
     const rows: (string | number | { f: string })[][] = [
-      ["Stabledrop — early payment offer", ""],
+      [t("sheet.title"), ""],
       ["", ""],
-      ["INPUTS", ""],
-      ["Invoice", invoice],
-      ["Payment terms (days)", terms],
-      ["Bad debt now (%)", badDebt],
-      ["Senior cap (%)", cap],
-      ["Discount rate (%/yr)", discRate],
-      ["Borrowing cost (%/yr)", borrowRate],
-      ["Buyer's yield (%/yr)", buyerYield],
-      ["Buyer's share of spread (%)", buyerShare],
-      ["Job length (days)", jobDays],
-      ["Stabledrop fee (%)", FEE_RATE],
+      [t("sheet.inputs"), ""],
+      [t("sheet.invoice"), invoice],
+      [t("sheet.terms"), terms],
+      [t("sheet.badDebt"), badDebt],
+      [t("sheet.cap"), cap],
+      [t("sheet.discountRate"), discRate],
+      [t("sheet.borrowRate"), borrowRate],
+      [t("sheet.buyerYield"), buyerYield],
+      [t("sheet.buyerShare"), buyerShare],
+      [t("sheet.jobDays"), jobDays],
+      [t("sheet.fee"), FEE_RATE],
       ["", ""],
-      ["THE DEAL", ""],
-      ["Buyer's forgone yield", { f: "B4*B10/100*B5/365" }],
-      ["Borrowing avoided", { f: "B4*B9/100*B5/365" }],
-      ["Bad debt avoided", { f: "B4*B6/100" }],
-      ["Discount off their bill", m.discount],
-      ["Locked in the protected payment", { f: "B4-B19" }],
-      ["Stabledrop fee", { f: "B20*B13/100" }],
-      ["Protected payment, yours to sell", { f: "B20-B21" }],
-      ["Funder's senior claim", { f: "B22*B7/100" }],
-      ["Funder's cut", { f: "B23*B8/100*B5/365" }],
-      ["Cash today (advance)", { f: "B23-B24" }],
-      ["Your residual on release", { f: "B22-B23" }],
-      ["You end up with", { f: "B25+B26" }],
-      ["Funder breakeven refund %", { f: "(1-B25/B22)*100" }],
+      [t("sheet.deal"), ""],
+      [t("sheet.forgoneYield"), { f: "B4*B10/100*B5/365" }],
+      [t("sheet.borrowingAvoided"), { f: "B4*B9/100*B5/365" }],
+      [t("sheet.badDebtAvoided"), { f: "B4*B6/100" }],
+      [t("step3.row.discount"), m.discount],
+      [t("sheet.locked"), { f: "B4-B19" }],
+      [t("sheet.feeAmount"), { f: "B20*B13/100" }],
+      [t("sheet.toSell"), { f: "B20-B21" }],
+      [t("sheet.senior"), { f: "B22*B7/100" }],
+      [t("all.row.funderCut"), { f: "B23*B8/100*B5/365" }],
+      [t("sheet.advance"), { f: "B23-B24" }],
+      [t("sheet.residual"), { f: "B22-B23" }],
+      [t("all.row.total"), { f: "B25+B26" }],
+      [t("sheet.breakeven"), { f: "(1-B25/B22)*100" }],
       ["", ""],
-      ["YOUR YEAR", ""],
-      ["Cycle now (days)", { f: "B12+B5" }],
-      ["Jobs/yr now", { f: "365/B31" }],
-      ["Revenue now", { f: "B32*B4*(1-B6/100)" }],
-      ["Cycle paid day one", { f: "B12" }],
-      ["Jobs/yr paid day one", { f: "365/B34" }],
-      ["Revenue paid day one", { f: "B35*B27" }],
-      ["Multiple", { f: "B36/B33" }],
+      [t("sheet.year"), ""],
+      [t("sheet.cycleNow"), { f: "B12+B5" }],
+      [t("sheet.jobsNow"), { f: "365/B31" }],
+      [t("sheet.revenueNow"), { f: "B32*B4*(1-B6/100)" }],
+      [t("sheet.cycleDayOne"), { f: "B12" }],
+      [t("sheet.jobsDayOne"), { f: "365/B34" }],
+      [t("sheet.revenueDayOne"), { f: "B35*B27" }],
+      [t("sheet.multiple"), { f: "B36/B33" }],
     ];
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws["!cols"] = [{ wch: 30 }, { wch: 18 }];
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Early payment offer");
+    XLSX.utils.book_append_sheet(wb, ws, t("sheet.name"));
     XLSX.writeFile(wb, "stabledrop-early-payment-offer.xlsx");
   };
 
@@ -607,8 +612,8 @@ ${signOff || "[your name]"}`;
   return (
     <>
       <SEO
-        title="Triple Your Revenue by Changing Payment Terms — Stabledrop"
-        description="Get paid on day one instead of waiting 60 days, and the same working capital turns three times as often. Your customer pays up front into a protected payment, you sell a senior claim on it for cash today — no borrowing, no personal guarantee. Model the discount, the funder's cap and rate, and the revenue impact."
+        title={t("seo.title")}
+        description={t("seo.description")}
       />
       <div
         className="sd-epo"
@@ -646,21 +651,18 @@ ${signOff || "[your name]"}`;
 
           {/* hero */}
           <h1 style={{ fontSize: 30, lineHeight: 1.2, fontWeight: 700, margin: "0 0 14px" }}>
-            {m.multiple.toFixed(1)}× your revenue
+            {t("hero.title.line1", { multiple: m.multiple.toFixed(1) })}
             <br />
-            <span style={{ color: C.green }}>on the same money</span>
+            <span style={{ color: C.green }}>{t("hero.title.line2")}</span>
           </h1>
           <p style={{ color: C.dim, fontSize: 13.5, lineHeight: 1.7, maxWidth: 620, margin: 0 }}>
-            Your customer makes a protected payment on day one. You sell most of it
-            and get the cash the same day, keeping the tail. A small discount makes
-            it worth their while. Nothing borrowed, no personal guarantee, nobody
-            waiting.
+            {t("hero.body")}
           </p>
 
           <div style={{ marginTop: 26 }}>
             <Panel glow>
               <Slider
-                label="Invoice amount"
+                label={t("hero.invoice.label")}
                 value={invoice}
                 onChange={setInvoice}
                 min={1000}
@@ -669,48 +671,48 @@ ${signOff || "[your name]"}`;
                 format={money}
                 big
                 allowType
-                help="Type for higher amounts. Below ~250k no manual funding desk will bid — the underwriting cost exceeds the spread, so this has to be programmatic."
+                help={t("hero.invoice.help")}
               />
               <Slider
-                label="Payment terms (days)"
+                label={t("hero.terms.label")}
                 value={terms}
                 onChange={setTerms}
                 min={7}
                 max={120}
                 step={1}
-                format={(v) => `${v} days`}
-                help={`Due ${due} — how long your customer takes to pay`}
+                format={(v) => t("format.days", { n: v })}
+                help={t("hero.terms.help", { due })}
               />
               <div className="sd-3" style={{ padding: "12px 0 14px" }}>
                 <div>
                   <div style={{ fontSize: 10, letterSpacing: "0.14em", color: C.dim, textTransform: "uppercase" }}>
-                    Cash today
+                    {t("hero.cashToday")}
                   </div>
                   <div style={{ fontSize: 27, fontWeight: 700, color: C.green }}>
                     {money(m.advance)}
                   </div>
                   <div style={{ fontSize: 10.5, color: C.dimmer }}>
-                    {pct((m.advance / invoice) * 100)} of face, day one
+                    {t("hero.cashToday.sub", { percent: pct((m.advance / invoice) * 100) })}
                   </div>
                 </div>
                 <div>
                   <div style={{ fontSize: 10, letterSpacing: "0.14em", color: C.dim, textTransform: "uppercase" }}>
-                    Residual on {due}
+                    {t("hero.residual", { due })}
                   </div>
                   <div style={{ fontSize: 27, fontWeight: 700, color: C.text }}>
                     {money(m.residual)}
                   </div>
-                  <div style={{ fontSize: 10.5, color: C.dimmer }}>if undisputed</div>
+                  <div style={{ fontSize: 10.5, color: C.dimmer }}>{t("hero.residual.sub")}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: 10, letterSpacing: "0.14em", color: C.dim, textTransform: "uppercase" }}>
-                    Extra revenue / yr
+                    {t("hero.extraRevenue")}
                   </div>
                   <div style={{ fontSize: 27, fontWeight: 700, color: C.green }}>
                     +{money(m.revNew - m.revNow)}
                   </div>
                   <div style={{ fontSize: 10.5, color: C.dimmer }}>
-                    vs borrowing at {pct(borrowRate)}
+                    {t("hero.extraRevenue.sub", { rate: pct(borrowRate) })}
                   </div>
                 </div>
               </div>
@@ -719,19 +721,17 @@ ${signOff || "[your name]"}`;
 
           {/* STEP 1 */}
           <Section
-            eyebrow="Step 1 — the guarantee"
-            title={`Your customer locks ${money(m.face)} into a protected payment before you start`}
+            eyebrow={t("step1.eyebrow")}
+            title={t("step1.title", { amount: money(m.face) })}
           >
             <p style={{ color: C.dim, fontSize: 13, lineHeight: 1.7, marginTop: 0 }}>
-              It's out of their account and locked. On <strong style={{ color: C.text }}>{due}</strong> it's
-              released to you — automatically, no chasing. If you don't deliver,
-              they get it back. Stabledrop's fee is a flat {pct(FEE_RATE, 0)} of the
-              payment, taken when it's funded. That's the whole cost, whatever you do
-              next.
+              {withNodes(t("step1.body", { fee: pct(FEE_RATE, 0) }), {
+                due: <strong style={{ color: C.text }}>{due}</strong>,
+              })}
             </p>
             <Panel>
               <Slider
-                label="What bad payers cost you now (%)"
+                label={t("step1.badDebt.label")}
                 value={badDebt}
                 onChange={setBadDebt}
                 min={0}
@@ -739,29 +739,27 @@ ${signOff || "[your name]"}`;
                 step={0.1}
                 format={(v) => pct(v, 1)}
                 bands={BAD_DEBT_BANDS}
-                help="What you write off or chase, out of everything you invoice"
+                help={t("step1.badDebt.help")}
               />
-              <Row label="Locked in today" value={money(m.face)} />
-              <Row label={`Stabledrop's fee — flat ${pct(FEE_RATE, 0)}`} value={`− ${money(m.fee)}`} tone="cost" />
-              <Row label={`Yours on ${due} — guaranteed`} value={money(m.escrow)} strong />
-              <Row label="Bad debt you stop carrying" value={`≈ ${money(m.badDebtAvoided)}/invoice`} tone="good" />
+              <Row label={t("step1.row.locked")} value={money(m.face)} />
+              <Row label={t("step1.row.fee", { fee: pct(FEE_RATE, 0) })} value={`− ${money(m.fee)}`} tone="cost" />
+              <Row label={t("step1.row.yours", { due })} value={money(m.escrow)} strong />
+              <Row label={t("step1.row.badDebt")} value={t("step1.row.badDebt.value", { amount: money(m.badDebtAvoided) })} tone="good" />
             </Panel>
           </Section>
 
           {/* STEP 2 */}
           <Section
-            eyebrow="Step 2 — cash on day one"
-            title={`Don't wait ${terms} days — sell the payment for ${money(m.advance)} today`}
+            eyebrow={t("step2.eyebrow")}
+            title={t("step2.title", { days: terms, amount: money(m.advance) })}
           >
             <p style={{ color: C.dim, fontSize: 13, lineHeight: 1.7, marginTop: 0 }}>
-              A funder buys a senior claim on your protected payment — repaid first, up to a
-              cap. What's left is your <strong style={{ color: C.text }}>residual</strong>, paid
-              when the payment releases. The money's already locked in, so they take
-              no risk on your customer, and charge like it:{" "}
-              <strong style={{ color: C.green }}>{pct(discRate, 2)}</strong> against
-              the <strong style={{ color: C.red }}>{pct(borrowRate, 1)}</strong> you'd
-              pay to borrow. <strong style={{ color: C.text }}>No personal guarantee</strong> —
-              there's no loan, so there's nothing to secure against your house.
+              {withNodes(t("step2.body"), {
+                residual: <strong style={{ color: C.text }}>{t("step2.body.residual")}</strong>,
+                rate: <strong style={{ color: C.green }}>{pct(discRate, 2)}</strong>,
+                borrowRate: <strong style={{ color: C.red }}>{pct(borrowRate, 1)}</strong>,
+                noGuarantee: <strong style={{ color: C.text }}>{t("step2.body.noGuarantee")}</strong>,
+              })}
             </p>
 
             {/* regime presets */}
@@ -784,9 +782,9 @@ ${signOff || "[your name]"}`;
                       fontSize: 11.5,
                     }}
                   >
-                    {r.label}
+                    {t(r.label)}
                     <div style={{ fontSize: 9.5, opacity: 0.75, marginTop: 3 }}>
-                      cap {r.cap} · {r.rate}%/yr
+                      {t("regime.terms", { cap: r.cap, rate: r.rate })}
                     </div>
                   </button>
                 );
@@ -803,12 +801,12 @@ ${signOff || "[your name]"}`;
                 marginBottom: 16,
               }}
             >
-              {REGIMES[regime].blurb}
+              {t(REGIMES[regime].blurb)}
             </div>
 
             <Panel>
               <Slider
-                label="Senior cap (% of payment)"
+                label={t("step2.cap.label")}
                 value={cap}
                 onChange={setCap}
                 min={80}
@@ -816,10 +814,10 @@ ${signOff || "[your name]"}`;
                 step={0.5}
                 format={(v) => pct(v, 1)}
                 bands={CAP_BANDS}
-                help="How much the funder is repaid before you see anything. The rest is your residual — and your first loss on a dispute."
+                help={t("step2.cap.help")}
               />
               <Slider
-                label="Discount rate (% / yr)"
+                label={t("step2.rate.label")}
                 value={discRate}
                 onChange={setDiscRate}
                 min={RISK_FREE}
@@ -827,10 +825,10 @@ ${signOff || "[your name]"}`;
                 step={0.25}
                 format={(v) => pct(v, 2)}
                 bands={RATE_BANDS}
-                help={`The funder's charge for paying you today. Floor is the risk-free rate, ${RISK_FREE}% (SOFR, 28 Jul 2026) — nothing prices below it.`}
+                help={t("step2.rate.help", { riskFree: RISK_FREE })}
               />
               <Slider
-                label="What borrowing costs you now (%)"
+                label={t("step2.borrow.label")}
                 value={borrowRate}
                 onChange={setBorrowRate}
                 min={6}
@@ -838,7 +836,7 @@ ${signOff || "[your name]"}`;
                 step={0.5}
                 format={(v) => pct(v, 1)}
                 bands={BORROW_BANDS}
-                help="Source: iwoca — unsecured loans from 1.5%/month (~18%/yr), representative 40% APR"
+                help={t("step2.borrow.help")}
               />
 
               {noSub ? (
@@ -854,20 +852,18 @@ ${signOff || "[your name]"}`;
                     color: C.red,
                   }}
                 >
-                  No subordination left. With nothing of yours underneath, a funder
-                  is exposed to a full refund and can't price it. Expect no bids at
-                  any rate.
+                  {t("step2.noSubordination")}
                 </div>
               ) : null}
 
-              <Row label="Your payment, after the fee" value={money(m.escrow)} />
-              <Row label={`Funder's senior claim — cap ${pct(cap, 1)}`} value={money(m.senior)} />
-              <Row label={`Funder's cut — ${pct(discRate, 2)}/yr over ${terms}d`} value={`− ${money(m.funderCut)}`} tone="cost" />
-              <Row label="In your account today" value={money(m.advance)} tone="good" strong />
-              <Row label={`Your residual on ${due}`} value={money(m.residual)} sub="paid after the funder, if undisputed" />
-              <Row label={`Borrowing it instead at ${pct(borrowRate, 1)}`} value={money(m.borrowAlt)} sub="+ personal guarantee" />
+              <Row label={t("step2.row.afterFee")} value={money(m.escrow)} />
+              <Row label={t("step2.row.senior", { cap: pct(cap, 1) })} value={money(m.senior)} />
+              <Row label={t("step2.row.funderCut", { rate: pct(discRate, 2), days: terms })} value={`− ${money(m.funderCut)}`} tone="cost" />
+              <Row label={t("row.inAccountToday")} value={money(m.advance)} tone="good" strong />
+              <Row label={t("row.residualOn", { due })} value={money(m.residual)} sub={t("step2.row.residual.sub")} />
+              <Row label={t("step2.row.borrowInstead", { rate: pct(borrowRate, 1) })} value={money(m.borrowAlt)} sub={t("step2.row.borrowInstead.sub")} />
               <Row
-                label="You're ahead by"
+                label={t("step2.row.ahead")}
                 value={`${aheadOfBorrowing >= 0 ? "+" : "−"}${money(Math.abs(aheadOfBorrowing))}`}
                 tone={aheadOfBorrowing >= 0 ? "good" : "cost"}
                 strong
@@ -877,39 +873,46 @@ ${signOff || "[your name]"}`;
             {/* dispute absorption */}
             <div style={{ marginTop: 22 }}>
               <div style={{ fontSize: 10, letterSpacing: "0.16em", textTransform: "uppercase", color: C.dim, marginBottom: 10 }}>
-                Who absorbs a dispute
+                {t("dispute.heading")}
               </div>
               <div style={{ display: "flex", height: 40, borderRadius: 3, overflow: "hidden", border: `1px solid ${C.line}` }}>
                 <div style={{ width: `${100 - cap}%`, background: C.greenInk, borderRight: `1px solid ${C.green}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, color: C.green, minWidth: 0 }}>
-                  your residual
+                  {t("dispute.bar.residual")}
                 </div>
                 <div style={{ width: `${Math.max(0, m.breakeven * 100 - (100 - cap))}%`, background: C.amberInk, borderRight: `1px solid ${C.amber}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, color: C.amber, minWidth: 0 }}>
-                  carry
+                  {t("dispute.bar.carry")}
                 </div>
                 <div style={{ flex: 1, background: C.redInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, color: C.red }}>
-                  funder loses
+                  {t("dispute.bar.funderLoses")}
                 </div>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: C.dimmer, marginTop: 5 }}>
-                <span>0% refund</span>
-                <span style={{ color: C.amber }}>breakeven {pct(m.breakeven * 100, 1)}</span>
+                <span>{t("dispute.scale.zero")}</span>
+                <span style={{ color: C.amber }}>{t("dispute.scale.breakeven", { percent: pct(m.breakeven * 100, 1) })}</span>
                 <span>100%</span>
               </div>
               <p style={{ fontSize: 11.5, lineHeight: 1.65, color: C.dim, marginTop: 10 }}>
-                Your residual takes the first {pct(100 - cap, 1)} of any refund, and
-                the funder's discount buys another {pct(Math.max(0, m.breakeven * 100 - (100 - cap)), 1)} because
-                it advanced less than its cap. Past {pct(m.breakeven * 100, 1)} the
-                funder is out of pocket. A full refund costs it {money(m.advance)} —
-                which no cap fixes, and is what an approved-Third Voter requirement
-                is for.
+                {t("dispute.body", {
+                  first: pct(100 - cap, 1),
+                  extra: pct(Math.max(0, m.breakeven * 100 - (100 - cap)), 1),
+                  breakeven: pct(m.breakeven * 100, 1),
+                  advance: money(m.advance),
+                })}
               </p>
               <div style={{ overflowX: "auto", marginTop: 10 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11.5, minWidth: 430 }}>
                   <thead>
                     <tr>
-                      {["Refund", "Funder P&L", "Your residual", "You keep"].map((h, i) => (
+                      {(
+                        [
+                          "dispute.table.refund",
+                          "dispute.table.funderPnl",
+                          "dispute.table.residual",
+                          "dispute.table.keep",
+                        ] as const
+                      ).map((h, i) => (
                         <th key={h} style={{ textAlign: i === 0 ? "left" : "right", padding: "8px 9px", borderBottom: `1px solid ${C.lineB}`, color: C.dim, fontWeight: 500, fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-                          {h}
+                          {t(h)}
                         </th>
                       ))}
                     </tr>
@@ -933,26 +936,24 @@ ${signOff || "[your name]"}`;
                 </table>
               </div>
               <div style={{ fontSize: 10, color: C.dimmer, marginTop: 6 }}>
-                No recourse — the advance already paid to you isn't clawed back.
+                {t("dispute.noRecourse")}
               </div>
             </div>
           </Section>
 
           {/* STEP 3 */}
           <Section
-            eyebrow="Step 3 — why your customer says yes"
-            title={`Pay them ${money(m.discount)} to fund the payment up front`}
+            eyebrow={t("step3.eyebrow")}
+            title={t("step3.title", { amount: money(m.discount) })}
           >
             <p style={{ color: C.dim, fontSize: 13, lineHeight: 1.7, marginTop: 0 }}>
-              Holding {money(invoice)} for {terms} days earns them{" "}
-              <strong style={{ color: C.text }}>{money(m.buyerEarn)}</strong>. That's
-              why they pay late. Offer a discount worth more and paying today becomes
-              the better deal — plus, if you don't deliver, they get their money
-              back. That protection is free.
+              {withNodes(t("step3.body", { invoice: money(invoice), days: terms }), {
+                earn: <strong style={{ color: C.text }}>{money(m.buyerEarn)}</strong>,
+              })}
             </p>
             <Panel>
               <Slider
-                label="What their cash earns them (%)"
+                label={t("step3.yield.label")}
                 value={buyerYield}
                 onChange={setBuyerYield}
                 min={0}
@@ -960,10 +961,10 @@ ${signOff || "[your name]"}`;
                 step={0.05}
                 format={(v) => pct(v, 2)}
                 bands={YIELD_BANDS}
-                help={`Interest they make holding your money. Risk-free is ${RISK_FREE}% (SOFR, 28 Jul 2026).`}
+                help={t("step3.yield.help", { riskFree: RISK_FREE })}
               />
               <Slider
-                label="Buyer's share of the spread (%)"
+                label={t("step3.share.label")}
                 value={buyerShare}
                 onChange={setBuyerShare}
                 min={0}
@@ -971,30 +972,34 @@ ${signOff || "[your name]"}`;
                 step={1}
                 format={(v) => pct(v, 0)}
                 bands={SHARE_BANDS}
-                help={`${money(m.grossSpread)} on the table. At ${pct(buyerShare, 0)} they keep ${money(m.buyerCut)}, you keep ${money(m.grossSpread - m.buyerCut)}.`}
+                help={t("step3.share.help", {
+                  spread: money(m.grossSpread),
+                  share: pct(buyerShare, 0),
+                  buyerCut: money(m.buyerCut),
+                  yourCut: money(m.grossSpread - m.buyerCut),
+                })}
               />
-              <Row label="Discount off their bill" value={`− ${money(m.discount)}`} tone="cost" />
-              <Row label="They'd earn by waiting" value={money(m.buyerEarn)} />
+              <Row label={t("step3.row.discount")} value={`− ${money(m.discount)}`} tone="cost" />
+              <Row label={t("step3.row.waiting")} value={money(m.buyerEarn)} />
               <Row
-                label="They're better off by"
+                label={t("step3.row.betterOff")}
                 value={`+${money(buyerBetter)}`}
                 tone="good"
                 strong
-                sub={`equivalent to ${pct(buyerApr, 2)} APR on the cash`}
+                sub={t("step3.row.betterOff.sub", { apr: pct(buyerApr, 2) })}
               />
             </Panel>
           </Section>
 
           {/* MESSAGE */}
-          <Section eyebrow="Send it to them" title="The message that makes the ask">
+          <Section eyebrow={t("message.eyebrow")} title={t("message.title")}>
             <p style={{ color: C.dim, fontSize: 12.5, lineHeight: 1.7, marginTop: 0 }}>
-              Built from your numbers above — it updates as you move the sliders.
-              Copy it into an email or WhatsApp and edit as you like.
+              {t("message.intro")}
             </p>
             <div className="sd-2" style={{ marginBottom: 14 }}>
               <div>
                 <div style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: C.dim, marginBottom: 6 }}>
-                  Your customer's name
+                  {t("message.customerName")}
                 </div>
                 <input
                   ref={nameRef}
@@ -1002,24 +1007,24 @@ ${signOff || "[your name]"}`;
                   onChange={(e) => { setCustName(e.target.value); if (e.target.value.trim()) setNudge(false); }}
                   style={inputStyle(nudge)}
                   placeholder="Jane"
-                  aria-label="Your customer's name"
+                  aria-label={t("message.customerName")}
                 />
                 {nudge ? (
                   <div style={{ fontSize: 10.5, color: C.red, marginTop: 5 }}>
-                    Add their name first.
+                    {t("message.nudge")}
                   </div>
                 ) : null}
               </div>
               <div>
                 <div style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: C.dim, marginBottom: 6 }}>
-                  Sign off as
+                  {t("message.signOff")}
                 </div>
                 <input
                   value={signOff}
                   onChange={(e) => setSignOff(e.target.value)}
                   style={inputStyle(false)}
                   placeholder="Charlie"
-                  aria-label="Sign off as"
+                  aria-label={t("message.signOff")}
                 />
               </div>
             </div>
@@ -1053,63 +1058,61 @@ ${signOff || "[your name]"}`;
                 letterSpacing: "0.06em",
               }}
             >
-              {copied ? "Copied" : "Copy message"}
+              {copied ? t("message.copied") : t("message.copy")}
             </button>
           </Section>
 
           {/* ALL TOGETHER */}
-          <Section eyebrow="All of it together">
+          <Section eyebrow={t("all.eyebrow")}>
             <Panel>
-              <Row label="Your invoice" value={money(invoice)} />
-              <Row label="Customer's discount" value={`− ${money(m.discount)}`} tone="cost" />
-              <Row label={`Stabledrop's fee (${pct(FEE_RATE, 0)})`} value={`− ${money(m.fee)}`} tone="cost" />
-              <Row label="Funder's cut" value={`− ${money(m.funderCut)}`} tone="cost" />
-              <Row label="In your account today" value={money(m.advance)} tone="good" strong />
-              <Row label={`Your residual on ${due}`} value={`+ ${money(m.residual)}`} />
-              <Row label="You end up with" value={money(m.total)} strong />
-              <Row label={`The old way: borrow at ${pct(borrowRate, 1)}`} value={money(m.borrowAlt)} />
+              <Row label={t("all.row.invoice")} value={money(invoice)} />
+              <Row label={t("all.row.discount")} value={`− ${money(m.discount)}`} tone="cost" />
+              <Row label={t("all.row.fee", { fee: pct(FEE_RATE, 0) })} value={`− ${money(m.fee)}`} tone="cost" />
+              <Row label={t("all.row.funderCut")} value={`− ${money(m.funderCut)}`} tone="cost" />
+              <Row label={t("row.inAccountToday")} value={money(m.advance)} tone="good" strong />
+              <Row label={t("row.residualOn", { due })} value={`+ ${money(m.residual)}`} />
+              <Row label={t("all.row.total")} value={money(m.total)} strong />
+              <Row label={t("all.row.oldWay", { rate: pct(borrowRate, 1) })} value={money(m.borrowAlt)} />
               <Row
-                label="You keep"
+                label={t("all.row.keep")}
                 value={`${aheadOfBorrowing >= 0 ? "+" : "−"}${money(Math.abs(aheadOfBorrowing))}`}
                 tone={aheadOfBorrowing >= 0 ? "good" : "cost"}
                 strong
               />
             </Panel>
             <p style={{ color: C.dim, fontSize: 12.5, lineHeight: 1.7 }}>
-              You're up, your customer's up, and the bad debt is gone. Nobody paid
-              for that — it's what taking the credit risk{" "}
-              <strong style={{ color: C.text }}>out</strong> of the deal is worth.
+              {withNodes(t("all.body"), {
+                out: <strong style={{ color: C.text }}>{t("all.body.out")}</strong>,
+              })}
             </p>
           </Section>
 
           {/* THE YEAR */}
-          <Section eyebrow="The real prize — your year">
+          <Section eyebrow={t("year.eyebrow")}>
             <p style={{ color: C.dim, fontSize: 13, lineHeight: 1.7, marginTop: 0 }}>
-              Each job ties up your money for {m.cycleNow} days — {jobDays} working,{" "}
-              {terms} waiting to be paid. Get paid on day one and the waiting
-              disappears: the same money starts the next job straight away.
+              {t("year.body", { cycle: m.cycleNow, job: jobDays, terms })}
             </p>
             <Panel>
               <Slider
-                label="How long a job takes (days)"
+                label={t("year.jobDays.label")}
                 value={jobDays}
                 onChange={setJobDays}
                 min={3}
                 max={120}
                 step={1}
-                format={(v) => `${v} days`}
-                help="Order to delivery. The rest of the cycle is just waiting."
+                format={(v) => t("format.days", { n: v })}
+                help={t("year.jobDays.help")}
               />
               <div className="sd-2" style={{ padding: "8px 0 16px" }}>
                 <div style={{ padding: 14, background: C.panel2, border: `1px solid ${C.line}`, borderRadius: 3 }}>
                   <div style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: C.dim }}>
-                    As you are now
+                    {t("year.now")}
                   </div>
                   <div style={{ fontSize: 11.5, color: C.dimmer, margin: "3px 0 8px" }}>
-                    {m.cycleNow}-day cycle
+                    {t("year.cycle", { days: m.cycleNow })}
                   </div>
                   <div style={{ fontSize: 22, fontWeight: 700, color: C.text }}>
-                    {m.jobsNow.toFixed(1)} jobs/yr
+                    {t("year.jobsPerYear", { jobs: m.jobsNow.toFixed(1) })}
                   </div>
                   <div style={{ fontSize: 15, color: C.dim, marginTop: 4 }}>
                     {money(m.revNow)}
@@ -1117,13 +1120,13 @@ ${signOff || "[your name]"}`;
                 </div>
                 <div style={{ padding: 14, background: C.greenInk, border: `1px solid ${C.green}`, borderRadius: 3 }}>
                   <div style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: C.green }}>
-                    Paid on day one
+                    {t("year.dayOne")}
                   </div>
                   <div style={{ fontSize: 11.5, color: C.green, opacity: 0.7, margin: "3px 0 8px" }}>
-                    {jobDays}-day cycle
+                    {t("year.cycle", { days: jobDays })}
                   </div>
                   <div style={{ fontSize: 22, fontWeight: 700, color: C.green }}>
-                    {m.jobsNew.toFixed(1)} jobs/yr
+                    {t("year.jobsPerYear", { jobs: m.jobsNew.toFixed(1) })}
                   </div>
                   <div style={{ fontSize: 15, color: C.green, marginTop: 4 }}>
                     {money(m.revNew)}
@@ -1131,18 +1134,19 @@ ${signOff || "[your name]"}`;
                 </div>
               </div>
               <Row
-                label="Extra revenue capacity"
-                sub="Same money. Nothing borrowed."
+                label={t("year.row.capacity")}
+                sub={t("year.row.capacity.sub")}
                 value={`+${money(m.revNew - m.revNow)}`}
                 tone="good"
                 strong
               />
-              <Row label="Extra jobs / yr" value={`+${(m.jobsNew - m.jobsNow).toFixed(1)}`} />
+              <Row label={t("year.row.extraJobs")} value={`+${(m.jobsNew - m.jobsNow).toFixed(1)}`} />
             </Panel>
             <p style={{ color: C.dim, fontSize: 13, lineHeight: 1.7 }}>
-              <strong style={{ color: C.green }}>{m.multiple.toFixed(1)}× the revenue off the same pot.</strong>{" "}
-              You still have to win the work — but the money is no longer what's
-              stopping you.
+              <strong style={{ color: C.green }}>
+                {t("year.closing.bold", { multiple: m.multiple.toFixed(1) })}
+              </strong>{" "}
+              {t("year.closing.rest")}
             </p>
           </Section>
 
@@ -1161,7 +1165,7 @@ ${signOff || "[your name]"}`;
                 textDecoration: "none",
               }}
             >
-              Find out more
+              {t("cta.findOutMore")}
             </a>
             <button
               className="sd-btn"
@@ -1175,24 +1179,19 @@ ${signOff || "[your name]"}`;
                 letterSpacing: "0.06em",
               }}
             >
-              Export to Excel
+              {t("cta.export")}
             </button>
           </div>
 
           <p style={{ fontSize: 10, lineHeight: 1.8, color: C.dimmer, marginTop: 28 }}>
-            The discount is {pct((m.discount / invoice) * 100, 2)} of your invoice — a
-            trade discount, not interest. Nothing is invested; the payment can always
-            pay out in full. Stabledrop's fee is a flat {pct(FEE_RATE, 0)} of the
-            protected amount. The funder sets the senior cap and the discount rate,
-            not Stabledrop; the residual is whatever the cap leaves and is paid after
-            the funder. Slider bands are indicative of comparable short-dated
-            collateralised trade paper, not quotes. Risk-free floor {RISK_FREE}%
-            (SOFR, 28 Jul 2026; use SONIA for sterling). Borrowing comparison based
-            on iwoca published rates (from 1.5%/month; representative 40% APR).
-            Simple interest, actual/365. Estimates, not financial advice.
+            {t("footnote.body", {
+              discount: pct((m.discount / invoice) * 100, 2),
+              fee: pct(FEE_RATE, 0),
+              riskFree: RISK_FREE,
+            })}
             <br />
-            <br />© 2026 Conduit UCPI. Protected payments on blockchain. Company
-            No. 880319.
+            <br />
+            {t("footnote.company")}
           </p>
         </div>
       </div>

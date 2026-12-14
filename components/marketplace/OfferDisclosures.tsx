@@ -1,4 +1,6 @@
+import { withNodes } from '@conduit-ucpi/whitelabel-sdk';
 import { displayCurrency } from '@/utils/currency';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 /**
  * The safety-critical disclosures (MARKETPLACE_OPENSPEC §15.1).
@@ -25,33 +27,32 @@ interface NetProceedsProps {
  *    offers can be compared on both — a smaller offer with no holdback can beat a larger one.
  */
 export function NetProceedsBreakdown({ offerAmount, fee, holdback, netAmount, tokenSymbol }: NetProceedsProps) {
+  const t = useMarketplaceT();
   const hasHoldback = !!holdback && holdback !== '0';
 
   return (
     <div className="rounded-md bg-gray-50 dark:bg-secondary-900/60 p-3 text-sm space-y-1">
       <div className="flex justify-between text-gray-600 dark:text-secondary-300">
-        <span>Offer</span>
+        <span>{t('common.offer')}</span>
         <span>{displayCurrency(offerAmount ?? 0, 'microUSDC')} {tokenSymbol}</span>
       </div>
       <div className="flex justify-between text-gray-600 dark:text-secondary-300">
-        <span>Platform fee</span>
+        <span>{t('common.platformFee')}</span>
         <span>− {displayCurrency(fee ?? 0, 'microUSDC')} {tokenSymbol}</span>
       </div>
       {hasHoldback && (
         <div className="flex justify-between text-gray-600 dark:text-secondary-300">
-          <span>Held back until settlement</span>
+          <span>{t('net.heldBack')}</span>
           <span>− {displayCurrency(holdback!, 'microUSDC')} {tokenSymbol}</span>
         </div>
       )}
       <div className="flex justify-between font-medium text-gray-900 dark:text-white border-t border-gray-200 dark:border-secondary-700 pt-2 mt-1">
-        <span>You receive now</span>
+        <span>{t('net.receiveNow')}</span>
         <span>{displayCurrency(netAmount ?? 0, 'microUSDC')} {tokenSymbol}</span>
       </div>
       {hasHoldback && (
         <p className="text-xs text-gray-500 dark:text-secondary-400 pt-1">
-          The held-back {displayCurrency(holdback!, 'microUSDC')} {tokenSymbol} comes back to you
-          when the payment settles in full. It is a residual against the payment being disputed, not
-          a charge.
+          {t('net.heldBackNote', { amount: displayCurrency(holdback!, 'microUSDC'), token: tokenSymbol })}
         </p>
       )}
     </div>
@@ -67,19 +68,17 @@ export function NetProceedsBreakdown({ offerAmount, fee, holdback, netAmount, to
  *    buying short-dated — which is why time to maturity leads rather than the discount.
  */
 export function EvidenceAsymmetryNotice({ daysToMaturity }: { daysToMaturity: number }) {
+  const t = useMarketplaceT();
   return (
     <div className="rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
       <div className="font-medium">
-        {daysToMaturity} {daysToMaturity === 1 ? 'day' : 'days'} to maturity — and that is your
-        risk window
+        {t(daysToMaturity === 1 ? 'evidence.title.one' : 'evidence.title.other', { count: daysToMaturity })}
       </div>
       <p className="mt-1">
-        Until then the buyer can dispute this payment, and if they do you inherit a dispute you
-        cannot evidence: you were not party to the work and hold none of the correspondence. Your
-        levers are the residual you hold back, care in agreeing a Third Voter, and buying short-dated.
+        {t('evidence.body')}
       </p>
       <p className="mt-2 text-xs">
-        A deeper discount mechanically reduces what an attacker could take from you.
+        {t('evidence.note')}
       </p>
     </div>
   );
@@ -101,15 +100,16 @@ export function ExistingHoldbackNotice({
   funder: string | null;
   tokenSymbol: string;
 }) {
+  const t = useMarketplaceT();
   return (
     <div className="rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-800 dark:text-blue-200">
       <div className="font-medium">
-        This protected payment carries an existing residual of {displayCurrency(holdback, 'microUSDC')} {tokenSymbol}
+        {t('existing.title', { amount: displayCurrency(holdback, 'microUSDC'), token: tokenSymbol })}
       </div>
       <p className="mt-1">
-        It was funded by {funder ? <span className="font-mono text-xs">{funder}</span> : 'a previous buyer'} and
-        travels with the position — if you buy this cashflow, you become its beneficiary and it
-        comes to you when the payment settles in full.
+        {withNodes(t('existing.body'), {
+          funder: funder ? <span className="font-mono text-xs">{funder}</span> : t('existing.previousBuyer')
+        })}
       </p>
     </div>
   );
@@ -122,11 +122,10 @@ export function ExistingHoldbackNotice({
  * nothing. Presenting it as a failure invites support tickets over a re-prompt.
  */
 export function AcceptFlowNotice() {
+  const t = useMarketplaceT();
   return (
     <p className="text-xs text-gray-500 dark:text-secondary-400">
-      Accepting takes two signatures: one authorising this offer&apos;s vault to take over the
-      payment, then the swap itself. The authorisation lasts five minutes — if it lapses,
-      nothing is at risk and you simply start again.
+      {t('acceptFlow.notice')}
     </p>
   );
 }

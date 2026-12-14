@@ -212,6 +212,24 @@ Done ahead of step 4 (12 Dec 2026): the homepage, the FAQ, the menu and the foot
 
 - They are five files in the content repo's `site/` folder, beside `pages/`: `home.json`,
   `faq.en.json`, `faq.es.json`, `menu.json` and `footer.json`. English and Spanish both moved.
+- **The menu, the homepage and its footer gained Spanish on 14 Dec 2026**: `menu.es.json`,
+  `home.es.json` and `footer.landing.es.json`, each held to the links of its English file. The
+  English files kept their names because the released app reads them by name. They were English
+  only in the app before the move, and nobody saw it: our own brand named English as its
+  language, which outranks the browser, so no visitor was shown Spanish without `?lang=es`.
+  A component reads them through `usePageLocale` (config/locales).
+- **The landing pages gained Spanish the same day**: `name.es.json` beside `name.json`, read by
+  `loadSpanishLandingPages` and handed to the page as `es`. It is not a page of its own (no
+  address, not in the sitemap), and the HTML as served is English: the language is only known in
+  the browser, so search engines see English. Spanish at its own addresses (`/es/...`) would be
+  the next step if Spanish search traffic matters. `__tests__/config/landingPagesSpanish.test.ts`
+  prints a warning for Spanish that is missing, behind its English or not in our words. It never
+  fails a build (owner's decision, 14 Dec 2026): until the Spanish is put right, that page is
+  shown in English. Nothing translates automatically and no build holds an API key: a
+  person runs `tools/translate/translate.mjs` in the content repository, or writes the Spanish by hand.
+- The app's own pages that had English in their TSX (how-it-works, sell, plugins, demos, shopify,
+  the savings calculator, early-payment-offer, liquidity, offers) each got a catalogue of their
+  own under `config/locales/pages/`. The legal texts and `/white-label` stay English.
 - `lib/content/siteContent.ts` holds each to an exact shape with the landing pages' own checks
   (`lib/content/checker.ts`): no unknown field, every link a `/path`, `https://` or `mailto:`.
   A menu link alone may start with `{api}`, for the API's own host.

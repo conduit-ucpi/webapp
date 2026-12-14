@@ -5,7 +5,8 @@ import { lt } from '@/components/landing-test/theme';
 import { ScrollyHero, card, eyebrow, h2, section } from '@/components/landing-test/scrolly';
 import VideoEmbed from '@/components/landing-test/VideoEmbed';
 import TryMenu from '@/components/layout/TryMenu';
-import { site } from '@/lib/content/site';
+import { homeWords } from '@/components/landing-test/content';
+import { usePageLocale, usePageT } from '@/config/locales';
 import type { HomeBodyProps } from './HomeFrame';
 
 /*
@@ -26,7 +27,7 @@ import type { HomeBodyProps } from './HomeFrame';
  * day it shipped, once the landing pages made the rest repetition.
  *
  * ⚠️ THE WORDS ARE NOT HERE. Every sentence and link the visitor reads is site/home.json in
- *    conduit-ucpi/site-content (lib/content/site.ts); this file is the layout. A new sentence is a
+ *    conduit-ucpi/site-content (site/home.es.json in Spanish); this file is the layout. A new sentence is a
  *    new field there and in lib/content/siteContent.ts, never a string here.
  *
  * It targets the name and one broad phrase (stablecoin payments with buyer protection), and leaves
@@ -38,7 +39,8 @@ import type { HomeBodyProps } from './HomeFrame';
 const cardLink = `${card} group flex flex-col gap-2 p-5 h-full hover:border-[color:var(--lt-accent-text)] transition-colors`;
 
 export default function HomeBody({ brand }: HomeBodyProps) {
-  const { hero, why, pricing, audiences, tryLabel } = site.home;
+  const t = usePageT();
+  const { hero, why, pricing, audiences, tryLabel } = homeWords(usePageLocale());
   return (
     <main className="flex-1">
       <ScrollyHero
@@ -48,12 +50,12 @@ export default function HomeBody({ brand }: HomeBodyProps) {
         primary={<TryMenu label={tryLabel} place="hero" className={lt.btnPrimary} />}
         // The sneaker store, in a new tab: a merchant tries the whole checkout and keeps this page.
         secondary={{ href: hero.demo.href, label: hero.demo.label, newTab: true }}
-        belowButtons={<VideoEmbed className="mt-6" caption={hero.videoCaption} subject="the checkout" />}
+        belowButtons={<VideoEmbed className="mt-6" caption={hero.videoCaption} subject={t('home.videoSubject')} />}
         right={<EscrowTimeline />}
         showDashboard={false}
       />
 
-      <section id="why" className={`border-t ${lt.border}`} aria-label="Why it is different">
+      <section id="why" className={`border-t ${lt.border}`} aria-label={t('home.whyAria')}>
         <div className={`${section} py-16`}>
           <Fade>
             <p className={eyebrow}>{why.eyebrow}</p>
@@ -73,7 +75,7 @@ export default function HomeBody({ brand }: HomeBodyProps) {
         </div>
       </section>
 
-      <section id="pricing" className={`border-t ${lt.border}`} aria-label="Pricing and getting started">
+      <section id="pricing" className={`border-t ${lt.border}`} aria-label={t('home.pricingAria')}>
         <div className={`${section} py-16`}>
           <Fade>
             <div className={`${card} p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center`}>
@@ -98,7 +100,7 @@ export default function HomeBody({ brand }: HomeBodyProps) {
           </Fade>
         </div>
       </section>
-      <section id="who-its-for" className={`border-t ${lt.border}`} aria-label="Who it is for">
+      <section id="who-its-for" className={`border-t ${lt.border}`} aria-label={t('home.audiencesAria')}>
         <div className={`${section} py-16`}>
           <Fade>
             <p className={eyebrow}>{audiences.eyebrow}</p>

@@ -4,10 +4,12 @@ import Head from 'next/head';
 import { useScrollTracking, useTimeTracking, useVideoTracking } from '@/hooks/usePageTracking';
 import Fade from '@/components/ui/Fade';
 import { btnOutline } from '@/utils/landingStyles';
+import { useDemosT } from '@/config/locales/pages/demos';
 
 export default function Demos() {
-  const pageTitle = "Demo Videos | Conduit UCPI Protected Payment Integrations";
-  const pageDescription = "Watch demo videos showing how to integrate protected payments into WordPress WooCommerce and Shopify stores.";
+  const t = useDemosT();
+  const pageTitle = t('seo.title');
+  const pageDescription = t('seo.description');
 
   useScrollTracking();
   useTimeTracking();
@@ -30,20 +32,20 @@ export default function Demos() {
       <div className="bg-white dark:bg-secondary-900 transition-colors">
 
         {/* Hero */}
-        <section className="flex items-center" aria-label="Hero">
+        <section className="flex items-center" aria-label={t('hero.label')}>
           <div className="max-w-5xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16 lg:pb-20 w-full">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-10">
-                Demos
+                {t('hero.eyebrow')}
               </p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-secondary-900 dark:text-white leading-[1.1] tracking-tight max-w-3xl">
-                See it in action.
+                {t('hero.title')}
               </h1>
               <p
                 className="mt-6 text-base text-secondary-500 dark:text-secondary-400 max-w-xl leading-relaxed"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Watch how protected checkout works in WordPress and Shopify.
+                {t('hero.subtitle')}
               </p>
             </Fade>
           </div>
@@ -52,7 +54,7 @@ export default function Demos() {
         {/* WordPress Demo */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="WordPress demo"
+          aria-label={t('wordpress.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade>
@@ -63,7 +65,7 @@ export default function Demos() {
                 className="text-2xl sm:text-3xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-8"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Protected checkout for WooCommerce
+                {t('wordpress.heading')}
               </h2>
 
               <div className="mb-8" ref={wordpressVideoRef}>
@@ -72,7 +74,7 @@ export default function Demos() {
                     width="100%"
                     height="100%"
                     src="https://www.youtube.com/embed/aYXG0hC7dFg?enablejsapi=1"
-                    title="WordPress WooCommerce USDC Payment Plugin Demo"
+                    title={t('wordpress.videoTitle')}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -87,7 +89,7 @@ export default function Demos() {
                 rel="noopener noreferrer"
                 className={btnOutline}
               >
-                Get WordPress Plugin &rarr;
+                {t('wordpress.cta')}{' '}&rarr;
               </a>
             </Fade>
           </div>
@@ -96,7 +98,7 @@ export default function Demos() {
         {/* Shopify Demo */}
         <section
           className="border-t border-secondary-100 dark:border-secondary-800"
-          aria-label="Shopify demo"
+          aria-label={t('shopify.label')}
         >
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-10 lg:py-12">
             <Fade delay={0.1}>
@@ -107,7 +109,7 @@ export default function Demos() {
                 className="text-2xl sm:text-3xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-8"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Protected checkout for Shopify
+                {t('shopify.heading')}
               </h2>
 
               <div className="mb-8" ref={shopifyVideoRef}>
@@ -116,7 +118,7 @@ export default function Demos() {
                     width="100%"
                     height="100%"
                     src="https://www.youtube.com/embed/gwdWiErYq6o?enablejsapi=1"
-                    title="Shopify USDC Payment Integration Demo"
+                    title={t('shopify.videoTitle')}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -126,7 +128,7 @@ export default function Demos() {
               </div>
 
               <Link href="/shopify/install-button" className={btnOutline}>
-                Install Shopify Integration &rarr;
+                {t('shopify.cta')}{' '}&rarr;
               </Link>
             </Fade>
           </div>
@@ -140,7 +142,7 @@ export default function Demos() {
                 href="/plugins"
                 className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
               >
-                &larr; Back to integrations
+                &larr; {t('back')}
               </Link>
             </Fade>
           </div>

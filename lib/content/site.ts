@@ -1,9 +1,12 @@
 import faqEn from './site-data/faq.en.json';
 import faqEs from './site-data/faq.es.json';
 import footer from './site-data/footer.json';
+import footerLandingEs from './site-data/footer.landing.es.json';
+import homeEs from './site-data/home.es.json';
 import home from './site-data/home.json';
+import menuEs from './site-data/menu.es.json';
 import menu from './site-data/menu.json';
-import { parseSiteContent } from './siteContent';
+import { parseSiteContent, wordsIn, SiteWords } from './siteContent';
 
 /**
  * The site's own words as the app draws them: the homepage, the FAQ, the menu and the footers.
@@ -23,6 +26,12 @@ export const site = parseSiteContent({
   'faq.en.json': faqEn,
   'faq.es.json': faqEs,
   'footer.json': footer,
+  'footer.landing.es.json': footerLandingEs,
+  'home.es.json': homeEs,
   'home.json': home,
+  'menu.es.json': menuEs,
   'menu.json': menu,
 });
+
+/** The menu, the homepage and its footer in the language the page is in (usePageLocale). */
+export const siteIn = (locale: string): SiteWords => wordsIn(site, locale);

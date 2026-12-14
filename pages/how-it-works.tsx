@@ -4,14 +4,16 @@ import InteractiveDemo from '@/components/landing/InteractiveDemo';
 import SEO from '@/components/SEO';
 import { GetStaticProps } from 'next';
 import { isr } from '@/utils/isr';
+import { useHowItWorksT } from '@/config/locales/pages/howItWorks';
 
 export default function HowItWorks() {
+  const t = useHowItWorksT();
   return (
     <>
       <SEO
-        title="How It Works - See a Protected Payment in Action"
-        description="Watch how Stabledrop protects buyers and sellers with time-delayed smart contract payments. Step-by-step walkthrough of a real transaction."
-        keywords="escrow tutorial, how escrow works, smart contract payment, buyer protection demo, secure payment walkthrough"
+        title={t('seo.title')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
         canonical="/how-it-works"
       />
       <div className="bg-white dark:bg-secondary-900 min-h-screen transition-colors">
@@ -20,17 +22,17 @@ export default function HowItWorks() {
 
           <div className="mt-12 text-center">
             <p className="text-lg text-secondary-600 dark:text-secondary-400 mb-6">
-              Ready to try it yourself?
+              {t('cta.prompt')}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/#get-started">
                 <Button size="lg" className="px-8">
-                  Get Started
+                  {t('cta.getStarted')}
                 </Button>
               </Link>
               <Link href="/faq">
                 <Button variant="outline" size="lg" className="px-8">
-                  Read the FAQ
+                  {t('cta.faq')}
                 </Button>
               </Link>
             </div>

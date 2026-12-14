@@ -11,9 +11,9 @@ import { CLIENT_GIT_TAG, CLIENT_GIT_SHA, formatVersion } from '@/lib/buildVersio
 import { btnPrimary } from '@/utils/landingStyles';
 import { getSiteNameFromDomain } from '@/utils/siteName';
 import { useBarFit } from './useBarFit';
-import { accountLinks, siteNavGroups, SITE_NAV_PRICING, SiteNavColumn, SiteNavLink } from './siteNavLinks';
+import { ACCOUNT_LABEL_KEYS, accountLinks, siteNavGroups, siteNavPricing, SiteNavColumn, SiteNavLink } from './siteNavLinks';
 import { useApiOrigin } from '@/lib/useApiOrigin';
-import { usePageT } from '@/config/locales';
+import { usePageLocale, usePageT } from '@/config/locales';
 import { MAKE_PAYMENT_HREF, PRODUCT_NAME } from '@/components/landing-test/content';
 import { itemClass, panelClass } from './navStyles';
 import TryMenu from './TryMenu';
@@ -172,12 +172,14 @@ export default function SiteNav({ className = '' }: Props) {
   const clientVersion = formatVersion(CLIENT_GIT_TAG, CLIENT_GIT_SHA);
   const apiVersion = formatVersion(config?.gitTag, config?.gitSha);
 
-  const pricingHref = SITE_NAV_PRICING.href;
+  const locale = usePageLocale();
+  const pricing = siteNavPricing(locale);
+  const pricingHref = pricing.href;
   // StableDrop's own marketing (products, solutions, resources, pricing) isn't a partner's product:
   // their bar is their brand, the app's actions and the account menu. Their home is the dashboard.
   const marketing = !partnerBrand;
   const apiOrigin = useApiOrigin();
-  const groups = marketing ? siteNavGroups({ projectsLive: config?.projectsLive === true, apiOrigin }) : [];
+  const groups = marketing ? siteNavGroups({ projectsLive: config?.projectsLive === true, apiOrigin, locale }) : [];
   const homeHref = marketing ? '/' : '/dashboard';
   const account = accountLinks({ emailVerificationLive: config?.emailVerificationLive === true, isAdmin });
 
@@ -215,7 +217,7 @@ export default function SiteNav({ className = '' }: Props) {
       <div>
         {account.map((link) => (
           <Link key={link.href} href={link.href} className={itemClass} onClick={closeAll}>
-            <span className="block font-medium">{link.label}</span>
+            <span className="block font-medium">{ACCOUNT_LABEL_KEYS[link.href] ? t(ACCOUNT_LABEL_KEYS[link.href]) : link.label}</span>
           </Link>
         ))}
       </div>
@@ -317,7 +319,7 @@ export default function SiteNav({ className = '' }: Props) {
                 })}
                 {marketing && (
                   <li>
-                    <Link href={pricingHref} className={barItemClass}>{SITE_NAV_PRICING.label}</Link>
+                    <Link href={pricingHref} className={barItemClass}>{pricing.label}</Link>
                   </li>
                 )}
               </ul>
@@ -390,7 +392,7 @@ export default function SiteNav({ className = '' }: Props) {
                   )}
                 </div>
               ))}
-              {marketing && <Link href={pricingHref} className={itemClass} onClick={closeAll}>{SITE_NAV_PRICING.label}</Link>}
+              {marketing && <Link href={pricingHref} className={itemClass} onClick={closeAll}>{pricing.label}</Link>}
               {!signedIn && (
                 <Link href="/api-keys" className={itemClass} onClick={closeAll}>
                   <span className="block font-medium">{t('nav.apiKeys')}</span>

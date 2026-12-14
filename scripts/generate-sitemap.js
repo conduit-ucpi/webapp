@@ -67,7 +67,9 @@ function contentUnder(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return contentUnder(full);
-    return entry.name.endsWith('.json') ? [full] : [];
+    // name.es.json is the page beside it in Spanish (lib/content/landingPages.ts), at the same
+    // address: it is not a page of its own.
+    return entry.name.endsWith('.json') && !entry.name.endsWith('.es.json') ? [full] : [];
   });
 }
 

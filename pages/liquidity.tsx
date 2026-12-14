@@ -6,6 +6,7 @@ import SignInPrompt from '@/components/auth/SignInPrompt';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import LiquidityExplorer from '@/components/marketplace/LiquidityExplorer';
 import MyOffersList from '@/components/marketplace/MyOffersList';
+import { useMarketplaceT } from '@/config/locales/pages/marketplace';
 
 type Tab = 'explore' | 'positions';
 
@@ -21,6 +22,7 @@ export default function LiquidityPage() {
   const { isLoading, isConnected } = useAuth();
   const { walletAddress, isLoading: isWalletAddressLoading } = useWalletAddress();
   const [tab, setTab] = useState<Tab>('explore');
+  const t = useMarketplaceT();
 
   if (isLoading || isWalletAddressLoading) {
     return (
@@ -37,8 +39,8 @@ export default function LiquidityPage() {
   if (!isConnected) {
     return (
       <SignInPrompt
-        eyebrow="Liquidity"
-        body="You bid on payments that are locked until a known date, and collect in full when they mature."
+        eyebrow={t('liquidity.title')}
+        body={t('liquidity.signIn.body')}
       />
     );
   }
@@ -46,20 +48,20 @@ export default function LiquidityPage() {
   return (
     <>
       <Head>
-        <title>Liquidity — buy payments early</title>
+        <title>{t('liquidity.seo.title')}</title>
       </Head>
 
       <div className="bg-white dark:bg-secondary-900 transition-colors min-h-screen">
         <div className="max-w-5xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16">
-          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">Liquidity</h1>
+          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">{t('liquidity.title')}</h1>
           <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8">
-            Buy a locked payment at a discount and collect it in full at maturity.
+            {t('liquidity.subtitle')}
           </p>
 
           <div className="flex gap-6 border-b border-secondary-200 dark:border-secondary-700 mb-6">
             {([
-              ['explore', 'Payments for sale'],
-              ['positions', 'Your offers']
+              ['explore', t('liquidity.tab.explore')],
+              ['positions', t('common.yourOffers')]
             ] as Array<[Tab, string]>).map(([key, label]) => (
               <button
                 key={key}

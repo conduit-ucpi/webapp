@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { site } from '@/lib/content/site';
+import { usePageLocale } from '@/config/locales';
+import { siteIn } from '@/lib/content/site';
 import { lt } from './theme';
 import { openConsentSettings } from '@/lib/consent';
 
@@ -8,9 +9,9 @@ interface Props {
   brand: string;
 }
 
-/** The homepage's footer: its line and links are site/footer.json in conduit-ucpi/site-content. */
+/** The homepage's footer: its line and links are site/footer.json in conduit-ucpi/site-content (site/footer.landing.es.json in Spanish). */
 export default function LandingFooter({ className = '', brand }: Props) {
-  const { line, links, cookieSettings } = site.footer.landing;
+  const { line, links, cookieSettings } = siteIn(usePageLocale()).landingFooter;
   return (
     <footer className={`border-t ${lt.border} ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">

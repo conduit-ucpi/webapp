@@ -515,6 +515,16 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'feedback.close': 'Cerrar',
   'feedback.failed': 'No se pudo enviar tu mensaje. Inténtalo de nuevo en un minuto.',
 
+  // "Solicitar una llamada": solo en las pantallas de pago y creación.
+  'callback.button': 'Llámame',
+  'callback.title': 'Solicitar una llamada',
+  'callback.intro': 'Déjanos tu número y te llamaremos lo antes posible.',
+  'callback.phone': 'Tu número de teléfono',
+  'callback.phoneError': 'Escribe tu número de teléfono, con el prefijo del país.',
+  'callback.message': '¿En qué necesitas ayuda? (opcional)',
+  'callback.send': 'Solicitar una llamada',
+  'callback.sent': 'Gracias. Te llamaremos al {phone} lo antes posible. Si no logramos contactarte, te escribiremos a {email}.',
+
   // "Informar de un problema": una grabación de pantalla de lo que ve la persona, en cada página.
   'report.title': 'Informar de un problema',
   'report.desktopIntro': 'Muéstranos qué falla. Pulsa Empezar a grabar, elige Toda la pantalla cuando el navegador lo pida (para que también se graben otras pestañas y ventanas emergentes) y haz lo que estabas haciendo. Detén la grabación cuando se vea el problema. Se detiene sola a los {limit}.',

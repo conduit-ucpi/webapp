@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/router';
-import { CalendarDaysIcon, ChatBubbleLeftEllipsisIcon, VideoCameraIcon, StopCircleIcon } from '@heroicons/react/24/outline';
+import { CalendarDaysIcon, ChatBubbleLeftEllipsisIcon, PhoneIcon, VideoCameraIcon, StopCircleIcon } from '@heroicons/react/24/outline';
 import { usePartnerBrand } from '@conduit-ucpi/whitelabel-sdk';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { useAuth } from '@/components/auth';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import { usePageT } from '@/config/locales';
-import { MAX_MESSAGE, buildFeedbackPayload, validateFeedback } from '@/lib/inAppFeedback';
+import {
+  MAX_CALLBACK_MESSAGE,
+  MAX_MESSAGE,
+  buildCallbackPayload,
+  buildFeedbackPayload,
+  validateCallback,
+  validateFeedback,
+} from '@/lib/inAppFeedback';
 import {
   MAX_DESCRIPTION,
   MAX_RECORDING_SECONDS,
@@ -47,6 +54,14 @@ import { useRecorderWindow } from './useRecorderWindow';
 export const BOOK_A_DEMO_URL =
   'https://calendar.google.com/appointments/schedules/AcZssZ0g2vHh3ahuQw9pESooNqgbX0SLrX7PAIL2_VV8_vWyXa89dGCy35DYYmO7SGOM4aqojlnqpIOf';
 
+/**
+ * The screens where a buyer may be stuck buying stablecoins (checkout and onramps), which also get
+ * a "Request a call back" button. The request is emailed to our inbox like any message; it says
+ * only that we will call back as soon as we can, because there is no line to put anyone through to.
+ * Not on a partner's pages, where it is not for us to phone their customers.
+ */
+export const CALLBACK_PAGES = ['/pay', '/create'];
+
 type Step =
   | { kind: 'closed' }
   | { kind: 'message'; sending?: boolean }
@@ -64,6 +79,9 @@ interface Draft {
   recording?: boolean;
   message: string;
   contactEmail: string;
+  /** Which form was open: the call-back request, or a message. */
+  callback?: boolean;
+  phone?: string;
 }
 
 const readDraft = (): Draft | null => {
@@ -157,14 +175,22 @@ export default function FeedbackButton() {
   const { user, authenticatedFetch } = useAuth();
   const partnerBrand = usePartnerBrand();
   const [step, setStep] = useState<Step>({ kind: 'closed' });
+  const stepRef = useRef(step);
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
   const [file, setFile] = useState<Blob | null>(null);
   const [message, setMessage] = useState('');
   const [contactEmail, setContactEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  // The message form asks for a call back instead (CALLBACK_PAGES).
+  const [callback, setCallback] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [triedToSend, setTriedToSend] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const recordingsLive = !!config?.problemRecordingsLive;
+  const offersCallback = !partnerBrand && CALLBACK_PAGES.includes(router.pathname);
   const inPage = useMemo(() => canRecordInPage(), []);
   const platform = useMemo(phonePlatform, []);
   // Framed by a site whose <iframe allow> leaves out display-capture: the browser has the
@@ -196,6 +222,8 @@ export default function FeedbackButton() {
     if (!draft) return;
     setMessage(draft.message ?? draft.description ?? '');
     setContactEmail(draft.contactEmail ?? '');
+    setPhone(draft.phone ?? '');
+    setCallback(!!draft.callback);
     if (draft.open) setStep(draft.recording ? { kind: 'intro' } : { kind: 'message' });
   }, []);
 
@@ -211,7 +239,10 @@ export default function FeedbackButton() {
     () =>
       listenForFeedbackRequests((suggested) => {
         if (suggested) setMessage((current) => current || suggested);
-        setStep((current) => (current.kind === 'closed' ? { kind: 'message' } : current));
+        // Asked for help with what went wrong: that is the message form, not the call-back.
+        if (stepRef.current.kind !== 'closed') return;
+        setCallback(false);
+        setStep({ kind: 'message' });
       }),
     []
   );
@@ -221,9 +252,9 @@ export default function FeedbackButton() {
   useEffect(() => {
     if (step.kind === 'sent') writeDraft(null);
     else if (step.kind !== 'recording') {
-      writeDraft(open || message ? { open, recording: recordingFlow, message, contactEmail } : null);
+      writeDraft(open || message ? { open, recording: recordingFlow, message, contactEmail, callback, phone } : null);
     }
-  }, [step.kind, open, recordingFlow, message, contactEmail]);
+  }, [step.kind, open, recordingFlow, message, contactEmail, callback, phone]);
 
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => {
@@ -285,11 +316,19 @@ export default function FeedbackButton() {
     setStep({ kind: 'review', hitLimit: false });
   };
 
-  // The message on its own: emailed to our inbox.
-  const messageProblems = validateFeedback({ contactEmail, message });
-  const messageError = (key: 'contactEmail' | 'message') => {
+  const openForm = (asCallback: boolean) => {
+    setCallback(asCallback);
+    setStep({ kind: 'message' });
+  };
+
+  // The message on its own, or the call-back request: emailed to our inbox.
+  const messageProblems: Partial<Record<'contactEmail' | 'message' | 'phone', string>> = callback
+    ? validateCallback({ contactEmail, message, phone })
+    : validateFeedback({ contactEmail, message });
+  const messageError = (key: 'contactEmail' | 'message' | 'phone') => {
     const problem = triedToSend ? messageProblems[key] : undefined;
-    return problem ? t(`feedback.${problem}`, { max: MAX_MESSAGE }) : undefined;
+    if (!problem) return undefined;
+    return problem === 'phoneError' ? t('callback.phoneError') : t(`feedback.${problem as 'emailError'}`, { max: callback ? MAX_CALLBACK_MESSAGE : MAX_MESSAGE });
   };
 
   const sendMessage = async (event: FormEvent) => {
@@ -302,7 +341,11 @@ export default function FeedbackButton() {
       const response = await authenticatedFetch('/api/in-app-feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildFeedbackPayload({ contactEmail, message }, window.location.href)),
+        body: JSON.stringify(
+          callback
+            ? buildCallbackPayload({ contactEmail, message, phone }, window.location.href)
+            : buildFeedbackPayload({ contactEmail, message }, window.location.href)
+        ),
       });
       if (response.ok) {
         setTriedToSend(false);
@@ -397,23 +440,36 @@ export default function FeedbackButton() {
     </>
   );
 
-  const title = t(recordingFlow ? 'report.title' : 'feedback.title');
+  const title = t(recordingFlow ? 'report.title' : callback ? 'callback.title' : 'feedback.title');
   const textareaClass = (invalid: boolean) =>
     `w-full rounded-md border px-3 py-2 text-sm text-gray-900 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${invalid ? 'border-red-500' : 'border-gray-300'}`;
 
   return (
     <TopLayer>
       {step.kind === 'closed' && (
-        <button
-          type="button"
-          onClick={() => setStep({ kind: 'message' })}
-          aria-label={t('feedback.title')}
-          // Out of the way while the help chat is open over this corner (see ZipchatWidget).
-          className="[html[data-chat-open]_&]:hidden fixed bottom-[max(1rem,var(--chat-clearance,0px))] right-4 sm:bottom-[max(1.5rem,var(--chat-clearance,0px))] sm:right-6 inline-flex items-center gap-2 rounded-full px-4 py-3 shadow-xl bg-secondary-900 text-white dark:bg-white dark:text-secondary-900 text-sm font-medium hover:scale-105 transition-transform"
-        >
-          <ChatBubbleLeftEllipsisIcon className="w-5 h-5" aria-hidden="true" />
-          <span className="hidden sm:inline">{t('feedback.button')}</span>
-        </button>
+        // Out of the way while the help chat is open over this corner (see ZipchatWidget).
+        <div className="[html[data-chat-open]_&]:hidden fixed bottom-[max(1rem,var(--chat-clearance,0px))] right-4 sm:bottom-[max(1.5rem,var(--chat-clearance,0px))] sm:right-6 flex flex-col items-end gap-3">
+          {offersCallback && (
+            <button
+              type="button"
+              onClick={() => openForm(true)}
+              aria-label={t('callback.title')}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-3 shadow-xl bg-primary-600 text-white text-sm font-medium hover:scale-105 transition-transform"
+            >
+              <PhoneIcon className="w-5 h-5" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('callback.button')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => openForm(false)}
+            aria-label={t('feedback.title')}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-3 shadow-xl bg-secondary-900 text-white dark:bg-white dark:text-secondary-900 text-sm font-medium hover:scale-105 transition-transform"
+          >
+            <ChatBubbleLeftEllipsisIcon className="w-5 h-5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('feedback.button')}</span>
+          </button>
+        </div>
       )}
 
       {step.kind === 'recording' && recorderWindow.state === 'waiting' && (
@@ -453,8 +509,20 @@ export default function FeedbackButton() {
             <h3 className="text-lg font-medium leading-6 text-gray-900">{title}</h3>
 
             {step.kind === 'message' && (
-              <form onSubmit={sendMessage} noValidate className="space-y-4" aria-label={t('feedback.title')}>
-                <p className="text-sm text-gray-600">{t('feedback.intro')}</p>
+              <form onSubmit={sendMessage} noValidate className="space-y-4" aria-label={title}>
+                <p className="text-sm text-gray-600">{t(callback ? 'callback.intro' : 'feedback.intro')}</p>
+                {callback && (
+                  <Input
+                    type="tel"
+                    label={t('callback.phone')}
+                    aria-label={t('callback.phone')}
+                    autoComplete="tel"
+                    inputMode="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    error={messageError('phone')}
+                  />
+                )}
                 <Input
                   type="email"
                   label={t('feedback.email')}
@@ -465,10 +533,10 @@ export default function FeedbackButton() {
                   error={messageError('contactEmail')}
                 />
                 <div className="space-y-1">
-                  <label htmlFor="feedback-message" className="text-sm font-medium text-gray-700">{t('feedback.message')}</label>
+                  <label htmlFor="feedback-message" className="text-sm font-medium text-gray-700">{t(callback ? 'callback.message' : 'feedback.message')}</label>
                   <textarea
                     id="feedback-message"
-                    rows={5}
+                    rows={callback ? 3 : 5}
                     maxLength={MAX_MESSAGE + 100}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -480,7 +548,7 @@ export default function FeedbackButton() {
                     <p id="feedback-message-error" className="text-sm text-red-600">{messageError('message')}</p>
                   )}
                 </div>
-                {recordingsLive && (
+                {recordingsLive && !callback && (
                   <button
                     type="button"
                     onClick={toRecording}
@@ -490,7 +558,7 @@ export default function FeedbackButton() {
                     {t('feedback.record')}
                   </button>
                 )}
-                {!partnerBrand && (
+                {!partnerBrand && !callback && (
                   <a
                     href={BOOK_A_DEMO_URL}
                     target="_blank"
@@ -506,7 +574,7 @@ export default function FeedbackButton() {
                 <div className="flex justify-end gap-2">
                   <Button type="button" variant="ghost" onClick={close} disabled={step.sending}>{t('feedback.cancel')}</Button>
                   <Button type="submit" disabled={step.sending}>
-                    {step.sending ? t('feedback.sending') : t('feedback.send')}
+                    {step.sending ? t('feedback.sending') : t(callback ? 'callback.send' : 'feedback.send')}
                   </Button>
                 </div>
               </form>
@@ -595,7 +663,11 @@ export default function FeedbackButton() {
             {step.kind === 'sent' && (
               <>
                 <p role="status" className="text-sm text-gray-700">
-                  {t(step.via === 'message' ? 'feedback.sent' : 'report.sent', { email: contactEmail.trim() })}
+                  {step.via === 'recording'
+                    ? t('report.sent', { email: contactEmail.trim() })
+                    : callback
+                      ? t('callback.sent', { phone: phone.trim(), email: contactEmail.trim() })
+                      : t('feedback.sent', { email: contactEmail.trim() })}
                 </p>
                 <div className="flex justify-end">
                   <Button type="button" onClick={close}>{t('report.close')}</Button>

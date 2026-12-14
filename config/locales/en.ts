@@ -521,6 +521,17 @@ export const pagesEn = {
   'feedback.close': 'Close',
   'feedback.failed': 'Your message could not be sent. Try again in a minute.',
 
+  // "Request a call back": on the pay and create screens only. There is no phone line, so it
+  // promises only a call back, never that anyone is on a line.
+  'callback.button': 'Call me back',
+  'callback.title': 'Request a call back',
+  'callback.intro': "Leave your number and we'll call you back as soon as we can.",
+  'callback.phone': 'Your phone number',
+  'callback.phoneError': 'Enter your phone number, with the country code.',
+  'callback.message': 'What do you need help with? (optional)',
+  'callback.send': 'Request a call back',
+  'callback.sent': "Thanks. We'll call you back on {phone} as soon as we can. If we can't reach you, we'll email {email}.",
+
   // "Report a problem": a screen recording of what the person is seeing, on every page.
   'report.title': 'Report a problem',
   'report.desktopIntro': 'Show us what is going wrong. Press Start recording, choose Entire screen when your browser asks (so that other tabs and pop-ups are recorded too), then do what you were doing. Stop when you have shown the problem. Recording stops by itself after {limit}.',

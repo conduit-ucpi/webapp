@@ -4,7 +4,7 @@
  * what keeps it usable over Privy's funding window).
  */
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import FeedbackButton, { BOOK_A_DEMO_URL } from '@/components/feedback/FeedbackButton';
+import FeedbackButton, { BOOK_A_DEMO_URL, CALLBACK_PAGES } from '@/components/feedback/FeedbackButton';
 import { useAuth } from '@/components/auth';
 import { useConfig } from '@/components/auth/ConfigProvider';
 import { sendRecording } from '@/lib/recordingUpload';
@@ -14,7 +14,8 @@ import { usePartnerBrand } from '@conduit-ucpi/whitelabel-sdk';
 jest.mock('@/components/auth', () => ({ useAuth: jest.fn() }));
 jest.mock('@/components/auth/ConfigProvider', () => ({ useConfig: jest.fn() }));
 jest.mock('@conduit-ucpi/whitelabel-sdk', () => ({ ...jest.requireActual('@conduit-ucpi/whitelabel-sdk'), usePartnerBrand: jest.fn() }));
-jest.mock('next/router', () => ({ useRouter: () => ({ pathname: '/contract-pay' }) }));
+let mockPathname = '/contract-pay';
+jest.mock('next/router', () => ({ useRouter: () => ({ pathname: mockPathname }) }));
 jest.mock('@/lib/recordingUpload', () => ({
   ...jest.requireActual('@/lib/recordingUpload'),
   sendRecording: jest.fn(),
@@ -69,6 +70,7 @@ const stream = (surface: string = 'monitor') => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPathname = '/contract-pay';
   window.sessionStorage.clear();
   delete (global as any).MediaRecorder;
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
@@ -416,5 +418,78 @@ describe('a browser that can record its screen', () => {
       Object.defineProperty(window, 'parent', { configurable: true, value: realParent });
       delete (document as unknown as { featurePolicy?: unknown }).featurePolicy;
     }
+  });
+});
+
+describe('a call-back request, on the pay and create screens', () => {
+  const openCallback = () => fireEvent.click(screen.getByRole('button', { name: 'Request a call back' }));
+
+  it('is offered on /pay and /create only, and never on a partner page', () => {
+    expect(CALLBACK_PAGES).toEqual(['/pay', '/create']);
+    const elsewhere = render(<FeedbackButton />);
+    expect(screen.queryByRole('button', { name: 'Request a call back' })).toBeNull();
+    elsewhere.unmount();
+
+    for (const page of CALLBACK_PAGES) {
+      mockPathname = page;
+      const here = render(<FeedbackButton />);
+      expect(screen.getByRole('button', { name: 'Request a call back' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Send us feedback' })).toBeInTheDocument();
+      here.unmount();
+    }
+
+    mockPartnerBrand.mockReturnValue({ name: 'Partner' } as any);
+    render(<FeedbackButton />);
+    expect(screen.queryByRole('button', { name: 'Request a call back' })).toBeNull();
+  });
+
+  it('promises a call back as soon as we can, and never a busy line', () => {
+    mockPathname = '/pay';
+    render(<FeedbackButton />);
+    openCallback();
+    const dialog = screen.getByRole('dialog', { name: 'Request a call back' });
+    expect(dialog).toHaveTextContent("we'll call you back as soon as we can");
+    expect(dialog).not.toHaveTextContent(/busy/i);
+    expect(screen.queryByRole('button', { name: 'Show us with a screen recording' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Book a demo or a call with us' })).toBeNull();
+  });
+
+  it('needs a phone number and an email, but no message', () => {
+    mockPathname = '/pay';
+    render(<FeedbackButton />);
+    openCallback();
+    fireEvent.change(screen.getByLabelText('Your phone number'), { target: { value: 'call me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Request a call back' }));
+    expect(screen.getByText('Enter your phone number, with the country code.')).toBeInTheDocument();
+    expect(screen.getByText('Enter your email address, so we can reply.')).toBeInTheDocument();
+    expect(screen.queryByText('Write a message.')).toBeNull();
+    expect(authenticatedFetch).not.toHaveBeenCalled();
+  });
+
+  it('emails the number at the top of the message, with what they wrote under it', async () => {
+    mockPathname = '/create';
+    render(<FeedbackButton />);
+    openCallback();
+    fireEvent.change(screen.getByLabelText('Your phone number'), { target: { value: ' +44 7700 900123 ' } });
+    fireEvent.change(screen.getByLabelText('Your email'), { target: { value: 'ana@example.com' } });
+    fireEvent.change(screen.getByLabelText('What do you need help with? (optional)'), { target: { value: 'Card was declined' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Request a call back' }));
+
+    await screen.findByText("Thanks. We'll call you back on +44 7700 900123 as soon as we can. If we can't reach you, we'll email ana@example.com.");
+    const [path, init] = authenticatedFetch.mock.calls[0];
+    expect(path).toBe('/api/in-app-feedback');
+    expect(JSON.parse(init.body)).toEqual({
+      contactEmail: 'ana@example.com',
+      message: 'CALL-BACK REQUEST\nPlease call: +44 7700 900123\n\nCard was declined',
+      pageUrl: window.location.href,
+    });
+  });
+
+  it('opens the ordinary message form from the Feedback button on the same page', () => {
+    mockPathname = '/pay';
+    render(<FeedbackButton />);
+    openFeedback();
+    expect(screen.getByRole('dialog', { name: 'Send us feedback' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Your phone number')).toBeNull();
   });
 });

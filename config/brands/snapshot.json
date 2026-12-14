@@ -42,7 +42,6 @@
         "id": "conduit-ucpi",
         "name": "Conduit UCPI",
         "tagline": "Escrow-backed payments",
-        "locale": "en",
         "theme": {
           "primary": {
             "50": "250 255 236",

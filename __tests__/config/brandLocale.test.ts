@@ -22,4 +22,11 @@ describe("the language our own brand shows", () => {
   it('is still Spanish on a partner brand that names Spanish, whatever the browser asks for', () => {
     expect(resolveLocale({ search: '', brandLocale: BRANDS.cobro.locale, navigatorLocales: ['en-GB'] }).locale).toBe('es');
   });
+
+  // The test site runs as this brand, which is ours too (owner, 14 Dec 2026).
+  it('is the browser\'s language on the Conduit UCPI brand as well', () => {
+    const locale = BRANDS['conduit-ucpi'].locale;
+    expect(resolveLocale({ search: '', brandLocale: locale, navigatorLocales: ['es-ES', 'es'] }).locale).toBe('es');
+    expect(resolveLocale({ search: '', brandLocale: locale, navigatorLocales: ['en-GB', 'en'] }).locale).toBe('en');
+  });
 });

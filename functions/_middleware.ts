@@ -12,8 +12,10 @@
  *    run counts toward 100,000 a day; past that, fail closed serves Cloudflare's error 1027
  *    instead of the site. Fail open serves the pages without this middleware.
  *
- * Secrets on the Pages project: LOKI_USER (the Grafana Cloud Loki user id) and LOKI_TOKEN (a
- * token that may only write logs). Without them nothing is sent. LOKI_PUSH_URL is optional.
+ * Reads the Pages project's own secrets LOKI_USER (the Grafana Cloud Loki user id) and LOKI_TOKEN
+ * (a token that may only write logs). They are kept on GitHub's github-pages environment and
+ * copied to the project by the cloudflareRelease job before it deploys (.github/workflows/
+ * build.yml). Without them nothing is sent. LOKI_PUSH_URL is optional.
  */
 import { DEFAULT_LOKI_PUSH_URL, lokiPushBody, pageLogEntry, shouldLog, type CfInfo } from '../lib/pageLog';
 

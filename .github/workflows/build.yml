@@ -511,6 +511,44 @@ jobs:
             exit 1
           fi
 
+      # ── The page-load logger's Loki credentials (functions/_middleware.ts) ───────────
+      #
+      # The middleware runs on Cloudflare and reads only the Pages project's own secrets,
+      # never this environment's. They are kept here (LOKI_USER var, LOKI_TOKEN secret, a
+      # logs:write-only token) and copied to the project before each deploy, which is the
+      # deployment that picks them up. Either missing: nothing is copied, the site still
+      # publishes, and the middleware simply sends nothing.
+      - name: Write the logger's Loki credentials for Cloudflare
+        id: loki
+        env:
+          LOKI_USER: ${{ vars.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+        run: |
+          if [ -z "${LOKI_USER}" ] || [ -z "${LOKI_TOKEN}" ]; then
+            echo "::warning::LOKI_USER or LOKI_TOKEN is not set on the github-pages environment; page loads will not be logged."
+            exit 0
+          fi
+          umask 077
+          jq -n --arg user "$LOKI_USER" --arg token "$LOKI_TOKEN" '{LOKI_USER: $user, LOKI_TOKEN: $token}' > "$RUNNER_TEMP/loki-secrets.json"
+          echo "file=$RUNNER_TEMP/loki-secrets.json" >> "$GITHUB_OUTPUT"
+
+      - name: Copy the logger's Loki credentials to Cloudflare Pages
+        if: steps.loki.outputs.file != ''
+        # Logging is never worth a failed release: if Cloudflare refuses (e.g. the API token
+        # lacks Pages edit rights), the run shows this step red and still publishes the site.
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '3.90.0'
+          # Production secrets (wrangler 3.90 has no --env for pages secret; production is its default).
+          command: pages secret bulk ${{ steps.loki.outputs.file }} --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+
+      - name: Remove the credentials file
+        if: always() && steps.loki.outputs.file != ''
+        run: rm -f "${{ steps.loki.outputs.file }}"
+
       - name: Deploy to Cloudflare Pages
         id: cloudflare
         uses: cloudflare/wrangler-action@v3

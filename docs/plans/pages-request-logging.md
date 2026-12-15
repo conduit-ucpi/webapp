@@ -12,5 +12,13 @@ IP masked, sent in the background so the visitor never waits. No Cloudflare plan
 - [ ] Owner, BEFORE the cloudflareRelease tag (Pages secrets apply from the next deployment):
   - Pages project > Settings > Runtime > Fail open
   - Grafana Cloud access policy, scope logs:write only; token as Pages secret LOKI_TOKEN, LOKI_USER = 1793531 (production env)
-- [ ] Commit, cherry tag, cloudflareRelease tag
+- [ ] Commits a3f857c4 + full query string (pushed); cherry-v119.10.1 (pushed; v119.10.0 run cancelled); cloudflareRelease-v119.10.1 after owner steps
+- [ ] Verify lines arrive in Loki
+
+## 15 Dec, after first release (cloudflareRelease-v119.10.1)
+- Deployed fine (Functions bundle + _routes.json uploaded; headers unchanged) but no lines in Loki:
+  LOKI_USER (var) / LOKI_TOKEN (secret) are on GitHub's github-pages environment, which the
+  middleware cannot see.
+- [x] Deploy job copies them to the Pages project (`wrangler pages secret bulk`) before deploying
+- [ ] Release: cherry-v119.10.2, cloudflareRelease-v119.10.2
 - [ ] Verify lines arrive in Loki

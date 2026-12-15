@@ -5,9 +5,12 @@
  * functions/_middleware.ts runs in front of it, serves the page as usual, then hands the line
  * built here to Loki in the background. Pure, so it is tested here and not on Cloudflare.
  *
- * ⚠️ WHAT IS NEVER LOGGED: the query string's values (pay links carry ids and codes there; only
- *    the parameter names are kept), cookies, and the full IP address (masked like the services
- *    mask wallet addresses: enough to tell visitors apart within a network, not to name one).
+ * The whole query string is logged (decided 15 Dec 2026): what it carries on this site (payment
+ * links, the email-verification token after use, Privy's one-time sign-in code, a shop's return
+ * URL) is worth nothing to anyone reading the logs, and it shows which links people open.
+ *
+ * ⚠️ WHAT IS NEVER LOGGED: cookies, and the full IP address (masked like the services mask
+ *    wallet addresses: enough to tell visitors apart within a network, not to name one).
  */
 
 /** The Grafana Cloud Loki push endpoint for our stack (same stack the box ships to). */
@@ -41,7 +44,7 @@ export function maskIp(ip: string | null | undefined): string | null {
   return null;
 }
 
-/** A referrer without its query string or fragment, which can carry ids from other sites too. */
+/** A referrer without its query string or fragment: another site's ids are not ours to keep. */
 function bareReferrer(referrer: string | null): string | null {
   if (!referrer) return null;
   try {
@@ -71,12 +74,12 @@ export interface PageRequest {
 export function pageLogEntry(request: PageRequest, status: number, durationMs: number) {
   const url = new URL(request.url);
   const header = (name: string) => request.headers.get(name);
-  const queryKeys = Array.from(new Set(Array.from(url.searchParams.keys())));
+  const query = url.search.slice(1, 2001);
   return {
     method: request.method,
     host: url.host,
     path: url.pathname,
-    ...(queryKeys.length ? { query_keys: queryKeys.join(',') } : {}),
+    ...(query ? { query } : {}),
     status,
     duration_ms: durationMs,
     ip: maskIp(header('cf-connecting-ip')),

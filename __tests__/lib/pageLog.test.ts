@@ -1,4 +1,4 @@
-/** What a page load on the static site logs, and what it must never log. */
+/** What a page load on the static site logs, and what it never logs. */
 import fs from 'fs';
 import path from 'path';
 import { lokiPushBody, maskIp, pageLogEntry, shouldLog } from '@/lib/pageLog';
@@ -57,7 +57,7 @@ describe('the line', () => {
       method: 'GET',
       host: 'stabledrop.me',
       path: '/pay',
-      query_keys: 'contract,code',
+      query: 'contract=abc123&code=sd_access_secret&code=again',
       status: 200,
       duration_ms: 12,
       ip: '83.99.x.x',
@@ -74,9 +74,14 @@ describe('the line', () => {
     });
   });
 
-  it('never carries query values, cookies or the full address', () => {
+  it("never carries cookies, the full address, or another site's referrer query", () => {
     const line = JSON.stringify(entry);
-    for (const secret of ['abc123', 'sd_access_secret', 'private', 'session=secret', '206.232']) expect(line).not.toContain(secret);
+    for (const kept of ['session=secret', '206.232', 'private']) expect(line).not.toContain(kept);
+  });
+
+  it('caps a very long query string', () => {
+    const long = pageLogEntry(request(`https://stabledrop.me/pay?d=${'x'.repeat(5000)}`), 200, 1);
+    expect(long.query).toHaveLength(2000);
   });
 
   it('goes to Loki as one JSON line under the cloudflare-pages label, in nanoseconds', () => {

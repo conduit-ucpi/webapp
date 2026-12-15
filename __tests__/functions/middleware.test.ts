@@ -38,7 +38,7 @@ it('serves the page as the asset server returned it, headers included, and logs 
   expect(url).toBe('https://logs-prod-035.grafana.net/loki/api/v1/push');
   expect(init.headers.Authorization).toBe(`Basic ${btoa('123:tok')}`);
   const line = JSON.parse(JSON.parse(init.body).streams[0].values[0][1]);
-  expect(line).toMatchObject({ path: '/es/', query_keys: 'x', status: 200, ip: '203.0.x.x', country: 'GB' });
+  expect(line).toMatchObject({ path: '/es/', query: 'x=1', status: 200, ip: '203.0.x.x', country: 'GB' });
 });
 
 it('hands the homepage through as the asset server gave it, never a redirect (see homeVariants.test)', async () => {

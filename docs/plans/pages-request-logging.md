@@ -20,5 +20,5 @@ IP masked, sent in the background so the visitor never waits. No Cloudflare plan
   LOKI_USER (var) / LOKI_TOKEN (secret) are on GitHub's github-pages environment, which the
   middleware cannot see.
 - [x] Deploy job copies them to the Pages project (`wrangler pages secret bulk`) before deploying
-- [ ] Release: cherry-v119.10.2, cloudflareRelease-v119.10.2
-- [ ] Verify lines arrive in Loki
+- [x] Release: cherry-v119.10.2, cloudflareRelease-v119.10.2 (secret copy step green: 2 secrets uploaded to stabledrop-web production)
+- [x] Verified 15 Dec ~11:55 UTC: lines arrive under {container="cloudflare-pages"}; headers unchanged

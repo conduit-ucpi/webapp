@@ -13,9 +13,14 @@ describe('the homepage has one address', () => {
     for (const p of ['/a', '/b', '/landing_old', '/landing_simple', '/pricing']) expect(isHomePath(p)).toBe(false);
   });
 
+  // The worker was public/_worker.js with a _routes.json sending / to it. A _routes.json is
+  // back (15 Dec 2026), for the request-logging middleware in functions/, which hands every page
+  // through untouched: __tests__/functions/middleware.test.ts holds it to that for /. So: no
+  // _worker.js, and no Pages Function in functions/ but that middleware (no route handler for /).
   it('is not put behind a redirecting worker again', () => {
-    const pub = path.join(__dirname, '..', '..', 'public');
-    expect(fs.existsSync(path.join(pub, '_worker.js'))).toBe(false);
-    expect(fs.existsSync(path.join(pub, '_routes.json'))).toBe(false);
+    const root = path.join(__dirname, '..', '..');
+    expect(fs.existsSync(path.join(root, 'public', '_worker.js'))).toBe(false);
+    const functions = fs.readdirSync(path.join(root, 'functions')).filter((f) => /\.(t|j)s$/.test(f));
+    expect(functions).toEqual(['_middleware.ts']);
   });
 });

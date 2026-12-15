@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_next/*",
+    "/favicon.ico",
+    "/favicon.png",
+    "/icon.png",
+    "/icon-512.png",
+    "/preview.png",
+    "/calculator.png",
+    "/payment_gateway.png",
+    "/payment_squiggles.png",
+    "/metamask-logo.svg",
+    "/walletconnect-logo.svg",
+    "/conduit-checkout.js",
+    "/checkout-example.js",
+    "/shopify-checkout.js"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  // Read by wrangler's esbuild when it bundles the Pages middleware: the root tsconfig says
+  // es5, which esbuild cannot lower async code or destructuring to. Workers run modern JS.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"]
+  },
+  "include": ["./**/*.ts", "../lib/pageLog.ts"]
+}

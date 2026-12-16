@@ -107,8 +107,8 @@ describe('homepage', () => {
     render(<Home />);
     const h1 = screen.getAllByRole('heading', { level: 1 });
     expect(h1).toHaveLength(1);
-    expect(h1[0]).toHaveTextContent('Payments, held until the date you agree');
-    expect(screen.getByText(/Designed to be fair for both buyer and seller to deal safely, no trust required/)).toBeInTheDocument();
+    expect(h1[0]).toHaveTextContent('Pay and get paid safely. Buyer and seller are both protected.');
+    expect(screen.getByText(/The buyer pays now, and the seller is paid on the date you both agree/)).toBeInTheDocument();
     expect(screen.queryByText('What brings you here?')).toBeNull();
     expect(screen.queryByText(/Learn more about Stabledrop/)).toBeNull();
   });
@@ -221,7 +221,7 @@ describe('homepage', () => {
 
   it('ends with both ways in, and the footer links', () => {
     render(<Home />);
-    expect(screen.getByRole('heading', { name: 'Make your first protected payment.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Try before you buy.' })).toBeInTheDocument();
     const links = hrefs();
     for (const h of ['/how-it-works', '/faq', '/plugins', '/plugins#mcp', '/terms-of-service', '/privacy-policy', 'mailto:info@stabledrop.me', SOURCE_URL]) {
       expect(links).toContain(h);

@@ -15,7 +15,9 @@ import { useToast } from '@/components/ui/Toast';
 import PaymentTermsForm from '@/components/contracts/PaymentTermsForm';
 import type { FeePayer } from '@/components/contracts/FeePayerToggle';
 import ReviewRequest from '@/components/contracts/ReviewRequest';
-import CreateProgressSteps, { JourneyStep } from '@/components/contracts/CreateProgressSteps';
+import RequestTermsCard from '@/components/contracts/RequestTermsCard';
+import CreateProgressSteps from '@/components/contracts/CreateProgressSteps';
+import { PUSH_JOURNEY_STEPS } from '@/components/contracts/payJourneySteps';
 import { useSimpleEthers } from '@/hooks/useSimpleEthers';
 import { useTokenBalance } from '@/hooks/useTokenBalance';
 import { useTokenSelection } from '@/hooks/useTokenSelection';
@@ -59,11 +61,6 @@ import { useBrandedHref, usePartnerBrand } from '../theme';
  * settle through the same MCP tool, with the same terms.
  */
 
-const PUSH_JOURNEY_STEPS: JourneyStep[] = [
-  { titleKey: 'push.step.details.title', detailKey: 'push.step.details.detail' },
-  { titleKey: 'push.step.confirm.title', detailKey: 'push.step.confirm.detail' },
-  { titleKey: 'push.step.done.title', detailKey: 'push.step.done.detail' },
-];
 
 interface Prepared {
   escrow_address: string;
@@ -1043,24 +1040,16 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
             paying only, instead of a screen with one line on it. */}
         {stage === 'details' && locked && !ownRequest && !checkoutError && (
           <div className="mb-5">
-            <ReviewRequest
-              title={t('push.review')}
+            {/* The same card /contract-pay shows above sign-in, so signing in changes nothing in it. */}
+            <RequestTermsCard
               amount={amount}
               tokenSymbol={selectedTokenSymbol}
-              networkLabel={networkLabel}
+              decimals={selectedToken?.decimals}
               description={description}
-              payoutTimestamp={expiryTimestamp}
-              isInstantPayment={instant}
+              expiryTimestamp={expiryTimestamp}
               deliveryDisputeWindow={deliveryDisputeWindow}
+              payingLabel={request?.sellerLabel || seller.trim()}
               notifyEmail={user?.email || undefined}
-              extraRows={[
-                { label: t('push.paying'), value: request?.sellerLabel || seller.trim() },
-                { label: t('push.sellerReceives'), value: previewFigure((fee) => amountInTokens - fee) },
-                { label: t('push.fee'), value: previewFigure((fee) => fee) },
-              ]}
-              nextBody={null}
-              compact
-              moneyFirst
             />
           </div>
         )}

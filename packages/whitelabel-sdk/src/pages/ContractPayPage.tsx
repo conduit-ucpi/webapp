@@ -7,6 +7,8 @@ import { useAuth } from '@/components/auth';
 import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import PaymentRequestIntro from '@/components/contracts/PaymentRequestIntro';
+import RequestPreviewScreen from '@/components/contracts/RequestPreviewScreen';
+import { useRequestPreview } from '@/hooks/useRequestPreview';
 import CustomArbiterNotice from '@/components/contracts/CustomArbiterNotice';
 import { usePayableContract } from '@/hooks/usePayableContract';
 import { reportPaymentLinkOpened } from '@/lib/reportPaymentLinkOpened';
@@ -82,10 +84,14 @@ export default function ContractPay() {
     address,
     authenticatedFetch,
   });
-  // The payer sees the partner the request was made under, even from a link that lost its ?b=.
-  useContractBrand(contract?.brandId);
-
   const signedIn = isConnected || !!address;
+  // The request's details for a buyer not yet signed in, when nobody has claimed it (public;
+  // decided 16 Dec 2026). 'none' for every other request, which keeps the intro → sign-in flow.
+  const preview = useRequestPreview(contractId, !signedIn);
+  const previewed = typeof preview === 'object' ? preview : null;
+
+  // The payer sees the partner the request was made under, even from a link that lost its ?b=.
+  useContractBrand(contract?.brandId ?? previewed?.brandId);
   // Coming back from the onramp: the wallet reconnects a moment after the session does.
   const returning = router.query.resuming === '1' || router.query.method === 'qr';
 
@@ -132,12 +138,30 @@ export default function ContractPay() {
     </div>
   );
 
-  if ((authLoading || returning) && !signedIn && !authWaitElapsed) return loading;
+  const previewToken = previewed
+    ? config?.supportedTokens?.find(
+        (candidate: { symbol: string }) => candidate.symbol.toUpperCase() === previewed.currencySymbol.toUpperCase()
+      )
+    : undefined;
+  /**
+   * The previewed card with `below` under it. ⚠️ THE SAME CARD AND PLACE AS PAYPAGE'S, so signing
+   * in changes only what is under it. Null until the token's decimals are known.
+   */
+  const previewScreen = (below: 'signIn' | 'preparing') =>
+    previewed && previewToken
+      ? screen(<RequestPreviewScreen preview={previewed} decimals={previewToken.decimals} below={below} />)
+      : null;
+
+  if ((authLoading || returning) && !signedIn && !authWaitElapsed) return previewScreen('preparing') ?? loading;
 
   if (router.isReady && !contractId) return message(t('pay.invalidLink'), t('pay.noId'));
 
-  // A signed-out buyer arriving from a link or QR: what this is, before being asked to sign in.
-  // Nothing about the request is shown, because nothing is readable until they have.
+  // Signed out, and the request can be shown: its details, with the sign-in choices under them.
+  if (!signedIn && preview === 'loading' && typeof contractId === 'string') return loading;
+  if (!signedIn && previewed) return previewScreen('signIn') ?? loading;
+
+  // A signed-out buyer arriving from a link or QR whose request has no preview (it has a named
+  // buyer, or the preview is unavailable): what this is, before being asked to sign in.
   if (!signedIn && !introDismissed) {
     return screen(
       <div className="min-h-screen flex items-center justify-center">
@@ -162,7 +186,8 @@ export default function ContractPay() {
   );
   // With the prepare that was asked for while the request was read, for the page to pick up.
   const terms = contract ? requestFrom(contract, token?.decimals) : null;
-  if (!terms) return loading;
+  // Signed in and still reading the request: the card the buyer was just looking at stays.
+  if (!terms) return previewScreen('preparing') ?? loading;
   const request: PayRequest = { ...terms, takeEarlyPrepare };
 
   // Keyed by the request, so a different one in the same tab starts from nothing.

@@ -456,6 +456,9 @@ export const en = {
     'Add funds if you need to, then confirm. Your payment is held securely in the payment contract, not sent directly',
   'paymentRequestIntro.step3':
     'Funds release to the seller automatically — nothing else needed from you',
+  'paymentRequestIntro.signInToPay': 'Sign in to pay',
+  'paymentRequestIntro.signInToPayBlurb': 'Use your email or a wallet. You can raise a dispute from the same account.',
+  'paymentRequestIntro.previewStep1': 'Sign in with your email or a wallet',
   'paymentRequestIntro.seeDetails': 'Continue with email or wallet',
   'pendingContractCard.makePayment': 'Make Payment',
   'qrPaymentPanel.checkingForYourPayment': 'Checking for your payment…',

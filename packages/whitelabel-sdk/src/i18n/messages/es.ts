@@ -521,6 +521,9 @@ export const es: Catalogue = {
     'Agrega fondos si hace falta y confirma. Tu pago queda retenido de forma segura en el contrato de pago, no se envía directamente',
   'paymentRequestIntro.step3':
     'Los fondos se liberan al vendedor automáticamente; no necesitas hacer nada más',
+  'paymentRequestIntro.signInToPay': 'Inicia sesión para pagar',
+  'paymentRequestIntro.signInToPayBlurb': 'Usa tu correo o una billetera. Podrás abrir una disputa desde la misma cuenta.',
+  'paymentRequestIntro.previewStep1': 'Inicia sesión con tu correo o una billetera',
   'paymentRequestIntro.seeDetails': 'Continuar con correo o billetera',
 
   'pendingContractCard.makePayment': 'Realizar el pago',

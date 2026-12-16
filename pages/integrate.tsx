@@ -503,7 +503,7 @@ export default function IntegratePage() {
             {/* What each callback is given: the checkout script's own verifyPayment() result for
                 onSuccess (public/conduit-checkout.js), a message for onError, nothing for onCancel. */}
             <Fade delay={0.05}>
-              <div data-testid="checkout-callbacks">
+              <div data-testid="checkout-callbacks" className="mb-12">
                 <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-4">{t('integrate.callbacks.title')}</h3>
                 <div className="overflow-x-auto">
                   <table className="min-w-full border border-secondary-200 dark:border-secondary-700 rounded-lg text-sm">

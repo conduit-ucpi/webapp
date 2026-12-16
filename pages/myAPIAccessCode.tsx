@@ -188,8 +188,8 @@ export default function MyApiAccessCodePage() {
   // Spanish heading differs, so the Spanish reference opens at its top.
   const guideHref =
     locale === 'es'
-      ? `${origin}/api/ap2/settle/doc?redoc&lang=es`
-      : `${origin}/api/ap2/settle/doc?redoc#section/Get-your-free-access-code`;
+      ? `${origin}/api/ap2/settle/doc/redoc?lang=es`
+      : `${origin}/api/ap2/settle/doc/redoc#section/Get-your-free-access-code`;
   const expires = (seconds: number) => new Date(seconds * 1000).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
   return (

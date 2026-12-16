@@ -23,10 +23,16 @@ describe('/api/ap2/settle/doc', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('http://ap2service:8984/settle/doc?lang=es&b=cobro');
   });
 
-  it('keeps ReDoc and the brand together', async () => {
-    const { req, res } = createMocks({ method: 'GET', query: { redoc: '', b: 'cobro' } });
+  it('sends ?redoc to ReDoc at its own path, keeping the brand and the language', async () => {
+    // Served here, ReDoc's ../../openapi.json resolved to /api/openapi.json (a 404). Links to
+    // ?redoc are already out there (ap2service's refusals among them), so they are redirected.
+    const { req, res } = createMocks({ method: 'GET', query: { redoc: '', b: 'cobro', lang: 'es' } });
     await docHandler(req as any, res as any);
-    expect(fetchMock.mock.calls[0][0]).toBe('http://ap2service:8984/settle/doc/redoc?b=cobro');
+    expect(res._getStatusCode()).toBe(307);
+    const location = (res as any)._getRedirectUrl();
+    expect(location).toBe('doc/redoc?lang=es&b=cobro');
+    expect(new URL(location, 'https://api.example/api/ap2/settle/doc?redoc').pathname).toBe('/api/ap2/settle/doc/redoc');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('drops a brand that is not a slug and anything it does not know', async () => {

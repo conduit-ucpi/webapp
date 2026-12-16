@@ -89,7 +89,7 @@ describe('/myAPIAccessCode', () => {
 
     expect(screen.getByRole('link', { name: 'Step-by-step guide' })).toHaveAttribute(
       'href',
-      'https://api.example.test/api/ap2/settle/doc?redoc#section/Get-your-free-access-code'
+      'https://api.example.test/api/ap2/settle/doc/redoc#section/Get-your-free-access-code'
     );
   });
 

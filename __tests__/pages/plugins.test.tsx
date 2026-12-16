@@ -51,3 +51,28 @@ describe('the "Any website" checkout snippet', () => {
     expect(run.opened[0].searchParams.get('amount')).toBe('99.99');
   });
 });
+
+
+describe('the MCP setup, as a page fetched without JavaScript sees it', () => {
+  // A crawler or an agent reading the HTML never clicks: whatever a closed panel leaves out of
+  // the document, it never sees. The page is rendered with no #mcp in the address.
+  it('has the endpoint, the client setup and every tool in the document before any panel opens', () => {
+    const { container } = render(<PluginsPage />);
+    const mcp = container.querySelector('#mcp');
+    const text = mcp?.textContent || '';
+    expect(text).toContain('/api/ap2/mcp');
+    expect(text).toContain('claude mcp add --transport http stabledrop');
+    expect(text).toContain('?code=');
+    ['prepare_escrow_payment', 'settle_escrow_payment', 'check_escrow_payment', 'verify_escrow_receipt',
+      'payment_qr', 'mark_escrow_delivered', 'read_published_page'].forEach((tool) => expect(text).toContain(tool));
+  });
+
+  it('still opens and closes for a person', () => {
+    const { container } = render(<PluginsPage />);
+    const toggle = screen.getByRole('button', { name: /AI agents \(MCP\)/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelector('#mcp [hidden]')).toBeNull();
+  });
+});

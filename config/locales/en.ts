@@ -47,16 +47,17 @@ export const pagesEn = {
   'integrate.hero.eyebrow': 'Integration Guide',
   'integrate.hero.title': 'Add stablecoin checkout to your website.',
   'integrate.hero.subtitle':
-    'Include one script, configure your wallet, and start accepting payments. No backend integration required.',
+    'Include one script, configure your wallet, and start accepting payments. The button needs no backend; before you fulfil an order, check the payment from your server.',
   'integrate.hero.setup': '3-step setup',
-  'integrate.hero.noBackend': 'No backend required',
+  'integrate.hero.noBackend':
+    'Button needs no backend',
   'integrate.hero.webhooks': 'Webhook support',
   'integrate.hero.liveDemo': 'Live demo',
 
   'integrate.quick.eyebrow': 'Quick start',
   'integrate.quick.title': 'Three steps to accepting payments.',
   'integrate.quick.subtitle':
-    'No backend integration required. Add the script, configure your wallet, and create payment buttons.',
+    'The button needs no backend: add the script, configure your wallet, and create payment buttons. Fulfil orders only after your server has checked the payment at /api/results.',
   'integrate.quick.step1.title': 'Include the script',
   'integrate.quick.step1.body': 'Add this line just before the closing {tag} tag.',
   'integrate.quick.step2.title': 'Initialize with your wallet',
@@ -95,7 +96,8 @@ export const pagesEn = {
   'integrate.reference.eyebrow': 'Reference',
   'integrate.reference.title': 'Configuration options.',
   'integrate.init.sellerAddress': 'Your wallet address to receive payments',
-  'integrate.init.baseUrl': 'Base URL of checkout page',
+  'integrate.init.baseUrl':
+    'The site the checkout opens on: https://stabledrop.me, or a white-label partner\'s own site. The script will not start without it.',
   'integrate.init.brand':
     "A white-label partner's brand id: the checkout shows its branding and payments are attributed to it",
   'integrate.init.webhookUrl':
@@ -103,11 +105,25 @@ export const pagesEn = {
   'integrate.init.webhookSecret':
     'Optional HMAC secret that signs that browser POST. Set in the browser, so confirm against /api/results before fulfilling',
   'integrate.init.tokenSymbol': "'USDC' or 'USDT'",
-  'integrate.init.expiryDays': 'Days until auto-release to seller',
+  'integrate.init.expiryDays':
+    'Days from now to the payout date, when the seller is paid if there is no dispute',
   'integrate.init.mode': "'popup' or 'redirect'",
-  'integrate.init.onSuccess': 'Callback when payment completes',
-  'integrate.init.onError': 'Callback when payment fails',
-  'integrate.init.onCancel': 'Callback when user cancels',
+  'integrate.init.onSuccess':
+    'Called once the payment is verified (see Callbacks)',
+  'integrate.init.onError':
+    'Called with a message when the payment fails',
+  'integrate.init.onCancel':
+    'Called with nothing when the buyer cancels',
+  'integrate.callbacks.title':
+    'Callbacks',
+  'integrate.callbacks.onSuccess':
+    'The payment, after the script has looked it up and checked it against what you asked for. It carries these fields; your own order id is not among them, so keep it in your page.',
+  'integrate.callbacks.onError':
+    'A message saying what went wrong, as a string. The checkout stays open, so the buyer can try again.',
+  'integrate.callbacks.onCancel':
+    'No argument. The buyer closed the checkout without paying.',
+  'integrate.callbacks.redirect':
+    'In redirect mode none of these is called: the buyer leaves your page, and after paying or cancelling is sent back to the page they came from. Learn the result from your webhook or by asking {results}.',
   'integrate.open.amount': "Payment amount (e.g., '50.00')",
   'integrate.open.description': 'Payment description (max 160 chars)',
   'integrate.open.orderId':
@@ -127,6 +143,8 @@ export const pagesEn = {
   'integrate.server.step1.title': 'Prepare the payment',
   'integrate.server.step1.body':
     "Amounts are in the token's base units (1 USDC = 1000000). The seller and buyer may be wallets or email addresses; the buyer is who can dispute.",
+  'integrate.server.step1.response':
+    'The answer, trimmed:',
   'integrate.server.step2.title': 'Get paid',
   'integrate.server.step2.body':
     'Send your customer {payLink} (or a QR of it): it opens this exact payment, and they pay by wallet, card or transfer. Or fund {escrowAddress} yourself using {fundByTransfer}.',
@@ -134,6 +152,30 @@ export const pagesEn = {
   'integrate.server.step3.body':
     "Once the money has arrived, send the request in the answer's {settle} block, unchanged: {settleRequest}. It creates the protected payment and returns a signed receipt. Sent too early, it says what the address holds and spends nothing; if you never send it, a funded payment is still activated within about 30 minutes.",
   'integrate.server.step3.reference': 'Every field is described in the {link}.',
+  'integrate.server.step3.response':
+    'It answers with {receipt}, the signed AP2 receipt as a compact JWT, and {claims}, the same claims decoded. Verify the JWT against the key at {jwks}, taken from the receipt\'s own iss. The payment block of the claims holds:',
+  'integrate.receipt.state':
+    'The payment\'s state when the receipt was issued',
+  'integrate.receipt.escrow_account':
+    'The payment contract\'s address',
+  'integrate.receipt.token_amount':
+    'What the seller will receive, in token base units',
+  'integrate.receipt.creator_fee':
+    'The fee, in token base units. token_amount plus creator_fee is the amount paid',
+  'integrate.receipt.nominal_buyer_account':
+    'The buyer: who may dispute and receives a refund',
+  'integrate.receipt.seller_account':
+    'The seller: who is paid',
+  'integrate.receipt.dispute_window_closes_at':
+    'The payout date (expiry_timestamp), in Unix seconds. In delivery mode, the backstop',
+  'integrate.receipt.delivery_dispute_window_seconds':
+    'Delivery mode only: seconds the buyer has to dispute after the seller marks the payment as delivered',
+  'integrate.receipt.status_url':
+    'Where the payment\'s current state can be read',
+  'integrate.receipt.contract_id':
+    'The id to send status_url as contractid',
+  'integrate.receipt.manage_url':
+    'Where a person goes to act on the payment',
 
   'integrate.webhook.ariaLabel': 'Webhook integration',
   'integrate.webhook.eyebrow': 'Backend integration',
@@ -154,7 +196,7 @@ export const pagesEn = {
   'integrate.webhook.step3.response': 'Response:',
   'integrate.webhook.payloadTitle': 'Webhook payload',
   'integrate.webhook.payloadBody':
-    'What our server POSTs when the payment is funded. {orderId} is yours, as a string. {transactionHash} is null when it is not known. {check} says where to look the payment up: do that before fulfilling the order.',
+    'What our server POSTs when the payment is funded. {orderId} is yours, as a string. {transactionHash} is null when it is not known. {check} says where to look the payment up: do that before fulfilling the order. Send {recordId} to /api/results as {contractid}; {contractId} is an on-chain identifier, not what /api/results takes.',
 
   'integrate.results.queryTitle': 'Query fields',
   'integrate.results.query.contractid': 'Exact match on the contract id the checkout returns',
@@ -202,7 +244,8 @@ export const pagesEn = {
   'integrate.platform.buyer.1': 'Funds held in a payment smart contract',
   'integrate.platform.buyer.2': 'Time-delayed release (default 7 days)',
   'integrate.platform.buyer.3': 'Dispute mechanism',
-  'integrate.platform.buyer.4': 'Independent Third Voter',
+  'integrate.platform.buyer.4':
+    'Independent Third Voter: a disputed payment moves when two of the buyer, the seller and the Third Voter agree',
   'integrate.platform.gas.label': 'No gas fees',
   'integrate.platform.gas.1': 'Platform covers all blockchain fees',
   'integrate.platform.gas.2': 'Users pay 1% platform fee',
@@ -272,6 +315,9 @@ export const pagesEn = {
   'apiKeys.title': 'API keys',
   'apiKeys.intro':
     'Let your own server create payment links, for example to send to customers on WhatsApp. Keep keys secret: anyone holding one can create payment requests in your name.',
+  'apiKeys.notAccessCode':
+    'An API key is not an access code. To connect an AI assistant to the MCP server, or let another app act for you, {link} instead.',
+  'apiKeys.notAccessCode.link': 'get a free access code',
   'apiKeys.signIn.eyebrow': 'API keys',
   'apiKeys.signIn.title': 'Sign in to manage your API keys.',
   'apiKeys.signIn.body': 'An API key lets your own server create payment links for your customers.',
@@ -327,6 +373,9 @@ export const pagesEn = {
   'accessCode.title': 'Your free access code',
   'accessCode.intro':
     "Your access code lets your own apps and AI assistants use Stabledrop for you. It's free, it lasts 90 days, and it shows you've agreed to our terms.",
+  'accessCode.notApiKey':
+    'This is not an API key. To have your own server create payment links that pay you, make {link} instead.',
+  'accessCode.notApiKey.link': 'an API key',
   'accessCode.signIn.eyebrow': 'Free access code',
   'accessCode.signIn.title': 'Get your free access code',
   'accessCode.signIn.body': "Sign in and it's yours. It's free and takes a minute.",

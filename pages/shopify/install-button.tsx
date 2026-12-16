@@ -137,7 +137,7 @@ export default function InstallButton() {
               <div className="mt-14 flex flex-wrap gap-x-8 gap-y-2 text-xs text-secondary-400 dark:text-secondary-500">
                 <span>2-minute setup</span>
                 <span>Works on any theme</span>
-                <span>No app install required</span>
+                <span>One line of theme code</span>
               </div>
             </Fade>
           </div>
@@ -146,7 +146,7 @@ export default function InstallButton() {
         {/* ================================================================ */}
         {/* PREREQUISITES                                                    */}
         {/* ================================================================ */}
-        <WalletRegistrationPrereq />
+        <WalletRegistrationPrereq eyebrow="Step 1" />
 
         {/* ================================================================ */}
         {/* AUTHORIZE STORE                                                  */}
@@ -159,7 +159,7 @@ export default function InstallButton() {
             <div className="max-w-5xl mx-auto px-6 sm:px-8 py-16 lg:py-20">
               <Fade>
                 <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-                  Step 1
+                  Step 2
                 </p>
                 <h2
                   className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-4"
@@ -168,7 +168,7 @@ export default function InstallButton() {
                   Authorize store access.
                 </h2>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8 max-w-md">
-                  Link your Shopify store to configure payment routing and settlement parameters.
+                  Connecting gives Stabledrop permission to create orders in your store (Shopify&apos;s write_orders and write_draft_orders permissions). When a customer pays, Stabledrop creates the order for you, marked paid. Connecting does not change your theme: the button comes from the line of code in the next step.
                 </p>
                 {!authLoading && !user ? (
                   <div className="max-w-lg">
@@ -231,7 +231,7 @@ export default function InstallButton() {
           <div className="max-w-5xl mx-auto px-6 sm:px-8 py-16 lg:py-20">
             <Fade>
               <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">
-                {isConfigured || shop ? 'Step 2' : 'Integration'}
+                Step 3
               </p>
               <h2
                 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-10"
@@ -248,7 +248,7 @@ export default function InstallButton() {
               className="mb-8"
             />
 
-            <TabPanel isActive={activeTab === 'simple'}>
+            <TabPanel isActive={activeTab === 'simple'} keepMounted>
               <div className="space-y-12">
                 <Fade>
                   <div>
@@ -291,7 +291,7 @@ export default function InstallButton() {
               </div>
             </TabPanel>
 
-            <TabPanel isActive={activeTab === 'advanced'}>
+            <TabPanel isActive={activeTab === 'advanced'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Custom integration</h3>
@@ -318,7 +318,7 @@ export default function InstallButton() {
               </Fade>
             </TabPanel>
 
-            <TabPanel isActive={activeTab === 'liquid'}>
+            <TabPanel isActive={activeTab === 'liquid'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Liquid template integration</h3>
@@ -393,7 +393,7 @@ export default function InstallButton() {
               {[
                 { num: '01', title: 'Customer clicks button', desc: 'Opens secure checkout window.' },
                 { num: '02', title: 'Pays with USDC', desc: 'Via wallet or email sign-in.' },
-                { num: '03', title: 'Order created', desc: 'Automatically in your Shopify system.' },
+                { num: '03', title: 'Order created', desc: 'Once the payment is funded, Stabledrop creates the order in your Shopify admin, marked paid and tagged stabledrop and usdc-payment, with the payment contract ID in its note.' },
                 { num: '04', title: 'Payment protection', desc: '14 days for dispute resolution.' },
                 { num: '05', title: 'Automatic payout', desc: 'Direct to your merchant wallet.' },
               ].map((step, i) => (

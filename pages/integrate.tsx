@@ -232,8 +232,9 @@ export default function IntegratePage() {
 
     // Success callback
     onSuccess: function(data) {
+      // data: contractId, chainAddress, seller, amount, state, expiryTimestamp (see Callbacks).
       console.log('Payment verified!', data);
-      alert('Thank you! Order #' + data.orderId + ' confirmed!');
+      alert('Thank you! Payment ' + data.contractId + ' confirmed.');
     },
 
     // Error callback
@@ -295,7 +296,7 @@ export default function IntegratePage() {
 
             <Tabs tabs={modeTabs} activeTab={modeTab} onTabChange={setModeTab} className="mb-8" />
 
-            <TabPanel isActive={modeTab === 'popup'}>
+            <TabPanel isActive={modeTab === 'popup'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.modes.popup.title')}</h3>
@@ -307,7 +308,7 @@ export default function IntegratePage() {
               </Fade>
             </TabPanel>
 
-            <TabPanel isActive={modeTab === 'redirect'}>
+            <TabPanel isActive={modeTab === 'redirect'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.modes.redirect.title')}</h3>
@@ -343,7 +344,7 @@ export default function IntegratePage() {
 
             <Tabs tabs={exampleTabs} activeTab={exampleTab} onTabChange={setExampleTab} className="mb-8" />
 
-            <TabPanel isActive={exampleTab === 'basic'}>
+            <TabPanel isActive={exampleTab === 'basic'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.examples.basic.title')}</h3>
@@ -363,7 +364,7 @@ export default function IntegratePage() {
               </Fade>
             </TabPanel>
 
-            <TabPanel isActive={exampleTab === 'extended'}>
+            <TabPanel isActive={exampleTab === 'extended'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.examples.extended.title')}</h3>
@@ -385,7 +386,7 @@ export default function IntegratePage() {
               </Fade>
             </TabPanel>
 
-            <TabPanel isActive={exampleTab === 'custom'}>
+            <TabPanel isActive={exampleTab === 'custom'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.examples.custom.title')}</h3>
@@ -409,7 +410,7 @@ export default function IntegratePage() {
               </Fade>
             </TabPanel>
 
-            <TabPanel isActive={exampleTab === 'usdt'}>
+            <TabPanel isActive={exampleTab === 'usdt'} keepMounted>
               <Fade>
                 <div>
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">{t('integrate.examples.usdt.title')}</h3>
@@ -496,6 +497,44 @@ export default function IntegratePage() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            </Fade>
+
+            {/* What each callback is given: the checkout script's own verifyPayment() result for
+                onSuccess (public/conduit-checkout.js), a message for onError, nothing for onCancel. */}
+            <Fade delay={0.05}>
+              <div data-testid="checkout-callbacks">
+                <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-4">{t('integrate.callbacks.title')}</h3>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full border border-secondary-200 dark:border-secondary-700 rounded-lg text-sm">
+                    <thead className="bg-secondary-100 dark:bg-secondary-800">
+                      <tr>
+                        <th className="px-4 py-3 text-left font-medium text-secondary-900 dark:text-white">{t('integrate.col.option')}</th>
+                        <th className="px-4 py-3 text-left font-medium text-secondary-900 dark:text-white">{t('integrate.col.description')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-secondary-200 dark:divide-secondary-700">
+                      {[
+                        { cb: 'onSuccess(data)', desc: t('integrate.callbacks.onSuccess'), fields: 'contractId, chainAddress, seller, amount, currencySymbol, description, state, expiryTimestamp, verified' },
+                        { cb: 'onError(message)', desc: t('integrate.callbacks.onError') },
+                        { cb: 'onCancel()', desc: t('integrate.callbacks.onCancel') },
+                      ].map((row, i) => (
+                        <tr key={row.cb} className={i % 2 === 1 ? 'bg-secondary-50 dark:bg-secondary-800/50' : ''}>
+                          <td className="px-4 py-3 font-mono text-secondary-900 dark:text-white whitespace-nowrap">{row.cb}</td>
+                          <td className="px-4 py-3 text-secondary-500 dark:text-secondary-400">
+                            {row.desc}
+                            {row.fields && <code className="block mt-1 text-xs">{row.fields}</code>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-4 text-sm text-secondary-500 dark:text-secondary-400">
+                  {withNodes(t('integrate.callbacks.redirect'), {
+                    results: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">/api/results</code>,
+                  })}
+                </p>
               </div>
             </Fade>
 
@@ -587,6 +626,34 @@ export default function IntegratePage() {
     "description": "Order #1042"${brandField}
   }'`}
                   </CodeBlock>
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-4 mb-3">
+                    {t('integrate.server.step1.response')}
+                  </p>
+                  {/* Trimmed from ap2service's own example (_PREPARE_EXAMPLE in http_app.py). */}
+                  <CodeBlock id="server-prepare-response" language="json">
+                    {`{
+  "escrow_address": "0x34F4697416f10D47808AC9883F9374547f7c4BAd",
+  "external_id": "mcp-4376b7e2-caba-471c-96a2-5b09afa6e74f",
+  "token_symbol": "USDC",
+  "amount_to_fund": 1000000,
+  "seller_receives_estimate": "0.700000 USDC",
+  "platform_fee_estimate": "0.300000 USDC",
+  "share_with_payer": {
+    "pay_link": "${origin}/pay?resume=eyJzZWxsZXIiOiIweDMy…",
+    "emailed": { "sent": false, "reason": "not signed in: send the pay_link yourself" }
+  },
+  "fund_by_transfer": {
+    "send": "1.000000 USDC",
+    "to": "0x34F4697416f10D47808AC9883F9374547f7c4BAd",
+    "payment_uri": "ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x34F4…&uint256=1000000"
+  },
+  "dispute": { "possible": true, "who": "0xE91A…398D", "until": "2026-10-08T08:56:57Z" },
+  "settle": {
+    "request": { "method": "POST", "path": "/api/ap2/settle", "body": { "…": "the terms, to send unchanged" } },
+    "if_not_funded_yet": "400, stating what the address holds against what it needs. Nothing is spent; send it again once the money lands."
+  }
+}`}
+                  </CodeBlock>
                 </div>
               </Fade>
               <Fade delay={0.1}>
@@ -612,6 +679,38 @@ export default function IntegratePage() {
                       settleRequest: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">POST /api/ap2/settle</code>,
                     })}
                   </p>
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
+                    {withNodes(t('integrate.server.step3.response'), {
+                      receipt: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">payment_receipt</code>,
+                      claims: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">receipt_claims</code>,
+                      jwks: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">{'https://{iss}/.well-known/jwks.json'}</code>,
+                    })}
+                  </p>
+                  {/* The payment block of the receipt: ap2service receipt.py EscrowExtension.to_claim(). */}
+                  <div className="overflow-x-auto mb-4">
+                    <table className="min-w-full border border-secondary-200 dark:border-secondary-700 rounded-lg text-sm">
+                      <tbody className="divide-y divide-secondary-200 dark:divide-secondary-700">
+                        {[
+                          { f: 'state', d: t('integrate.receipt.state') },
+                          { f: 'escrow_account', d: t('integrate.receipt.escrow_account') },
+                          { f: 'token_amount', d: t('integrate.receipt.token_amount') },
+                          { f: 'creator_fee', d: t('integrate.receipt.creator_fee') },
+                          { f: 'nominal_buyer_account', d: t('integrate.receipt.nominal_buyer_account') },
+                          { f: 'seller_account', d: t('integrate.receipt.seller_account') },
+                          { f: 'dispute_window_closes_at', d: t('integrate.receipt.dispute_window_closes_at') },
+                          { f: 'delivery_dispute_window_seconds', d: t('integrate.receipt.delivery_dispute_window_seconds') },
+                          { f: 'status_url', d: t('integrate.receipt.status_url') },
+                          { f: 'contract_id', d: t('integrate.receipt.contract_id') },
+                          { f: 'manage_url', d: t('integrate.receipt.manage_url') },
+                        ].map(({ f, d }, i) => (
+                          <tr key={f} className={i % 2 === 1 ? 'bg-secondary-50 dark:bg-secondary-800/50' : ''}>
+                            <td className="px-4 py-3 font-mono text-secondary-900 dark:text-white">{f}</td>
+                            <td className="px-4 py-3 text-secondary-500 dark:text-secondary-400">{d}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                   <p className="text-sm text-secondary-500 dark:text-secondary-400">
                     {withNodes(t('integrate.server.step3.reference'), {
                       link: (
@@ -935,6 +1034,9 @@ app.post('/api/conduit-webhook', async (req, res) => {
                       orderId: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">order_id</code>,
                       transactionHash: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">transaction_hash</code>,
                       check: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">check</code>,
+                      recordId: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">record_id</code>,
+                      contractid: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">contractid</code>,
+                      contractId: <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">contract_id</code>,
                     })}
                   </p>
                   <CodeBlock id="webhook-payload" language="json">

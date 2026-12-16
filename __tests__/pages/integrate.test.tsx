@@ -165,3 +165,42 @@ describe('checkout snippets', () => {
     expect(run.opened[0].searchParams.get('b')).toBe('cobro');
   });
 });
+
+
+describe('/integrate as a reader who copies the checkout samples', () => {
+  const snippet = (start: string) => {
+    const blocks = Array.from(document.querySelectorAll('code')).map((c) => c.textContent || '');
+    const found = blocks.find((b) => b.includes(start));
+    if (!found) throw new Error('no sample containing ' + start);
+    return found;
+  };
+
+  it('never reads a field onSuccess is not given', () => {
+    render(<IntegratePage />);
+    expect(snippet('ConduitCheckout.init({')).not.toContain('data.orderId');
+  });
+
+  it('documents what each callback receives, and that redirect mode calls none of them', () => {
+    render(<IntegratePage />);
+    const callbacks = document.querySelector('[data-testid="checkout-callbacks"]');
+    const t = callbacks?.textContent || '';
+    ['contractId', 'chainAddress', 'seller', 'amount', 'state', 'expiryTimestamp'].forEach((f) => expect(t).toContain(f));
+    expect(t).toMatch(/onError/);
+    expect(t).toMatch(/onCancel/);
+    expect(t).toMatch(/redirect/i);
+  });
+
+  it('says plainly that the button needs no backend but fulfilment checks /api/results', () => {
+    render(<IntegratePage />);
+    expect(text()).not.toMatch(/No backend integration required/);
+    expect(text()).toMatch(/\/api\/results/);
+  });
+
+  it('shows what prepare and settle answer, and which webhook id to send as contractid', () => {
+    render(<IntegratePage />);
+    expect(snippet('"escrow_address"')).toContain('share_with_payer');
+    expect(text()).toContain('receipt_claims');
+    expect(text()).toContain('token_amount');
+    expect(text()).toMatch(/record_id[^.]*contractid/);
+  });
+});

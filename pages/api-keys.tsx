@@ -6,6 +6,7 @@ import { useApiOrigin } from '@/lib/useApiOrigin';
 import { useAuth } from '@/components/auth';
 import { CodeSample, CopyButton, SecretValue } from '@/components/developer/CopySnippets';
 import SignInPrompt from '@/components/auth/SignInPrompt';
+import CredentialHeader from '@/components/developer/CredentialHeader';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { SkeletonCard } from '@/components/ui/Skeleton';
@@ -255,10 +256,21 @@ export default function ApiKeysPage() {
     }
   };
 
+  const pageHeader = (
+    <CredentialHeader
+      title={t('apiKeys.title')}
+      intro={t('apiKeys.intro')}
+      other={t('apiKeys.notAccessCode')}
+      otherLink={t('apiKeys.notAccessCode.link')}
+      otherHref="/myAPIAccessCode"
+    />
+  );
+
   if (isLoading) {
     return (
       <div className="bg-white dark:bg-secondary-900 transition-colors">
         <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16 space-y-4">
+          {pageHeader}
           <SkeletonCard />
           <SkeletonCard />
         </div>
@@ -306,10 +318,7 @@ export default function ApiKeysPage() {
 
       <div className="bg-white dark:bg-secondary-900 transition-colors min-h-screen">
         <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16">
-          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">{t('apiKeys.title')}</h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8">
-            {t('apiKeys.intro')}
-          </p>
+          {pageHeader}
 
           {/* Every key pays into the wallet the account had when the key was made, so the merchant
               needs to know which one, and where to go to take the money out. */}

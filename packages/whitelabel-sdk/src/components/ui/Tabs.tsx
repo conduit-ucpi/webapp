@@ -156,9 +156,23 @@ interface TabPanelProps {
   children: ReactNode;
   isActive: boolean;
   className?: string;
+  /**
+   * Keep an inactive panel in the document, hidden, instead of leaving it out. For documentation
+   * pages: the static HTML is what an agent or a crawler reads, and neither clicks a tab, so a
+   * panel that is not rendered until clicked is a panel they never see. Off by default, because
+   * an app's panels (the dashboard's) may fetch on mount.
+   */
+  keepMounted?: boolean;
 }
 
-export function TabPanel({ children, isActive, className = '' }: TabPanelProps) {
+export function TabPanel({ children, isActive, className = '', keepMounted = false }: TabPanelProps) {
+  if (!isActive && keepMounted) {
+    return (
+      <div className={className} hidden>
+        {children}
+      </div>
+    );
+  }
   if (!isActive) return null;
   
   return (

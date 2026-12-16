@@ -4,7 +4,8 @@ import { useAuth } from '@/components/auth';
 import { btnPrimary, btnOutline } from '@/utils/landingStyles';
 import { useT } from '../../i18n';
 
-export default function WalletRegistrationPrereq() {
+/** `eyebrow` replaces "Prerequisites" where the page numbers its steps and this is the first. */
+export default function WalletRegistrationPrereq({ eyebrow }: { eyebrow?: string } = {}) {
   const t = useT();
   const { config } = useConfig();
   const { connect, disconnect, isConnected, address } = useAuth();
@@ -46,7 +47,7 @@ export default function WalletRegistrationPrereq() {
       aria-label={t('walletRegistrationPrereq.walletRegistration')}
     >
       <div className="max-w-5xl mx-auto px-6 sm:px-8 py-16 lg:py-20">
-        <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">{t('walletRegistrationPrereq.prerequisites')}</p>
+        <p className="text-xs tracking-[0.2em] uppercase text-secondary-400 dark:text-secondary-500 mb-6">{eyebrow ?? t('walletRegistrationPrereq.prerequisites')}</p>
         <h2
           className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-4"
           style={{ fontFamily: 'var(--wl-font-accent)' }}

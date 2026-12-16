@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Head from 'next/head';
 import { initRedditPixel, trackConversion } from '@/lib/tracking';
 import { useScrollTracking, useTimeTracking } from '@/hooks/usePageTracking';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Fade from '@/components/ui/Fade';
 import { btnOutline, btnPrimary } from '@/utils/landingStyles';
 import { useApiDocsUrl } from '@/lib/apiDocs';
@@ -40,6 +40,7 @@ function Collapsible({
       <button
         type="button"
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="w-full text-left group cursor-pointer"
       >
         {heading ? (
@@ -74,21 +75,22 @@ function Collapsible({
           </div>
         )}
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="pt-8">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ⚠️ ALWAYS IN THE DOCUMENT, closed by height. The static HTML is what an agent or a crawler
+          reads, and neither clicks: a closed panel that unmounted its contents hid the MCP setup
+          from both. Closed, it is still hidden from assistive technology and from the tab order. */}
+      <motion.div
+        initial={false}
+        animate={open ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+        className="overflow-hidden"
+        style={open ? undefined : { height: 0, opacity: 0 }}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="pt-8">
+          {children}
+        </div>
+      </motion.div>
     </div>
   );
 }
@@ -413,6 +415,7 @@ export default function Plugins() {
                         { name: 'check_escrow_payment', text: t('mcp.tool.check') },
                         { name: 'verify_escrow_receipt', text: t('mcp.tool.verify') },
                         { name: 'payment_qr', text: t('mcp.tool.qr') },
+                        { name: 'mark_escrow_delivered', text: t('mcp.tool.deliver') },
                         { name: 'read_published_page', text: t('mcp.tool.read') },
                       ].map((tool) => (
                         <div key={tool.name}>

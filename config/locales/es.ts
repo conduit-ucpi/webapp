@@ -42,16 +42,17 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.hero.eyebrow': 'Guía de integración',
   'integrate.hero.title': 'Agrega un checkout con stablecoins a tu sitio web.',
   'integrate.hero.subtitle':
-    'Incluye un script, configura tu billetera y empieza a aceptar pagos. No necesitas integrar un backend.',
+    'Incluye un script, configura tu billetera y empieza a aceptar pagos. El botón no necesita backend; antes de entregar un pedido, comprueba el pago desde tu servidor.',
   'integrate.hero.setup': 'Configuración en 3 pasos',
-  'integrate.hero.noBackend': 'Sin backend',
+  'integrate.hero.noBackend':
+    'El botón no necesita backend',
   'integrate.hero.webhooks': 'Soporte para webhooks',
   'integrate.hero.liveDemo': 'Demo en vivo',
 
   'integrate.quick.eyebrow': 'Inicio rápido',
   'integrate.quick.title': 'Tres pasos para empezar a aceptar pagos.',
   'integrate.quick.subtitle':
-    'No necesitas integrar un backend. Agrega el script, configura tu billetera y crea botones de pago.',
+    'El botón no necesita backend: agrega el script, configura tu billetera y crea botones de pago. Entrega los pedidos solo después de que tu servidor compruebe el pago en /api/results.',
   'integrate.quick.step1.title': 'Incluye el script',
   'integrate.quick.step1.body': 'Agrega esta línea justo antes de la etiqueta de cierre {tag}.',
   'integrate.quick.step2.title': 'Inicializa con tu billetera',
@@ -91,7 +92,8 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.reference.eyebrow': 'Referencia',
   'integrate.reference.title': 'Opciones de configuración.',
   'integrate.init.sellerAddress': 'La dirección de tu billetera para recibir pagos',
-  'integrate.init.baseUrl': 'URL base de la página de checkout',
+  'integrate.init.baseUrl':
+    'El sitio donde se abre el checkout: https://stabledrop.me, o el sitio propio de un socio white-label. El script no arranca sin él.',
   'integrate.init.brand':
     'El id de marca de un socio white-label: el checkout muestra su marca y los pagos se le atribuyen',
   'integrate.init.webhookUrl':
@@ -99,11 +101,25 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.init.webhookSecret':
     'Secreto HMAC opcional que firma ese POST del navegador. Se define en el navegador, así que confirma con /api/results antes de entregar el pedido',
   'integrate.init.tokenSymbol': "'USDC' o 'USDT'",
-  'integrate.init.expiryDays': 'Días hasta la liberación automática al vendedor',
+  'integrate.init.expiryDays':
+    'Días desde ahora hasta la fecha de cobro, cuando el vendedor cobra si no hay disputa',
   'integrate.init.mode': "'popup' o 'redirect'",
-  'integrate.init.onSuccess': 'Callback cuando el pago se completa',
-  'integrate.init.onError': 'Callback cuando el pago falla',
-  'integrate.init.onCancel': 'Callback cuando el usuario cancela',
+  'integrate.init.onSuccess':
+    'Se llama cuando el pago está verificado (ver Callbacks)',
+  'integrate.init.onError':
+    'Se llama con un mensaje cuando el pago falla',
+  'integrate.init.onCancel':
+    'Se llama sin argumentos cuando el comprador cancela',
+  'integrate.callbacks.title':
+    'Callbacks',
+  'integrate.callbacks.onSuccess':
+    'El pago, después de que el script lo consultó y lo comparó con lo que pediste. Trae estos campos; tu propio id de pedido no está entre ellos, así que guárdalo en tu página.',
+  'integrate.callbacks.onError':
+    'Un mensaje que dice qué falló, como texto. El checkout sigue abierto, así que el comprador puede intentarlo de nuevo.',
+  'integrate.callbacks.onCancel':
+    'Sin argumentos. El comprador cerró el checkout sin pagar.',
+  'integrate.callbacks.redirect':
+    'En modo redirect no se llama a ninguno: el comprador sale de tu página y, después de pagar o cancelar, vuelve a la página de donde vino. Conoce el resultado por tu webhook o consultando {results}.',
   'integrate.open.amount': "Monto del pago (p. ej., '50.00')",
   'integrate.open.description': 'Descripción del pago (máx. 160 caracteres)',
   'integrate.open.orderId':
@@ -123,6 +139,8 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.server.step1.title': 'Prepara el pago',
   'integrate.server.step1.body':
     'Los montos están en las unidades base del token (1 USDC = 1000000). El vendedor y el comprador pueden ser billeteras o correos electrónicos; el comprador es quien puede abrir una disputa.',
+  'integrate.server.step1.response':
+    'La respuesta, recortada:',
   'integrate.server.step2.title': 'Recibe el pago',
   'integrate.server.step2.body':
     'Envía a tu cliente {payLink} (o un código QR de ese enlace): abre exactamente este pago, y puede pagar con billetera, tarjeta o transferencia. O fondea tú mismo {escrowAddress} usando {fundByTransfer}.',
@@ -130,6 +148,30 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.server.step3.body':
     'Cuando el dinero haya llegado, envía sin cambios la solicitud del bloque {settle} de la respuesta: {settleRequest}. Crea el pago protegido y devuelve un recibo firmado. Si la envías demasiado pronto, te dice cuánto tiene la dirección y no gasta nada; si nunca la envías, un pago fondeado se activa de todos modos en unos 30 minutos.',
   'integrate.server.step3.reference': 'Cada campo está descrito en la {link}.',
+  'integrate.server.step3.response':
+    'Responde con {receipt}, el recibo AP2 firmado como JWT compacto, y {claims}, los mismos datos decodificados. Verifica el JWT con la clave en {jwks}, tomada del propio iss del recibo. El bloque del pago contiene:',
+  'integrate.receipt.state':
+    'El estado del pago cuando se emitió el recibo',
+  'integrate.receipt.escrow_account':
+    'La dirección del contrato de pago',
+  'integrate.receipt.token_amount':
+    'Lo que recibirá el vendedor, en unidades base del token',
+  'integrate.receipt.creator_fee':
+    'La comisión, en unidades base del token. token_amount más creator_fee es el monto pagado',
+  'integrate.receipt.nominal_buyer_account':
+    'El comprador: quien puede disputar y recibe un reembolso',
+  'integrate.receipt.seller_account':
+    'El vendedor: a quien se paga',
+  'integrate.receipt.dispute_window_closes_at':
+    'La fecha de cobro (expiry_timestamp), en segundos Unix. En modo entrega, el respaldo',
+  'integrate.receipt.delivery_dispute_window_seconds':
+    'Solo en modo entrega: segundos que tiene el comprador para disputar después de que el vendedor marca el pago como entregado',
+  'integrate.receipt.status_url':
+    'Dónde se lee el estado actual del pago',
+  'integrate.receipt.contract_id':
+    'El id que se envía a status_url como contractid',
+  'integrate.receipt.manage_url':
+    'Adónde va una persona para actuar sobre el pago',
 
   'integrate.webhook.ariaLabel': 'Integración con webhooks',
   'integrate.webhook.eyebrow': 'Integración con el backend',
@@ -150,7 +192,7 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.webhook.step3.response': 'Respuesta:',
   'integrate.webhook.payloadTitle': 'Payload del webhook',
   'integrate.webhook.payloadBody':
-    'Lo que nuestro servidor envía por POST cuando el pago recibe los fondos. {orderId} es el tuyo, como texto. {transactionHash} es null cuando no se conoce. {check} dice dónde consultar el pago: hazlo antes de entregar el pedido.',
+    'Lo que nuestro servidor envía por POST cuando el pago recibe los fondos. {orderId} es el tuyo, como texto. {transactionHash} es null cuando no se conoce. {check} dice dónde consultar el pago: hazlo antes de entregar el pedido. Envía {recordId} a /api/results como {contractid}; {contractId} es un identificador en la cadena, no lo que acepta /api/results.',
 
   'integrate.results.queryTitle': 'Campos de consulta',
   'integrate.results.query.contractid':
@@ -201,7 +243,8 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'integrate.platform.buyer.1': 'Fondos retenidos en un smart contract de pago',
   'integrate.platform.buyer.2': 'Liberación diferida (7 días por defecto)',
   'integrate.platform.buyer.3': 'Mecanismo de disputas',
-  'integrate.platform.buyer.4': 'Tercer Votante independiente',
+  'integrate.platform.buyer.4':
+    'Tercer Votante independiente: un pago en disputa se mueve cuando dos de los tres, comprador, vendedor y Tercer Votante, están de acuerdo',
   'integrate.platform.gas.label': 'Sin costos de gas',
   'integrate.platform.gas.1': 'La plataforma cubre todos los costos de la blockchain',
   'integrate.platform.gas.2': 'Los usuarios pagan una comisión de plataforma del 1 %',
@@ -272,6 +315,9 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'apiKeys.title': 'Claves de API',
   'apiKeys.intro':
     'Deja que tu propio servidor cree enlaces de pago, por ejemplo para enviarlos a tus clientes por WhatsApp. Mantén tus claves en secreto: cualquiera que tenga una puede crear solicitudes de pago a tu nombre.',
+  'apiKeys.notAccessCode':
+    'Una clave de API no es un código de acceso. Para conectar un asistente de IA al servidor MCP, o dejar que otra app actúe por ti, {link}.',
+  'apiKeys.notAccessCode.link': 'obtén un código de acceso gratis',
   'apiKeys.signIn.eyebrow': 'Claves de API',
   'apiKeys.signIn.title': 'Inicia sesión para gestionar tus claves de API.',
   'apiKeys.signIn.body': 'Una clave de API permite que tu propio servidor cree enlaces de pago para tus clientes.',
@@ -325,6 +371,9 @@ export const pagesEs: PageCatalogue<typeof pagesEn> = {
   'accessCode.title': 'Tu código de acceso gratis',
   'accessCode.intro':
     'Tu código de acceso permite que tus propias apps y asistentes de IA usen Stabledrop por ti. Es gratis, dura 90 días y muestra que aceptaste nuestros términos.',
+  'accessCode.notApiKey':
+    'Esto no es una clave de API. Para que tu propio servidor cree enlaces de pago que te paguen a ti, crea {link}.',
+  'accessCode.notApiKey.link': 'una clave de API',
   'accessCode.signIn.eyebrow': 'Código de acceso gratis',
   'accessCode.signIn.title': 'Obtén tu código de acceso gratis',
   'accessCode.signIn.body': 'Inicia sesión y es tuyo. Es gratis y toma un minuto.',

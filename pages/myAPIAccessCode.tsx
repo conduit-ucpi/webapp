@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { CodeSample, SecretValue } from '@/components/developer/CopySnippets';
 import SignInPrompt from '@/components/auth/SignInPrompt';
+import CredentialHeader from '@/components/developer/CredentialHeader';
 import { useLocale } from '@conduit-ucpi/whitelabel-sdk';
 import { usePageT } from '@/config/locales';
 import type { PagesMessageKey } from '@/config/locales';
@@ -142,10 +143,21 @@ export default function MyApiAccessCodePage() {
     }
   };
 
+  const pageHeader = (
+    <CredentialHeader
+      title={t('accessCode.title')}
+      intro={t('accessCode.intro')}
+      other={t('accessCode.notApiKey')}
+      otherLink={t('accessCode.notApiKey.link')}
+      otherHref="/api-keys"
+    />
+  );
+
   if (isLoading) {
     return (
       <div className="bg-white dark:bg-secondary-900 transition-colors">
         <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16 space-y-4">
+          {pageHeader}
           <SkeletonCard />
           <SkeletonCard />
         </div>
@@ -188,8 +200,7 @@ export default function MyApiAccessCodePage() {
 
       <div className="bg-white dark:bg-secondary-900 transition-colors min-h-screen">
         <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-24 lg:pt-32 pb-16">
-          <h1 className="text-2xl font-semibold text-secondary-900 dark:text-white mb-1">{t('accessCode.title')}</h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8">{t('accessCode.intro')}</p>
+          {pageHeader}
 
           {created && (
             <div

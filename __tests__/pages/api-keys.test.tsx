@@ -278,3 +278,19 @@ describe('/api-keys', () => {
     expect(sample()).toContain('$STABLEDROP_API_KEY');
   });
 });
+
+
+describe('/api-keys before sign-in has finished (what the static HTML holds)', () => {
+  it('says what an API key is and that it is not the access code, with a link to get one', () => {
+    mockUseAuth.mockReturnValue({ isLoading: true, isConnected: false, user: null } as any);
+    render(<ApiKeysPage />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('API keys');
+    expect(screen.getByText(/create payment links/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /free access code/i })).toHaveAttribute('href', '/myAPIAccessCode');
+  });
+
+  it('keeps the difference in view once signed in', async () => {
+    await renderWithKeys();
+    expect(screen.getByRole('link', { name: /free access code/i })).toHaveAttribute('href', '/myAPIAccessCode');
+  });
+});

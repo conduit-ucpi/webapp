@@ -149,3 +149,14 @@ describe('/myAPIAccessCode', () => {
     expect(screen.getByRole('button', { name: 'Obtener mi código de acceso' })).toBeInTheDocument();
   });
 });
+
+
+describe('/myAPIAccessCode before sign-in has finished (what the static HTML holds)', () => {
+  it('says what the code is for and that it is not an API key, with a link to API keys', () => {
+    mockUseAuth.mockReturnValue({ isLoading: true, isConnected: false, user: null, authenticatedFetch: jest.fn() } as any);
+    render(<MyApiAccessCodePage />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your free access code');
+    expect(screen.getByText(/AI assistants/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /API key/i })).toHaveAttribute('href', '/api-keys');
+  });
+});

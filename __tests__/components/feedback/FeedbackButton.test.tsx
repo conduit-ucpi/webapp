@@ -424,8 +424,9 @@ describe('a browser that can record its screen', () => {
 describe('a call-back request, on the pay and create screens', () => {
   const openCallback = () => fireEvent.click(screen.getByRole('button', { name: 'Request a call back' }));
 
-  it('is offered on /pay and /create only, and never on a partner page', () => {
-    expect(CALLBACK_PAGES).toEqual(['/pay', '/create']);
+  it('is offered on the paying and request screens only, and never on a partner page', () => {
+    expect(CALLBACK_PAGES).toEqual(['/pay', '/create', '/contract-pay', '/contract-create']);
+    mockPathname = '/dashboard';
     const elsewhere = render(<FeedbackButton />);
     expect(screen.queryByRole('button', { name: 'Request a call back' })).toBeNull();
     elsewhere.unmount();

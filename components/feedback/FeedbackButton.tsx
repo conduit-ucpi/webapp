@@ -60,7 +60,9 @@ export const BOOK_A_DEMO_URL =
  * only that we will call back as soon as we can, because there is no line to put anyone through to.
  * Not on a partner's pages, where it is not for us to phone their customers.
  */
-export const CALLBACK_PAGES = ['/pay', '/create'];
+// /contract-pay and /contract-create are the same paying and request screens, reached from a
+// payment link and from /create's hand-over: a buyer stuck there needs the call back as much.
+export const CALLBACK_PAGES = ['/pay', '/create', '/contract-pay', '/contract-create'];
 
 type Step =
   | { kind: 'closed' }

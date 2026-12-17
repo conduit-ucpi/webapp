@@ -1,5 +1,5 @@
 /**
- * A group admin's request for their group's link, as the /communities/join form collects it.
+ * A group admin's signup for their group's link, as the /communities/join form collects it.
  *
  * Pure, so the form, the API route and their tests agree on what is required and what is sent.
  * Problems are codes, not sentences: the form words them in the reader's language
@@ -76,7 +76,21 @@ export function validateCommunityRequest(req: CommunityRequest): CommunityProble
   return problems;
 }
 
-/** What emailservice is sent. Assumes validateCommunityRequest found nothing. */
+/** What communitiesservice's signup takes (POST /api/communities). Assumes validateCommunityRequest found nothing. */
+export function buildSignup(req: CommunityRequest) {
+  const optional = (value: string) => value.trim() || null;
+  return {
+    groupName: req.groupName.trim(),
+    platform: req.platform,
+    groupLink: completeLink(req.groupLink),
+    memberEstimate: optional(req.memberCount),
+    trades: optional(req.trades),
+    adminEmail: req.contactEmail.trim(),
+    payoutTo: optional(req.payoutTo),
+  };
+}
+
+/** What the form sends this app's /api/community-request. Assumes validateCommunityRequest found nothing. */
 export function buildCommunityPayload(req: CommunityRequest) {
   const optional = (value: string) => value.trim() || null;
   return {

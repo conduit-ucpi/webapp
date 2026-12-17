@@ -1,6 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { apiFetch } from '@/lib/apiFetch';
 import { FormField, formInputClass } from '@/components/forms/FormField';
+import { CopyButton } from '@/components/developer/CopySnippets';
 import { useCommunitiesJoinT } from '@/config/locales/pages/communitiesJoin';
 import {
   EMPTY_COMMUNITY_REQUEST,
@@ -11,12 +12,18 @@ import {
 } from '@/lib/communityRequest';
 
 /*
- * The /communities/join form: a group admin tells us about their group, and it goes to our inbox
- * through /api/community-request and emailservice. What is required, and what is sent, is
- * lib/communityRequest.ts, which the route checks again.
+ * The /communities/join form: a group admin signs their group up through /api/community-request
+ * (communitiesservice), and gets the group's link and the message to pin at once, each with a copy
+ * button. What is required, and what is sent, is lib/communityRequest.ts, which the route checks
+ * again.
  */
 
-type SendState = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'failed'; message: string };
+interface SignedUp {
+  link: string;
+  pinnedMessage: string;
+  emailed: boolean;
+}
+type SendState = { kind: 'idle' } | { kind: 'sending' } | ({ kind: 'sent' } & SignedUp) | { kind: 'failed'; message: string };
 type Key = keyof CommunityRequest;
 
 export default function CommunityRequestForm() {
@@ -67,8 +74,10 @@ export default function CommunityRequestForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...buildCommunityPayload(req), website }),
       });
-      if (response.ok) return setState({ kind: 'sent' });
       const body = await response.json().catch(() => ({}));
+      if (response.ok && typeof body.link === 'string' && typeof body.pinnedMessage === 'string') {
+        return setState({ kind: 'sent', link: body.link, pinnedMessage: body.pinnedMessage, emailed: body.emailed === true });
+      }
       setState({ kind: 'failed', message: body.error || t('failed') });
     } catch {
       setState({ kind: 'failed', message: t('failed') });
@@ -129,7 +138,23 @@ export default function CommunityRequestForm() {
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">{t('fixFirst')}</p>
       )}
       {state.kind === 'sent' && (
-        <p role="status" className="text-sm text-teal-700 dark:text-teal-300">{t('confirm')}</p>
+        <section aria-label={t('result.link')} className="space-y-4 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 p-4">
+          <p role="status" className="text-sm font-medium text-teal-800 dark:text-teal-200">
+            {t(state.emailed ? 'confirm' : 'confirm.notEmailed')}
+          </p>
+          <FormField id="community-result-link" label={t('result.link')}>
+            <div className="flex gap-2">
+              <input id="community-result-link" readOnly value={state.link} className={formInputClass} onFocus={(e) => e.target.select()} />
+              <CopyButton text={state.link} label={t('result.copyLink')} />
+            </div>
+          </FormField>
+          <FormField id="community-result-pinned" label={t('result.pinned')}>
+            <div className="flex gap-2 items-start">
+              <textarea id="community-result-pinned" readOnly rows={4} value={state.pinnedMessage} className={formInputClass} onFocus={(e) => e.target.select()} />
+              <CopyButton text={state.pinnedMessage} label={t('result.copyPinned')} />
+            </div>
+          </FormField>
+        </section>
       )}
       {state.kind === 'failed' && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">{state.message}</p>

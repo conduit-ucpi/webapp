@@ -2,7 +2,7 @@ import type { NextApiResponse } from 'next';
 
 /**
  * Sending a public form's contents to emailservice, for the forms that email our own inbox
- * (/white-label, /communities/join). Each form has its own emailservice endpoint, which has no
+ * (/white-label). Each form has its own emailservice endpoint, which has no
  * recipient field and always delivers to us: that, not this code, is what makes a public form safe
  * to send from.
  *

@@ -1,6 +1,7 @@
 /**
- * The communities signup route: public, rate-limited, with a honeypot, forwarding only the fields
- * emailservice takes, with this app's emailservice key and nothing of the visitor's.
+ * The communities signup route: public, rate-limited, with a honeypot. It signs the group up with
+ * communitiesservice, with this app's communitiesservice key and nothing of the visitor's, and
+ * answers the group's link and the message to pin.
  */
 import { createMocks } from 'node-mocks-http';
 import handler, { allow } from '@/pages/api/community-request';
@@ -19,6 +20,13 @@ const BODY = {
   website: '',
 };
 
+const SIGNED_UP = {
+  slug: 'base-otc-traders',
+  link: 'https://stabledrop.me/create/?ref=base-otc-traders',
+  pinnedMessage: 'All deals in this group go through this link: https://stabledrop.me/create/?ref=base-otc-traders . Nobody here holds your money. Anyone asking you to send funds to a person or a bot is a scammer.',
+  emailed: true,
+};
+
 let ip = 0;
 const call = async (body: unknown, method = 'POST') => {
   ip += 1;
@@ -33,38 +41,52 @@ const call = async (body: unknown, method = 'POST') => {
 
 beforeEach(() => {
   fetchMock.mockReset();
-  fetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '{"success":true}' });
-  process.env.EMAIL_SERVICE_URL = 'http://emailservice:8979';
-  process.env.TO_EMAILSERVICE_API_KEY = 'to-email-key';
+  fetchMock.mockResolvedValue({ ok: true, status: 201, text: async () => JSON.stringify(SIGNED_UP) });
+  process.env.COMMUNITIES_SERVICE_URL = 'http://communitiesservice:8982';
+  process.env.TO_COMMUNITIESSERVICE_API_KEY = 'to-communities-key';
 });
 
-it("sends the request to emailservice with this app's emailservice key and nothing of the visitor's", async () => {
+it("signs the group up with communitiesservice, with this app's key and nothing of the visitor's", async () => {
   const res = await call(BODY);
 
   expect(res._getStatusCode()).toBe(200);
   const [url, init] = fetchMock.mock.calls[0];
-  expect(url).toBe('http://emailservice:8979/api/email/community-request');
-  expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'X-API-KEY': 'to-email-key' });
+  expect(url).toBe('http://communitiesservice:8982/api/communities');
+  expect(init.method).toBe('POST');
+  expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'X-API-Key': 'to-communities-key' });
   expect(JSON.parse(init.body)).toEqual({
     groupName: 'Base OTC Traders',
     platform: 'telegram',
     groupLink: 'https://t.me/baseotc',
-    memberCount: '2,000',
+    memberEstimate: '2,000',
     trades: 'USDT for bank transfers',
-    contactEmail: 'admin@group.example',
+    adminEmail: 'admin@group.example',
     payoutTo: null,
   });
 });
 
-it('forwards only the fields the endpoint takes, so no recipient can be slipped in', async () => {
-  await call({ ...BODY, to: 'victim@elsewhere.example', bcc: ['x@y.example'] });
+it("answers the group's link, the message to pin, and whether the copy was emailed", async () => {
+  const res = await call(BODY);
+  expect(JSON.parse(res._getData())).toEqual(SIGNED_UP);
+});
+
+it('emails nobody itself: the only call is to communitiesservice', async () => {
+  process.env.EMAIL_SERVICE_URL = 'http://emailservice:8979';
+  process.env.TO_EMAILSERVICE_API_KEY = 'to-email-key';
+  await call(BODY);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock.mock.calls[0][0]).not.toContain('emailservice');
+});
+
+it('forwards only the fields the signup takes', async () => {
+  await call({ ...BODY, to: 'victim@elsewhere.example', slug: 'stabledrop' });
   const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
   expect(sent).not.toHaveProperty('to');
-  expect(sent).not.toHaveProperty('bcc');
+  expect(sent).not.toHaveProperty('slug');
   expect(sent).not.toHaveProperty('website');
 });
 
-it('answers a filled-in honeypot as if it were sent, and sends nothing', async () => {
+it('answers a filled-in honeypot as if it were done, and signs nothing up', async () => {
   const res = await call({ ...BODY, website: 'https://spam.example' });
   expect(res._getStatusCode()).toBe(200);
   expect(fetchMock).not.toHaveBeenCalled();
@@ -81,18 +103,21 @@ it('refuses anything but POST', async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("passes on emailservice's reason when it refuses the request", async () => {
-  fetchMock.mockResolvedValue({ ok: false, status: 400, text: async () => '{"error":"Validation Failed","message":"groupName is required"}' });
+it("passes on communitiesservice's reason when it refuses the signup", async () => {
+  fetchMock.mockResolvedValue({ ok: false, status: 400, text: async () => '{"message":"groupLink: an https:// web address is required"}' });
   const res = await call(BODY);
   expect(res._getStatusCode()).toBe(400);
-  expect(JSON.parse(res._getData()).error).toBe('groupName is required');
+  expect(JSON.parse(res._getData()).error).toBe('groupLink: an https:// web address is required');
 });
 
-it('says so when it cannot reach emailservice, or is not configured to', async () => {
+it('says so when it cannot reach communitiesservice, or is not configured to', async () => {
   fetchMock.mockRejectedValue(new Error('down'));
   expect((await call(BODY))._getStatusCode()).toBe(502);
 
-  delete process.env.TO_EMAILSERVICE_API_KEY;
+  fetchMock.mockResolvedValue({ ok: false, status: 500, text: async () => '' });
+  expect((await call(BODY))._getStatusCode()).toBe(502);
+
+  delete process.env.TO_COMMUNITIESSERVICE_API_KEY;
   expect((await call(BODY))._getStatusCode()).toBe(503);
 });
 

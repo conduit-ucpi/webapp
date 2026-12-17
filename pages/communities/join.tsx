@@ -3,8 +3,8 @@ import CommunityRequestForm from '@/components/communities/CommunityRequestForm'
 import { useCommunitiesJoinT } from '@/config/locales/pages/communitiesJoin';
 
 /**
- * /communities/join: where the /communities landing page's main button leads. A group admin tells
- * us about their group and we email them their group link.
+ * /communities/join: where the /communities landing page's main button leads. A group admin signs
+ * their group up and gets its link and a message to pin on the spot, with a copy by email.
  *
  * Not for search (noindex): /communities is the page that answers the search, and this one is
  * only its form.

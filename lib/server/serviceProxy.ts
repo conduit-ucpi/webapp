@@ -14,7 +14,7 @@ import { extractAuthToken, requireAuth, logApiFailure } from '@/utils/api-auth';
  *    wallet, funded by it) and you READ marketplace state from contractservice. The UI never
  *    reads the chain for marketplace data, and never asks chainservice for an offer book.
  */
-type Service = 'chain' | 'contract' | 'user' | 'ap2' | 'dispute';
+type Service = 'chain' | 'contract' | 'user' | 'ap2' | 'dispute' | 'communities';
 
 interface ProxyOptions {
   /** Which backend answers this — chainservice does things, contractservice serves reads. */
@@ -52,6 +52,9 @@ function baseUrlFor(service: Service): string | undefined {
     // routes, never directly, and the service itself insists on an admin identity.
     case 'dispute':
       return process.env.DISPUTE_SERVICE_URL;
+    // Stabledrop for Communities: group signups and each group's report.
+    case 'communities':
+      return process.env.COMMUNITIES_SERVICE_URL;
   }
 }
 

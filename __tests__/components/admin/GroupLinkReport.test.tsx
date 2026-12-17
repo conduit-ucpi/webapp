@@ -23,31 +23,32 @@ it('asks nothing until the admin asks for it', () => {
   expect(mockFetch).not.toHaveBeenCalled();
 });
 
-it('asks for the last twelve months and shows a row per group per month', async () => {
+it("asks communitiesservice's report and shows a row per group", async () => {
   answer([
-    { ref: 'group-a', month: '2026-12', payments: 3, funded: 2, fundedVolume: { USDC: 75500000 } },
-    { ref: 'group-b', month: '2026-11', payments: 1, funded: 1, fundedVolume: { WEIRD: 42 } },
+    {
+      slug: 'group-a', groupName: 'Group A', platform: 'telegram', groupLink: 'https://t.me/a',
+      signedUpAt: 1796083200, payments: 3, volume: { USDC: 75500000 }, latestPaymentAt: 1796169600,
+    },
+    {
+      slug: 'group-b', groupName: 'Group B', platform: 'discord', groupLink: 'https://discord.gg/b',
+      signedUpAt: 1796083200, payments: 0, volume: {}, latestPaymentAt: null,
+    },
   ]);
 
   open();
 
-  expect(await screen.findByText('group-a')).toBeInTheDocument();
-  expect(screen.getByText('2026-12')).toBeInTheDocument();
+  expect(await screen.findByText('Group A')).toBeInTheDocument();
+  expect(screen.getByText('group-a')).toBeInTheDocument();
   expect(screen.getByText('75.5 USDC')).toBeInTheDocument();
-  expect(screen.getByText('42 WEIRD (base units)')).toBeInTheDocument();
-
-  const [url, init] = mockFetch.mock.calls[0];
-  expect(url).toBe('/api/contracts/reporting/refs');
-  const body = JSON.parse(String(init?.body));
-  const year = 366 * 24 * 60 * 60;
-  expect(body.createdTimestampTo - body.createdTimestampFrom).toBeGreaterThanOrEqual(year - 2 * 24 * 60 * 60);
-  expect(body.createdTimestampTo - body.createdTimestampFrom).toBeLessThanOrEqual(year);
+  expect(screen.getByText('2026-12-02')).toBeInTheDocument();
+  expect(screen.getByText('Group B')).toBeInTheDocument();
+  expect(mockFetch.mock.calls[0][0]).toBe('/api/communities/report');
 });
 
-it('says so when no payment came through a group link', async () => {
+it('says so when no group has signed up', async () => {
   answer([]);
   open();
-  expect(await screen.findByText(/no payments through group links/i)).toBeInTheDocument();
+  expect(await screen.findByText(/no groups have signed up/i)).toBeInTheDocument();
 });
 
 it('says so when the report cannot be read', async () => {

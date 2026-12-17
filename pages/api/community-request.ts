@@ -1,20 +1,20 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { methodGuard } from '@/lib/server/serviceProxy';
 import { clientAddress, rateLimiter } from '@/lib/server/publicFormLimit';
-import { emailserviceTarget, sendToEmailservice } from '@/lib/server/emailserviceForm';
-import { buildCommunityPayload, validateCommunityRequest, type CommunityRequest } from '@/lib/communityRequest';
+import { communitiesTarget, signUpGroup } from '@/lib/server/communitiesservice';
+import { buildSignup, validateCommunityRequest, type CommunityRequest } from '@/lib/communityRequest';
 
 /**
- * A group admin's request for their group's link, from the /communities/join form, sent to our
- * inbox through emailservice.
+ * A group admin's signup, from the /communities/join form. communitiesservice gives the group its
+ * slug, stores it, emails the admin their own copy, and answers the link and the message to pin,
+ * which this passes straight back so the form can show them. Nobody else is told.
  *
- * ⚠️ PUBLIC: no sign-in. emailservice's /api/email/community-request has no recipient field and
- *    always delivers to our own inbox. This route adds what a public form needs: a rate limit per
- *    address, a honeypot, the form's own checks, and forwarding only the fields that endpoint
- *    takes. How it is sent: lib/server/emailserviceForm.ts.
+ * ⚠️ PUBLIC: no sign-in. This route adds what a public form needs: a rate limit per address, a
+ *    honeypot, the form's own checks, and forwarding only the fields the signup takes. How it is
+ *    sent: lib/server/communitiesservice.ts.
  */
 
-/** Up to 5 requests per address per hour. */
+/** Up to 5 signups per address per hour. */
 export const allow = rateLimiter(5, 60 * 60 * 1000);
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -22,19 +22,19 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!methodGuard(req, res, 'POST')) return;
 
-  const target = emailserviceTarget();
+  const target = communitiesTarget();
   if (!target) {
-    return res.status(503).json({ error: 'Requests cannot be sent from here right now. Email us instead.' });
+    return res.status(503).json({ error: 'Groups cannot be signed up from here right now. Try again later.' });
   }
 
   if (!allow(clientAddress(req))) {
-    return res.status(429).json({ error: 'Too many requests from here. Try again in an hour, or email us.' });
+    return res.status(429).json({ error: 'Too many signups from here. Try again in an hour.' });
   }
 
   const b = req.body ?? {};
-  // A person never sees the "website" field, so anything in it was typed by a bot. It is told the
-  // request went, so it has no reason to try again, and nothing is sent.
-  if (text(b.website).trim()) return res.status(200).json({ sent: true });
+  // A person never sees the "website" field, so anything in it was typed by a bot. It is answered
+  // as if it worked, so it has no reason to try again, and nothing is signed up.
+  if (text(b.website).trim()) return res.status(200).json({});
 
   const request: CommunityRequest = {
     groupName: text(b.groupName),
@@ -49,5 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'Give the group name, platform, a link to the group and your email address.' });
   }
 
-  await sendToEmailservice(res, target, '/api/email/community-request', buildCommunityPayload(request));
+  const result = await signUpGroup(target, buildSignup(request));
+  if (!result.ok) return res.status(result.status).json({ error: result.error });
+  return res.status(200).json(result.answer);
 }

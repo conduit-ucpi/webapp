@@ -21,7 +21,7 @@ import TryMenu from './TryMenu';
 import { LanguageSwitch, SpanishPrompt } from '@/components/i18n/LanguageSwitch';
 import { useDismiss } from './useDismiss';
 
-const SSR_DEFAULT_SITE_NAME = 'Stabledrop.me';
+const SSR_DEFAULT_SITE_NAME = 'Stabledrop';
 
 interface Props {
   /** Extra classes on the bar (sticky, translucent…): the page's call. */

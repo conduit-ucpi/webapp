@@ -3,18 +3,18 @@
  */
 export function getSiteNameFromDomain(): string {
   if (typeof window === 'undefined') {
-    return 'Stabledrop.me'; // Server-side default
+    return 'Stabledrop'; // Server-side default
   }
 
   const hostname = window.location.hostname.toLowerCase();
 
   // Map domains to site names
   if (hostname.includes('stabledrop.me')) {
-    return 'Stabledrop.me';
+    return 'Stabledrop';
   }
 
   if (hostname.includes('instantescrow')) {
-    return 'Stabledrop.me';
+    return 'Stabledrop';
   }
 
   if (hostname.includes('conduit-ucpi')) {
@@ -26,5 +26,5 @@ export function getSiteNameFromDomain(): string {
   }
 
   // Default fallback
-  return 'Stabledrop.me';
+  return 'Stabledrop';
 }

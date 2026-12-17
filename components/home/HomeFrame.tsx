@@ -29,7 +29,7 @@ export interface HomeBodyProps {
 /** The page for one homepage variant: the frame around the given body. */
 export function homePage(Body: ComponentType<HomeBodyProps>) {
   return function Home() {
-    const [siteName, setSiteName] = useState('Stabledrop.me');
+    const [siteName, setSiteName] = useState('Stabledrop');
     useEffect(() => setSiteName(getSiteNameFromDomain()), []);
     // English in the HTML the server writes; the visitor's language once the browser has it.
     const { seo } = homeWords(usePageLocale());

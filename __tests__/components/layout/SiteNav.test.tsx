@@ -14,7 +14,9 @@ jest.mock('@/components/auth/ConfigProvider', () => ({ useConfig: jest.fn() }));
 jest.mock('@/components/navigation/NavigationProvider', () => ({
   useNavigation: () => ({ canGoBack: false, goBack: jest.fn() }),
 }));
-jest.mock('@/components/theme/ThemeToggle', () => () => <button type="button">theme</button>);
+jest.mock('@/components/theme/ThemeToggle', () => function ThemeToggle() {
+  return <button type="button">theme</button>;
+});
 const mockPartner = jest.fn().mockReturnValue(null);
 jest.mock('@conduit-ucpi/whitelabel-sdk', () => ({
   // SiteNav's usePageT is built by createTranslator at import time; the real one falls back to
@@ -155,6 +157,16 @@ describe('SiteNav', () => {
       expect(links()).toHaveClass('max-xl:invisible');
       expect(menuButton()).toHaveClass('xl:hidden');
     });
+  });
+
+  it('names our own site "Stabledrop" in the wordmark before a brand resolves', () => {
+    render(<SiteNav />);
+    expect(screen.getByText('Stabledrop').closest('a')).toHaveAttribute('href', '/');
+    expect(screen.queryByText('Stabledrop.me')).toBeNull();
+  });
+
+  it('names our own brand record "Stabledrop" in the snapshot', () => {
+    expect(jest.requireActual('@/config/brands').BRANDS.stabledrop.name).toBe('Stabledrop');
   });
 
   it("on a partner's pages, drops our marketing menus and makes the dashboard home", () => {

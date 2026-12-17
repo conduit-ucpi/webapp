@@ -325,7 +325,7 @@
       "version": 1,
       "config": {
         "id": "stabledrop",
-        "name": "Stabledrop.me",
+        "name": "Stabledrop",
         "tagline": "Protected payments",
         "theme": {
           "primary": {

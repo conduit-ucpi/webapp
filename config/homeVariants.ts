@@ -4,7 +4,12 @@
  * and both variants redirect to it. What remains is the one question other code asks.
  */
 
-/** The homepage: the page that carries its own header and footer. */
+import { spanishAddressOf } from '@/lib/content/addresses';
+
+/**
+ * The homepage, at / or at its Spanish address /es (pages/es/index.tsx is the same page): the page
+ * that carries its own header and footer.
+ */
 export function isHomePath(pathname: string): boolean {
-  return pathname === '/';
+  return pathname === '/' || pathname === spanishAddressOf('/');
 }

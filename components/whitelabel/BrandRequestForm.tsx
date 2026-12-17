@@ -1,6 +1,7 @@
-import { useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import toast from 'react-hot-toast';
 import { apiFetch } from '@/lib/apiFetch';
+import { FormField as Field, formInputClass as input } from '@/components/forms/FormField';
 import {
   EMPTY_REQUEST,
   WHITE_LABEL_INBOX,
@@ -37,25 +38,6 @@ function readAttachment(file: File): Promise<RequestAttachment> {
 }
 
 type SendState = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; to: string } | { kind: 'failed'; message: string };
-
-const input =
-  'w-full rounded-md border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500';
-
-function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-semibold text-secondary-800 dark:text-secondary-200 mb-1">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>
-      ) : hint ? (
-        <p className="mt-1 text-xs text-secondary-500 dark:text-secondary-400">{hint}</p>
-      ) : null}
-    </div>
-  );
-}
 
 export default function BrandRequestForm({ example }: { example: string }) {
   const [req, setReq] = useState<WhiteLabelRequest>(EMPTY_REQUEST);

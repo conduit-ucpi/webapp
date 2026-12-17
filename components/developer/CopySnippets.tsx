@@ -4,8 +4,7 @@ import { usePageT } from '@/config/locales';
 
 /**
  * Copying a secret or a command, for the pages that hand a developer one: /api-keys and
- * /myAPIAccessCode, and for a group's link and pinned message on /communities/join. One
- * implementation, so they look and behave the same.
+ * /myAPIAccessCode. One implementation, so the two look and behave the same.
  */
 
 export function CopyButton({ text, label }: { text: string; label?: string }) {

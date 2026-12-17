@@ -1,7 +1,7 @@
 /**
  * The communities signup route: public, rate-limited, with a honeypot. It signs the group up with
- * communitiesservice, with this app's communitiesservice key and nothing of the visitor's, and
- * answers the group's link and the message to pin.
+ * communitiesservice, with this app's communitiesservice key and nothing of the visitor's. The link
+ * goes only to the admin's email, so nothing of it is answered here.
  */
 import { createMocks } from 'node-mocks-http';
 import handler, { allow } from '@/pages/api/community-request';
@@ -20,12 +20,7 @@ const BODY = {
   website: '',
 };
 
-const SIGNED_UP = {
-  slug: 'base-otc-traders',
-  link: 'https://stabledrop.me/create/?ref=base-otc-traders',
-  pinnedMessage: 'All deals in this group go through this link: https://stabledrop.me/create/?ref=base-otc-traders . Nobody here holds your money. Anyone asking you to send funds to a person or a bot is a scammer.',
-  emailed: true,
-};
+const SIGNED_UP = { emailed: true };
 
 let ip = 0;
 const call = async (body: unknown, method = 'POST') => {
@@ -65,9 +60,21 @@ it("signs the group up with communitiesservice, with this app's key and nothing 
   });
 });
 
-it("answers the group's link, the message to pin, and whether the copy was emailed", async () => {
+it('answers that the link was emailed, and nothing of the link, even if more came back', async () => {
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 201,
+    text: async () => '{"emailed":true,"slug":"base-otc-traders","link":"https://stabledrop.me/create/?ref=base-otc-traders"}',
+  });
   const res = await call(BODY);
-  expect(JSON.parse(res._getData())).toEqual(SIGNED_UP);
+  expect(JSON.parse(res._getData())).toEqual({ emailed: true });
+});
+
+it('says the link could not be emailed when communitiesservice says so', async () => {
+  fetchMock.mockResolvedValue({ ok: false, status: 502, text: async () => '{"message":"could not be emailed"}' });
+  const res = await call(BODY);
+  expect(res._getStatusCode()).toBe(502);
+  expect(JSON.parse(res._getData()).error).toMatch(/could not email/i);
 });
 
 it('emails nobody itself: the only call is to communitiesservice', async () => {

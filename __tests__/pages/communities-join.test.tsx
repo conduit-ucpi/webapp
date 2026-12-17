@@ -19,14 +19,9 @@ afterEach(() => {
 const fill = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('in English', () => {
-  const SIGNED_UP = {
-    slug: 'base-otc-traders',
-    link: 'https://stabledrop.me/create/?ref=base-otc-traders',
-    pinnedMessage: 'All deals in this group go through this link: https://stabledrop.me/create/?ref=base-otc-traders . Nobody here holds your money. Anyone asking you to send funds to a person or a bot is a scammer.',
-    emailed: true,
-  };
+  const SIGNED_UP = { emailed: true };
 
-  it("sends the group's details and shows its link and the message to pin, each with a copy button", async () => {
+  it("sends the group's details and says the link has been emailed, without showing it", async () => {
     apiFetch.mockResolvedValue({ ok: true, json: async () => SIGNED_UP });
     render(<JoinPage />);
     expect(screen.getByRole('heading', { level: 1, name: "Get your group's link" })).toBeInTheDocument();
@@ -37,40 +32,14 @@ describe('in English', () => {
     fill(/^Your email/, 'admin@group.example');
     fireEvent.click(screen.getByRole('button', { name: 'Send me my link' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Here is your group\'s link. We have emailed you a copy.'));
-    expect(screen.getByDisplayValue(SIGNED_UP.link)).toBeInTheDocument();
-    expect(screen.getByDisplayValue(SIGNED_UP.pinnedMessage)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy message' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(
+      "We have emailed your group's link and the message to pin to admin@group.example."
+    ));
+    expect(document.body.textContent).not.toMatch(/create\/\?ref=/);
+    expect(screen.queryByRole('button', { name: /copy/i })).toBeNull();
     const [path, init] = apiFetch.mock.calls[0];
     expect(path).toBe('/api/community-request');
     expect(JSON.parse(init.body)).toMatchObject({ groupName: 'Base OTC Traders', platform: 'telegram', groupLink: 'https://t.me/baseotc', contactEmail: 'admin@group.example', website: '' });
-  });
-
-  it('says so when the copy could not be emailed, and still shows the link', async () => {
-    apiFetch.mockResolvedValue({ ok: true, json: async () => ({ ...SIGNED_UP, emailed: false }) });
-    render(<JoinPage />);
-    fill(/^Group name/, 'Base OTC Traders');
-    fill(/^Platform/, 'telegram');
-    fill(/^Link to the group/, 't.me/baseotc');
-    fill(/^Your email/, 'admin@group.example');
-    fireEvent.click(screen.getByRole('button', { name: 'Send me my link' }));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('We could not email you a copy'));
-    expect(screen.getByDisplayValue(SIGNED_UP.link)).toBeInTheDocument();
-  });
-
-  it('copies the link when asked', async () => {
-    const writeText = jest.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    apiFetch.mockResolvedValue({ ok: true, json: async () => SIGNED_UP });
-    render(<JoinPage />);
-    fill(/^Group name/, 'Base OTC Traders');
-    fill(/^Platform/, 'telegram');
-    fill(/^Link to the group/, 't.me/baseotc');
-    fill(/^Your email/, 'admin@group.example');
-    fireEvent.click(screen.getByRole('button', { name: 'Send me my link' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Copy link' }));
-    expect(writeText).toHaveBeenCalledWith(SIGNED_UP.link);
   });
 
   it('never says the team will email a link', () => {

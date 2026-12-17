@@ -11,12 +11,6 @@ export interface CommunitiesTarget {
   key: string;
 }
 
-export interface SignupAnswer {
-  slug: string;
-  link: string;
-  pinnedMessage: string;
-  emailed: boolean;
-}
 
 /** Where communitiesservice is and the key for it, or null when this deployment cannot sign groups up. */
 export function communitiesTarget(): CommunitiesTarget | null {
@@ -26,14 +20,18 @@ export function communitiesTarget(): CommunitiesTarget | null {
 }
 
 /**
- * POSTs the signup. { ok: true, answer } when the group is signed up; { ok: false, status, error }
- * otherwise: 400 with communitiesservice's own reason, 502 for anything else.
+ * POSTs the signup. { ok: true } when the group is signed up and its link emailed to the admin;
+ * { ok: false, status, error } otherwise: 400 with communitiesservice's own reason, 502 for
+ * anything else (including an email that could not be sent, which communitiesservice undoes).
+ *
+ * ⚠️ NOTHING OF THE LINK COMES BACK. It goes only to the admin's email: reading that inbox is the
+ *    proof that they own the address their group's report is tied to.
  */
 export async function signUpGroup(
   target: CommunitiesTarget,
   signup: unknown
-): Promise<{ ok: true; answer: SignupAnswer } | { ok: false; status: 400 | 502; error: string }> {
-  const failed = 'Your group could not be signed up just now. Try again in a minute.';
+): Promise<{ ok: true } | { ok: false; status: 400 | 502; error: string }> {
+  const failed = 'We could not email your link just now, so nothing was kept. Try again in a minute.';
   try {
     const response = await fetch(`${target.base}/api/communities`, {
       method: 'POST',
@@ -47,12 +45,7 @@ export async function signUpGroup(
     } catch {
       body = {};
     }
-    if (response.ok && typeof body.link === 'string' && typeof body.pinnedMessage === 'string') {
-      return {
-        ok: true,
-        answer: { slug: String(body.slug), link: body.link, pinnedMessage: body.pinnedMessage, emailed: body.emailed === true },
-      };
-    }
+    if (response.ok) return { ok: true };
     if (response.status === 400 && typeof body.message === 'string') return { ok: false, status: 400, error: body.message };
     return { ok: false, status: 502, error: failed };
   } catch {

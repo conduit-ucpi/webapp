@@ -4,7 +4,8 @@ import { useCommunitiesJoinT } from '@/config/locales/pages/communitiesJoin';
 
 /**
  * /communities/join: where the /communities landing page's main button leads. A group admin signs
- * their group up and gets its link and a message to pin on the spot, with a copy by email.
+ * their group up and is emailed its link and a message to pin (only there: the inbox is the proof
+ * of the address).
  *
  * Not for search (noindex): /communities is the page that answers the search, and this one is
  * only its form.

@@ -6,8 +6,10 @@ import { buildSignup, validateCommunityRequest, type CommunityRequest } from '@/
 
 /**
  * A group admin's signup, from the /communities/join form. communitiesservice gives the group its
- * slug, stores it, emails the admin their own copy, and answers the link and the message to pin,
- * which this passes straight back so the form can show them. Nobody else is told.
+ * slug, stores it, and emails the link and the message to pin to the admin. Nobody else is told.
+ *
+ * ⚠️ THE LINK IS NEVER ANSWERED HERE. Only the admin's inbox gets it: that is the proof they own
+ *    the address their group's report is tied to.
  *
  * ⚠️ PUBLIC: no sign-in. This route adds what a public form needs: a rate limit per address, a
  *    honeypot, the form's own checks, and forwarding only the fields the signup takes. How it is
@@ -51,5 +53,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const result = await signUpGroup(target, buildSignup(request));
   if (!result.ok) return res.status(result.status).json({ error: result.error });
-  return res.status(200).json(result.answer);
+  return res.status(200).json({ emailed: true });
 }

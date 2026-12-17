@@ -38,6 +38,7 @@ import SendRequestScreen from '@/components/contracts/SendRequestScreen';
 import { useTokenBalance } from '@/hooks/useTokenBalance';
 import { getNetworkName } from '@/utils/networkUtils';
 import { useSimpleEthers } from '@/hooks/useSimpleEthers';
+import { useGroupRef } from '@/lib/groupRef';
 import { emailsEqual } from '@/utils/address';
 import { useT } from '../../i18n';
 import type { MessageKey } from '../../i18n';
@@ -86,6 +87,7 @@ export default function CreateContractWizard() {
   const shareable = useShareableUrl();
   // Recorded on the contract: the white-label partner it was created under.
   const brandId = usePartnerBrand()?.id;
+  const groupRef = useGroupRef();
 
   // Translated here rather than inside Wizard: Wizard is shared with callers
   // that pass their own already-worded steps, so it must not assume keys.
@@ -398,6 +400,8 @@ export default function CreateContractWizard() {
         delivery_dispute_window:
           deliveryMode && !isInstantPayment && deliveryTerms.state === 'read' ? deliveryTerms.minDisputeWindowSeconds : 0,
         ...(brandId ? { brand: brandId } : {}),
+        // The group link the seller came through: attribution only.
+        ...(groupRef ? { ref: groupRef } : {}),
         // A wallet goes checksummed; an email goes as typed (lower-cased), for contractservice to resolve.
         ...(form.arbiterAddress.trim()
           ? {

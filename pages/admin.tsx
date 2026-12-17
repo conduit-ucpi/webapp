@@ -9,6 +9,7 @@ import Input from '@/components/ui/Input';
 import ContractCard from '@/components/contracts/ContractCard';
 import PendingContractCard from '@/components/contracts/PendingContractCard';
 import AdminDatabaseList from '@/components/admin/AdminDatabaseList';
+import GroupLinkReport from '@/components/admin/GroupLinkReport';
 import DisputeQueue from '@/components/admin/DisputeQueue';
 import DisputeCasePanel from '@/components/admin/DisputeCasePanel';
 import { normalizeTimestamp } from '@/utils/validation';
@@ -196,6 +197,11 @@ export default function AdminPage() {
             onChanged={() => setDisputeRefreshKey((k) => k + 1)}
           />
         )}
+
+        {/* Stabledrop for Communities: payments per group link */}
+        <div className="mb-8">
+          <GroupLinkReport />
+        </div>
 
         {/* Contract List */}
         <div className="mb-8">

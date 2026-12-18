@@ -359,6 +359,9 @@ jobs:
         SANCTION_SERVICE_URL
         WHITELABEL_SERVICE_URL
         EMAIL_SERVICE_URL
+        # resultservice as the box reaches it, for looking a payment up before a Shopify order is
+        # created (lib/server/paymentLookup.ts). Unset: that route answers 503 and creates nothing.
+        REPORT_SERVICE_URL?
         RECORDINGS_S3_BUCKET
         RECORDINGS_S3_ENDPOINT
         RECORDINGS_S3_REGION

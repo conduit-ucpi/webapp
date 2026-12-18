@@ -2,12 +2,22 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { shopifyApi, ApiVersion } from '@shopify/shopify-api';
 import '@shopify/shopify-api/adapters/node';
 import { shopifyUser, signInToConnect } from '@/lib/server/shopifyOwner';
+import { ownOrigin } from '@/lib/server/ownOrigin';
 
-const shopify = shopifyApi({
+/**
+ * ⚠️ THE CALLBACK IS ON THIS API'S HOST, NOT THE SITE'S. Shopify sends the merchant back to
+ *    https://<hostName>/api/shopify/callback. That used to be built from NEXT_PUBLIC_APP_URL, the
+ *    static site, where the route does not exist (404), so no shop could be connected. The host
+ *    this request reached is where the API is; the configured address is the fallback for local
+ *    development, where one server is both.
+ */
+const shopifyFor = (req: NextApiRequest) => shopifyApi({
   apiKey: process.env.SHOPIFY_CLIENT_ID!,
   apiSecretKey: process.env.SHOPIFY_CLIENT_SECRET!,
   scopes: (process.env.SHOPIFY_SCOPES || 'write_orders,write_draft_orders').split(','),
-  hostName: process.env.NEXT_PUBLIC_APP_URL?.replace(/https?:\/\//, '') || 'localhost:3000',
+  ...(ownOrigin(req)
+    ? { hostName: ownOrigin(req)!.replace('https://', ''), hostScheme: 'https' as const }
+    : { hostName: process.env.NEXT_PUBLIC_APP_URL?.replace(/https?:\/\//, '') || 'localhost:3000' }),
   apiVersion: ApiVersion.October22,
   isEmbeddedApp: false,
   isCustomStoreApp: false,
@@ -42,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     // Generate auth URL using the new API
     console.log('Calling shopify.auth.begin...');
-    const authUrl = await shopify.auth.begin({
+    const authUrl = await shopifyFor(req).auth.begin({
       shop: shopDomain,
       callbackPath: '/api/shopify/callback',
       isOnline: false, // Offline access for persistent token

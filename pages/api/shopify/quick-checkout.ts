@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { ownOrigin } from '@/lib/server/ownOrigin';
 import { getMerchantSettings } from '@/lib/mongodb';
 import { clientAddress, rateLimiter } from '@/lib/server/publicFormLimit';
 import { sitePage } from '@/lib/server/shopifyOwner';
@@ -53,18 +54,6 @@ function requestedLines(query: NextApiRequest['query']): ShopifyLine[] | null {
   }
   const line = shopifyLine(one(query.variant_id), one(query.quantity) ?? '1');
   return line ? [line] : null;
-}
-
-/**
- * This API's own public address, for the webhook. Only over https: contractservice refuses any
- * other webhook address, which would fail the payment itself (local development has no webhook).
- * A caller who forges the host only misdirects their own webhook, and the order route checks
- * everything again whoever calls it.
- */
-function ownOrigin(req: NextApiRequest): string | null {
-  const host = one(req.headers['x-forwarded-host']) || req.headers.host;
-  const https = one(req.headers['x-forwarded-proto'])?.split(',')[0].trim() === 'https';
-  return https && host && /^[a-z0-9.-]+(:\d+)?$/i.test(host) ? `https://${host}` : null;
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

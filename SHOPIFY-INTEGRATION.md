@@ -27,21 +27,22 @@ Before merchants can use your integration, you need to configure the Shopify app
 
 3. **Configure App URLs:**
 
-   In the **App setup** section, configure these URLs:
+   In the Dev Dashboard (https://dev.shopify.com/dashboard/), open the app, create a new
+   version on its **Versions** page with these URLs, and release it.
 
-   **For Production (app.instantescrow.nz):**
+   The site and the API are on different hosts. The callback is an API route, so its address is
+   on the API's host: the app sends Shopify the host its own `/api/shopify/auth` was reached on.
+
+   **For Production (stabledrop.me, API on api.stabledrop.me):**
 
    - **App URL:**
      ```
-     https://app.instantescrow.nz/shopify
+     https://stabledrop.me/shopify
      ```
 
-   - **Allowed redirection URL(s):** Add ALL of these (one per line):
+   - **Allowed redirection URL(s):**
      ```
-     https://app.instantescrow.nz/api/shopify/callback
-     https://app.instantescrow.nz/shopify/merchant-settings
-     https://app.instantescrow.nz/shopify/install-button
-     https://app.instantescrow.nz/shopify
+     https://api.stabledrop.me/api/shopify/callback
      ```
 
    **For Test Environment (test.conduit-ucpi.com):**

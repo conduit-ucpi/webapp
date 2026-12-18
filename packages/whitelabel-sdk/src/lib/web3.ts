@@ -984,19 +984,6 @@ export class Web3Service {
    * @returns Transaction hash
    */
   /**
-   * Gas estimates worked out ahead of time, keyed by the exact transaction they belong to.
-   *
-   * Only ever read for an identical destination and calldata, so a stale entry cannot be
-   * applied to a different transaction. Cleared once used, because an estimate is only as
-   * good as the chain state it was taken against.
-   */
-  private prewarmedGas = new Map<string, bigint>();
-
-  private static gasKey(to: string, data: string): string {
-    return `${to.toLowerCase()}:${data.toLowerCase()}`;
-  }
-
-  /**
    * The wallet's native balance, or null if it could not be read.
    *
    * Null is deliberately not zero. Callers use this to decide whether a gas top-up can be
@@ -1029,46 +1016,10 @@ export class Web3Service {
   }
 
   /**
-   * Do the work that does not need the user, before the user asks for it.
-   *
-   * Sending a transaction begins with three things that have nothing to do with the user's
-   * decision: confirming the network, resolving their address, and asking the chain what the
-   * transaction will cost. They ran at the moment the button was pressed, so the user waited
-   * through all three before their wallet even opened.
-   *
-   * They can run earlier because the transaction is fully determined in advance - the escrow
-   * address is computed from the deal's terms rather than discovered by deploying something,
-   * so the destination and calldata are known as soon as the page has loaded.
-   *
-   * Best-effort by design: a failure here is not the user's problem, and the send path will
-   * simply do the work itself as before. Never throws.
-   */
-  /**
    * What a transaction needs in the wallet, buffered.
    *
-   * Extracted so the page-load prewarm and the send path cannot arrive at different numbers —
-   * a prewarm that under-estimates tops up too little and the user waits for a second top-up
-   * anyway, which is the whole cost this was meant to remove.
+   * One place, so everything that sizes a top-up arrives at the same number.
    */
-  /**
-   * The gas price to size a funding top-up against, or null if it cannot be determined.
-   *
-   * Null rather than a fallback: this is only used to decide whether to bring a top-up
-   * forward, and guessing high funds people who did not need it while guessing low leaves them
-   * waiting at the click anyway. The send path has its own, more careful, resolution.
-   */
-  private async gasPriceForFunding(): Promise<bigint | null> {
-    try {
-      if (!this.readProvider) return null;
-      const chainId = await this.readProvider.getNetwork().then((n) => n.chainId);
-      const isBaseNetwork = chainId === BigInt(8453) || chainId === BigInt(84532);
-      if (!isBaseNetwork) return this.getMaxGasPriceInWei();
-      return (await this.getReliableEIP1559FeeData()).maxFeePerGas;
-    } catch {
-      return null;
-    }
-  }
-
   private bufferedGasCost(
     gasEstimate: bigint,
     gasPrice: bigint,
@@ -1094,16 +1045,29 @@ export class Web3Service {
   /**
    * Top the wallet up, if it is short. Returns whether anything was sent.
    *
-   * ⚠️ SAFE TO CALL FROM THE PREWARM, AND ONLY IN THAT DIRECTION. Acting on "the balance is
-   *    short" is safe to get wrong: if it has since risen, we have sent a little ETH nobody
-   *    needed and the send path skips its own top-up. Acting on "the balance is fine" is NOT —
-   *    a balance can fall between a page loading and a button being pressed, and being wrong
-   *    optimistically means asking someone to sign a transaction that cannot pay for itself.
-   *
-   *    So the prewarm may fund, and may never authorise skipping. The send path always takes
-   *    its own reading.
+   * ⚠️ THE BALANCE IS READ HERE, AT THE MOMENT OF SENDING, EVERY TIME. Nothing asks for gas ahead
+   *    of the buyer pressing the button any more (the page-load "prewarm" was removed on
+   *    2026-12-18: it bought a second or two and cost a duplicate request whenever the buyer
+   *    pressed Pay before it had finished).
    */
-  private async topUpGasIfShort(
+  private topUpGasIfShort(
+    userAddress: string,
+    totalGasNeeded: bigint,
+    tx: { to: string; data: string; value?: string }
+  ): Promise<boolean> {
+    // ⚠️ ONE ASK AT A TIME. Two asks for one wallet in the same second reach the gas payer
+    //    together, it sends both with one nonce, and the second is refused (400, "nonce too
+    //    low"). On 2026-12-18 that stopped a payment whose wallet the first ask had funded. So
+    //    each ask waits for the one before it, however that ended, and THEN takes its own reading.
+    const run = this.gasAsk.then(() => this.topUpGasIfShortNow(userAddress, totalGasNeeded, tx));
+    this.gasAsk = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  /** The last ask for gas, settled or not; never rejects. See topUpGasIfShort. */
+  private gasAsk: Promise<void> = Promise.resolve();
+
+  private async topUpGasIfShortNow(
     userAddress: string,
     totalGasNeeded: bigint,
     tx: { to: string; data: string; value?: string }
@@ -1173,72 +1137,18 @@ export class Web3Service {
     const answer = await response.json().catch(() => ({}));
     console.log(`[${path.split('/').pop()}] answered ${response.status}`, answer);
     if (!response.ok || !answer.success) {
-      throw new Error(answer.message || answer.error || `Gas for this ${what} could not be arranged (${response.status}). Try again.`);
+      const couldNotBeArranged = `Gas for this ${what} could not be arranged (${response.status}). Try again.`;
+      // The gas payer's own failure is ours, not the buyer's: its sentence names our services and
+      // an HTTP error, which is nothing they can act on. Every other refusal is about their
+      // wallet, and chainservice's sentence says what to do.
+      const gasPayerFailed = answer.reason === Web3Service.GAS_PAYER_REFUSED;
+      throw new Error(gasPayerFailed ? couldNotBeArranged : answer.message || answer.error || couldNotBeArranged);
     }
     return answer.funded === true;
   }
 
-  async prewarmTransaction(txParams: { to: string; data: string; value?: string }): Promise<void> {
-    try {
-      if (!this.provider) return;
-      await this.verifyAndSwitchNetwork();
-      const userAddress = await this.getUserAddress();
-
-      const response = await fetch(this.config.rpcUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_estimateGas',
-          params: [{
-            from: userAddress,
-            to: txParams.to,
-            data: txParams.data,
-            value: txParams.value || '0x0'
-          }],
-          id: 1
-        })
-      });
-      if (!response.ok) return;
-
-      const body = await response.json();
-      // A revert is deliberately NOT surfaced here. This runs unprompted, long before the
-      // user has committed to anything, and the send path raises it properly with the revert
-      // reason attached. Failing a page load over it would be noise.
-      if (body.error || !body.result) return;
-
-      this.prewarmedGas.set(Web3Service.gasKey(txParams.to, txParams.data), BigInt(body.result));
-      console.log(`[Web3Service.prewarmTransaction] Estimated ahead of time: ${body.result}`);
-
-      // ⚠️ AND THEN ACT ON IT. This used to read the balance, log it, and throw the answer
-      //    away — so the page knew a top-up would be needed and made the user wait for it
-      //    anyway. Funding is an on-chain transaction that has to confirm BEFORE their wallet
-      //    is even asked to sign, which is the largest part of the gap between pressing the
-      //    button and anything appearing.
-      //
-      //    Safe in this direction only. Acting on "short" costs a little ETH if the balance has
-      //    since risen, and the send path skips its own top-up. Acting on "fine" would not be:
-      //    the balance can fall, and being wrong optimistically means asking someone to sign a
-      //    transaction that cannot pay for itself. So this may fund, and may never authorise
-      //    skipping — the send path always takes its own reading.
-      const gasPrice = await this.gasPriceForFunding();
-      if (gasPrice === null) return;
-
-      const { totalGasNeeded, gasPriceBuffer } = this.bufferedGasCost(BigInt(body.result), gasPrice, txParams.data);
-      // Never fund ahead what the send path would refuse over the cost cap: the throw lands in
-      // the catch below, and the send path raises it properly when the button is pressed.
-      if (!this.isInjectedWalletProvider()) {
-        this.assertWithinGasCostCap(BigInt(Math.round(Number(body.result) * gasPriceBuffer)), gasPrice);
-      }
-      const funded = await this.topUpGasIfShort(userAddress, totalGasNeeded, txParams);
-      if (funded) {
-        console.log('[Web3Service.prewarmTransaction] Topped the wallet up before it was needed');
-      }
-    } catch (error) {
-      console.debug('[Web3Service.prewarmTransaction] skipped:', error);
-    }
-  }
-
+  /** chainservice's reason when the gas payer itself failed to send, as opposed to a wallet we will not fund. */
+  private static readonly GAS_PAYER_REFUSED = 'GAS_PAYER_REFUSED';
   /**
    * Run a call from the user's own address WITHOUT sending it, and throw if the contract would
    * refuse it. For a signed action (lib/signedActions.ts): the person is asked to sign only what
@@ -1347,19 +1257,9 @@ export class Web3Service {
 
     // Step 1: Estimate gas using our RPC directly to avoid Web3Auth pre-validation issues
     let gasEstimate: bigint = BigInt(0);
-    const prewarmed = this.prewarmedGas.get(Web3Service.gasKey(txParams.to, txParams.data));
     if (txParams.gasLimit) {
       gasEstimate = txParams.gasLimit;
       console.log(`Using provided gas limit: ${gasEstimate.toString()} gas`);
-    } else if (prewarmed) {
-      // Estimated while the page was loading. The transaction was fully determined by then -
-      // destination, amount and calldata all known - so there was nothing left to discover
-      // at the moment the user pressed the button, and no reason to make them wait for it.
-      gasEstimate = prewarmed;
-      // Spend it once. An estimate is only as good as the chain state it was taken against,
-      // and a retry after a failure deserves a fresh look rather than the same stale number.
-      this.prewarmedGas.delete(Web3Service.gasKey(txParams.to, txParams.data));
-      console.log(`Using pre-warmed gas estimate: ${gasEstimate.toString()} gas`);
     } else {
       try {
         // Use our Base RPC directly instead of the provider to avoid Web3Auth's internal validation
@@ -1543,11 +1443,6 @@ export class Web3Service {
     // This was unconditional, which made every payment two sequential on-chain transactions:
     // chainservice sending ETH, confirming, and only then the user's own transfer. Paying
     // three times in a row bought three top-ups, even though the first left change behind.
-    //
-    // ⚠️ THE BALANCE IS READ HERE EVEN WHEN THE PREWARM ALREADY FUNDED. A balance can change
-    //    between a page loading and a button being pressed, and being wrong in the optimistic
-    //    direction means asking the user to sign a transaction that cannot pay for itself. The
-    //    prewarm may bring this work forward; it may never let us skip the check.
     //
     // ⚠️ THE COST CAP IS CHECKED BEFORE THE TOP-UP, NOT AFTER. It used to run just before the
     //    send, after chainservice had already moved ETH into the wallet, so a transaction we

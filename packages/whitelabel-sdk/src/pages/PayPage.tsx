@@ -194,7 +194,7 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
   // The partner this payment is made under, recorded on the contract. Not a term: it moves no address.
   const brandId = usePartnerBrand()?.id;
   const attribution = brandId ? { brand: brandId } : {};
-  const { getTokenBalance, transferToContract, prewarmTransferToContract, quoteSwap, swapForExactOutput } = useSimpleEthers();
+  const { getTokenBalance, transferToContract, quoteSwap, swapForExactOutput } = useSimpleEthers();
   const { showToast } = useToast();
 
   // A checkout's terms are the merchant's, a request's the seller's: either way not the payer's to edit.
@@ -778,21 +778,6 @@ export default function PayPage({ checkout, request }: { checkout?: PayCheckout;
       setBusy(null);
     }
   };
-
-  /*
-   * Get the gas and the estimate out of the way while the payer reads the review screen, so
-   * pressing the button goes straight to their wallet. Once per escrow and amount: an estimate
-   * costs RPC calls, and the public RPC refuses a page that makes them on every render.
-   */
-  const prewarmedFor = useRef<string | null>(null);
-  useEffect(() => {
-    if (!prepared || !transferOffered || ownRequest || !selectedToken?.address) return;
-    if (isLoadingBalance || balanceFloat < amountInTokens) return;
-    const key = `${selectedToken.address}:${prepared.escrow_address}:${baseUnits}`;
-    if (prewarmedFor.current === key) return;
-    prewarmedFor.current = key;
-    void prewarmTransferToContract(selectedToken.address, prepared.escrow_address, String(baseUnits));
-  }, [prepared, transferOffered, ownRequest, selectedToken?.address, isLoadingBalance, balanceFloat, amountInTokens, baseUnits, prewarmTransferToContract]);
 
   /**
    * The transfer routes' sweep: settle with no signature, around what the address holds. Run by

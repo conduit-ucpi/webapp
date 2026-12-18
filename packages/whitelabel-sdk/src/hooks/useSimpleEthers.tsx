@@ -226,7 +226,9 @@ export function useSimpleEthers() {
 
     /**
      * What converting to exactly `amountOut` would cost, in `tokenIn`'s base units. Read-only: no
-     * wallet access. Memoised for the same reason as prewarmTransferToContract.
+     * wallet access. Memoised because pages list it as an effect dependency: as a plain function it
+     * was a new identity on every render, the effect re-ran every render, and the public RPC began
+     * refusing the reads the page actually needs.
      */
     quoteSwap: useCallback(async (venue: SwapVenue, tokenIn: string, tokenOut: string, amountOut: bigint) => {
       if (!config) throw new Error('Config not available');
@@ -302,25 +304,6 @@ export function useSimpleEthers() {
     },
 
     // Direct ERC20 transfer to a contract address (no approve step needed)
-    /**
-     * Get the unavoidable preliminaries out of the way before the user asks to pay.
-     *
-     * Same transaction the button will send, estimated early. Safe to call speculatively and
-     * safe to call repeatedly: it never throws, and a wrong guess simply goes unused.
-     */
-    // ⚠️ MEMOISED BECAUSE PAGES LIST IT AS AN EFFECT DEPENDENCY. As a plain function it was a new
-    //    identity on every render, so the pay page's prewarm effect re-ran on every render — 20
-    //    estimates (about 100 RPC calls) in the first 40 seconds of one page, enough to get the
-    //    public Base RPC to start refusing the reads the page actually needs.
-    prewarmTransferToContract: useCallback(async (tokenAddress: string, contractAddress: string, amount: string) => {
-      const tokenInterface = new ethers.Interface([
-        'function transfer(address to, uint256 amount) external returns (bool)'
-      ]);
-      const data = tokenInterface.encodeFunctionData('transfer', [contractAddress, amount]);
-      const web3Service = await getWeb3Service();
-      await web3Service.prewarmTransaction({ to: tokenAddress, data, value: '0' });
-    }, [getWeb3Service]),
-
     transferToContract: async (
       tokenAddress: string,
       contractAddress: string,

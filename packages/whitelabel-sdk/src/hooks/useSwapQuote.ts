@@ -25,7 +25,7 @@ const IDLE: QuoteState = { answer: null, state: 'idle' };
  * One question of the quoter per amount, whichever way round it is asked.
  *
  * ⚠️ ASKED ONCE PER AMOUNT. A quote is an RPC call, and the public RPC refuses a page that makes
- *    them on every render (see prewarmTransferToContract). It is for display and for deciding
+ *    them on every render (see quoteSwap in useSimpleEthers). It is for display and for deciding
  *    whether the button is live; the conversion takes a fresh quote when the button is pressed.
  *
  * The quoter is held in a ref, not a dependency, for the reason useTokenBalance gives.

@@ -90,16 +90,4 @@ describe('the gas cost cap is checked before any sponsorship', () => {
 
     expect(topUp).toHaveBeenCalledTimes(1);
   });
-
-  it('never funds ahead, from the prewarm, a transaction the send would refuse', async () => {
-    const { svc, topUp } = service();
-    const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ result: '0x20a80' }) }); // 133,760
-    global.fetch = fetchMock as any;
-    jest.spyOn(svc as any, 'gasPriceForFunding').mockResolvedValue(PROD_FEES.maxFeePerGas);
-
-    await svc.prewarmTransaction({ to: ESCROW, data: vote, value: '0' });
-
-    expect(fetchMock).toHaveBeenCalled();
-    expect(topUp).not.toHaveBeenCalled();
-  });
 });

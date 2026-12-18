@@ -356,13 +356,15 @@ describe('/pay', () => {
     expect(await screen.findByRole('button', { name: /from this wallet/ })).toBeEnabled();
   });
 
-  it('warms the transfer up once while the payer reads the review screen', async () => {
+  it('asks for nothing ahead of the payer pressing the button: gas is arranged when they pay (18 Dec 2026)', async () => {
     mockCall.mockResolvedValueOnce(prepared());
     render(<PayPage />);
     fill();
 
-    await waitFor(() => expect(mockPrewarm).toHaveBeenCalledWith(USDC, ESCROW, '10000000'));
-    expect(mockPrewarm).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('button', { name: /from this wallet$/ })).toBeEnabled();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mockPrewarm).not.toHaveBeenCalled();
+    expect(mockTransfer).not.toHaveBeenCalled();
   });
 
   it('offers to add funds, not to pay, when the wallet is short — as /contract-pay does', async () => {

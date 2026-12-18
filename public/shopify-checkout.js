@@ -52,6 +52,44 @@
       width: 20px;
       height: 20px;
     }
+    .instant-usdc-notice {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2147483000;
+      box-sizing: border-box;
+      width: calc(100% - 32px);
+      max-width: 560px;
+      padding: 16px 44px 16px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1.4;
+      text-align: left;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+    .instant-usdc-notice--paid {
+      background: #e8f7ee;
+      border: 2px solid #1e8e4e;
+      color: #0f3d22;
+    }
+    .instant-usdc-notice--unconfirmed {
+      background: #fff4e5;
+      border: 2px solid #b26a00;
+      color: #4a2c00;
+    }
+    .instant-usdc-notice button {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
+    }
     .instant-usdc-badge {
       background: #f0f8ff;
       border: 1px solid #667eea;
@@ -143,11 +181,36 @@
       checkout = window.ConduitCheckout.forLinks({
         baseUrl: baseUrl,
         onSuccess: showPaid,
-        onError: function(message) { console.error('Stabledrop: ' + message); },
+        onError: showUnconfirmed,
         onCancel: function() {}
       });
     }
     return checkout;
+  }
+
+  // What the buyer is told, in plain sight at the top of the shop's page: one notice, the latest.
+  // Our own fixed words only, set as text; nothing from the payment record goes on the page.
+  //
+  // Until 18 Dec 2026 a confirmed payment only changed the small badge under the button, and one
+  // that could not be confirmed was a line in the browser console: a buyer who had paid came
+  // back to a page that said nothing at all.
+  function showNotice(kind, role, words) {
+    document.querySelectorAll('.instant-usdc-notice').forEach(function(old) { old.remove(); });
+    addStyles();
+
+    const notice = document.createElement('div');
+    notice.className = 'instant-usdc-notice instant-usdc-notice--' + kind;
+    notice.setAttribute('role', role);
+    notice.appendChild(document.createTextNode(words));
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '\u00D7';
+    close.addEventListener('click', function() { notice.remove(); });
+    notice.appendChild(close);
+
+    document.body.appendChild(notice);
   }
 
   // The payment is funded (the shared checkout looked it up). The order itself is recorded in
@@ -156,6 +219,15 @@
     document.querySelectorAll('.instant-usdc-badge').forEach(function(badge) {
       badge.textContent = 'Payment received';
     });
+    showNotice('paid', 'status', 'Payment received. Thank you.');
+  }
+
+  // The checkout ended without this page being able to confirm a payment: the lookup said it was
+  // not funded, or could not be read. The buyer may well have paid (our server records the order
+  // without this page), so the one thing they must not do is pay twice.
+  function showUnconfirmed(message) {
+    console.error('Stabledrop: ' + message);
+    showNotice('unconfirmed', 'alert', 'We could not confirm your payment on this page. If you completed it, do not pay again: contact the shop to check your order.');
   }
 
   // Open the checkout: a popup, or this tab if the popup is blocked. If the shared checkout is
@@ -209,7 +281,14 @@
 
   // Add button to product forms
   function addButtonToForms() {
-    const forms = document.querySelectorAll('form[action*="/cart/add"]');
+    // A theme can have a second /cart/add form with no button of its own: Shopify's own themes
+    // carry an "installment" form of hidden inputs beside the real one, and a button on each
+    // showed the buyer two. So only a form with an add-to-cart button gets ours, unless the
+    // page has no such form at all, when the first one does.
+    const ADD_TO_CART = '[type="submit"], [name="add"], .btn--add-to-cart, .product-form__submit';
+    const all = Array.prototype.slice.call(document.querySelectorAll('form[action*="/cart/add"]'));
+    const withButton = all.filter(function(form) { return form.querySelector(ADD_TO_CART); });
+    const forms = withButton.length ? withButton : all.slice(0, 1);
 
     forms.forEach(function(form) {
       // Skip if button already added
@@ -224,7 +303,7 @@
       });
 
       // Find the add to cart button and insert our button after it
-      const addToCartBtn = form.querySelector('[type="submit"], [name="add"], .btn--add-to-cart, .product-form__submit');
+      const addToCartBtn = form.querySelector(ADD_TO_CART);
       if (addToCartBtn) {
         addToCartBtn.parentElement.insertBefore(button, addToCartBtn.nextSibling);
         addToCartBtn.parentElement.insertBefore(badge, button.nextSibling);

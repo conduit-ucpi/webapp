@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRouter } from 'next/router';
+import { connectShopLink } from '@/lib/shopifyConnectLink';
 
 /**
  * Shown when a Shopify store hits quick-checkout before its wallet is configured.
@@ -32,7 +33,7 @@ export default function ShopifySetupRequired() {
             Store: <strong>{shop}</strong>
           </p>
           <a
-            href={`/api/shopify/auth?shop=${encodeURIComponent(shop)}`}
+            href={connectShopLink(shop)}
             style={{
               background: '#667eea',
               color: 'white',

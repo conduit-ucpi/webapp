@@ -1,4 +1,5 @@
 import { useSiteOrigin } from '@/lib/useApiOrigin';
+import { connectShopLink } from '@/lib/shopifyConnectLink';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
@@ -93,7 +94,7 @@ export default function InstallButton() {
     if (!shopDomain) { toast.error('Please enter your shop domain'); return; }
     let cleanedDomain = shopDomain.trim().replace(/^https?:\/\//i, '');
     const domain = cleanedDomain.includes('.') ? cleanedDomain : `${cleanedDomain}.myshopify.com`;
-    window.location.href = `/api/shopify/auth?shop=${encodeURIComponent(domain)}`;
+    window.location.href = connectShopLink(domain);
   };
 
   return (

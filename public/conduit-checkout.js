@@ -148,13 +148,74 @@
       const checkoutUrl = this.buildCheckoutUrl(params);
       console.log('Opening checkout:', checkoutUrl);
 
+      this.launch(checkoutUrl);
+    },
+
+    /**
+     * Send the buyer to a checkout address, in the configured mode.
+     * @param {string} url
+     * @param {boolean} [redirectIfBlocked] - popup mode only: go there in this tab if the popup is blocked
+     * @private
+     */
+    launch: function(url, redirectIfBlocked) {
       if (this.config.mode === 'redirect') {
-        window.location.href = checkoutUrl;
+        window.location.href = url;
       } else if (this.config.mode === 'popup') {
-        this.openPopup(checkoutUrl);
+        this.openPopup(url, redirectIfBlocked);
       } else {
         throw new Error('ConduitCheckout: Invalid mode. Use "popup" or "redirect"');
       }
+    },
+
+    /**
+     * A separate checkout for links our server has priced (see openLink). The Shopify button
+     * uses this.
+     *
+     * It has its own settings, popup and listener, so it can share a page with a merchant's own
+     * ConduitCheckout.init() without either changing the other. It has no seller address, so it
+     * cannot open() a payment whose amount the browser states.
+     *
+     * @param {Object} options - As init(), without sellerAddress. baseUrl is required.
+     * @returns {Object} A checkout with openLink() and close()
+     */
+    forLinks: function(options) {
+      if (!options || !options.baseUrl) {
+        throw new Error('ConduitCheckout: baseUrl is required');
+      }
+      const own = Object.create(ConduitCheckout);
+      own.config = Object.assign({}, DEFAULTS, options, { sellerAddress: null });
+      own.config.baseUrl = own.config.baseUrl.replace(/\/$/, '');
+      own.popup = null;
+      own.apiOrigin = null;
+      own.messageListener = null;
+      own.currentPayment = null;
+      return own;
+    },
+
+    /**
+     * Open a checkout link that our server priced, and report its outcome through the same
+     * callbacks as open().
+     *
+     * WHO CHECKS WHAT. With open(), this page states the amount and the seller, and the lookup
+     * is checked against both before onSuccess. A priced link states neither here: the server
+     * that made it set the amount, and acts only on a payment it has checked itself. So for a
+     * link the lookup confirms one thing before onSuccess, that the payment is funded.
+     *
+     * @param {string} url - A link on baseUrl's site
+     * @param {Object} [options]
+     * @param {string} [options.ifBlocked] - 'redirect': if the popup is blocked, go to the link in
+     *   this tab instead of asking the buyer to allow popups
+     */
+    openLink: function(url, options) {
+      if (!this.config.baseUrl) {
+        throw new Error('ConduitCheckout: Please call init() first');
+      }
+      if (new URL(url).origin !== new URL(this.config.baseUrl).origin) {
+        throw new Error('ConduitCheckout: the link is not on ' + this.config.baseUrl);
+      }
+
+      this.currentPayment = { pricedLink: true };
+      this.launch(url, !!options && options.ifBlocked === 'redirect');
     },
 
     /**
@@ -216,7 +277,7 @@
      * Open checkout in a popup window
      * @private
      */
-    openPopup: function(url) {
+    openPopup: function(url, redirectIfBlocked) {
       const width = 500;
       const height = 700;
       const left = (window.screen.width / 2) - (width / 2);
@@ -229,6 +290,10 @@
       );
 
       if (!this.popup) {
+        if (redirectIfBlocked) {
+          window.location.href = url;
+          return;
+        }
         alert('Please allow popups for this website to complete payment.');
         return;
       }
@@ -336,8 +401,11 @@
 
           console.log('✅ Escrow funded:', result.chainAddress, '(' + result.state + ')');
 
-          // 3. Security check: Seller address must match
-          if (result.sellerWalletId.toLowerCase() !== this.config.sellerAddress.toLowerCase()) {
+          // 3. Security check: Seller address must match.
+          // Not for a link our server priced (openLink): this page was never told the seller, and
+          // the server that made the link checks the payment itself before acting on it.
+          const pricedLink = !!this.currentPayment && this.currentPayment.pricedLink === true;
+          if (!pricedLink && result.sellerWalletId.toLowerCase() !== this.config.sellerAddress.toLowerCase()) {
             throw new Error('Security violation: Seller address mismatch');
           }
 
@@ -701,6 +769,10 @@
       this.cleanup();
     }
   };
+
+  // The settings as they are before any init(): what forLinks() starts from, whatever a
+  // merchant's own init() has since set on ConduitCheckout itself.
+  const DEFAULTS = Object.assign({}, ConduitCheckout.config);
 
   // Expose to window
   window.ConduitCheckout = ConduitCheckout;

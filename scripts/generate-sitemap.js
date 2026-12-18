@@ -40,6 +40,7 @@ const PRIVATE = new Set([
   '/projects', '/projects/create',
   '/a', '/b', // the homepage's variants (config/homeVariants.ts); their canonical is /
   '/shopify/embedded', '/shopify/install-button', '/shopify/merchant-settings', '/shopify/setup-required',
+  '/shopify/quick-checkout', // forwards the Shopify button to the API; nothing to read
 ]);
 
 // Anything not named here gets 0.6 / weekly.

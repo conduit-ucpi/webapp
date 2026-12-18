@@ -75,8 +75,8 @@ Make sure your webapp has these environment variables configured:
 
 ```bash
 # From your Shopify app settings
-SHOPIFY_CLIENT_ID=3d76e8d2767514c1a7775ff91432a995
-SHOPIFY_CLIENT_SECRET=ad56e2021d08a7ccf4091ac4f9f8eabb
+SHOPIFY_CLIENT_ID=<from the app's settings in Shopify Partners>
+SHOPIFY_CLIENT_SECRET=<from the app's settings in Shopify Partners; never written in a file in git>
 SHOPIFY_NAME=buyer-protected-usdc-checkout
 SHOPIFY_SCOPES=write_orders,write_draft_orders,write_products,read_customers
 
@@ -179,7 +179,7 @@ For direct integration into product templates:
 {% comment %} Add to sections/product-template.liquid {% endcomment %}
 {% if product.available %}
   <button
-    onclick="window.open('https://[your-webapp-domain]/shopify/quick-checkout?shop={{ shop.domain }}&product_id={{ product.id }}&variant_id={{ product.selected_or_first_available_variant.id }}&title={{ product.title | escape }}&price={{ product.price | money_without_currency }}&quantity=1', 'instantEscrow', 'width=500,height=700')"
+    onclick="window.open('https://[your-webapp-domain]/shopify/quick-checkout?shop={{ shop.domain }}&variant_id={{ product.selected_or_first_available_variant.id }}&quantity=1', 'instantEscrow', 'width=500,height=700')"
     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 24px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px;"
   >
     Buy with USDC - Instant Checkout

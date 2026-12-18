@@ -329,7 +329,7 @@ export default function InstallButton() {
 {`{% comment %} Add to product-template.liquid {% endcomment %}
 {% if product.available %}
   <button
-    onclick="window.open('${origin}/shopify/quick-checkout?shop={{ shop.domain }}&product_id={{ product.id }}&variant_id={{ product.selected_or_first_available_variant.id }}&title={{ product.title | escape }}&price={{ product.price | money_without_currency }}&quantity=1', 'instantEscrow', 'width=500,height=700')"
+    onclick="window.open('${origin}/shopify/quick-checkout?shop={{ shop.domain }}&variant_id={{ product.selected_or_first_available_variant.id }}&quantity=1', 'instantEscrow', 'width=500,height=700')"
     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 24px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px;"
   >
     Buy with USDC - Instant Checkout

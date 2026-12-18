@@ -90,9 +90,11 @@ https://app.conduit-ucpi.com/contract-create
 ```
 
 **Shopify-specific behavior:**
-- Triggers automatic order creation via `/api/shopify/create-order`
-- Order is created after successful blockchain payment
-- All parameters are included in the Shopify order creation request
+- A Shopify buyer does not arrive with a link like this written by the shop. The button opens `/shopify/quick-checkout?shop=…&variant_id=…&quantity=…` (or `&type=cart&items=variant:quantity,…`), our server reads the price from Shopify with the merchant's token, and redirects here with `amount` set to that price and `webhook_url` set to `/api/shopify/create-order` on our API
+- The Shopify order is created by `POST /api/shopify/create-order`, called by the funded webhook and by this page once paid. Whoever calls it, it looks the payment up, and creates the order only when the payment is funded, was paid to the shop's wallet, and is exactly Shopify's price for the lines. One order per payment
+- `price`, `title`, `product_id` and `order_id` in that request are ignored: the order's lines carry the variant and quantity, and Shopify fills in the rest
+- A buyer who edits `amount` here pays the shop that amount and gets no Shopify order
+- Shops that do not price in US dollars are refused. Discount codes, automatic discounts, selling plans, shipping and tax are not applied: the buyer pays the variant's price
 
 ### Custom Integration with Webhook
 

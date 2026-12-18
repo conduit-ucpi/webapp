@@ -1,5 +1,14 @@
 // Stabledrop USDC Checkout Button
 // Universal script for ANY Shopify store
+//
+// WHAT THIS SCRIPT SENDS: the shop, the variant the buyer picked and the quantity. Nothing else.
+// It does not read or send a price, a title, an image or the cart's contents: our server asks
+// Shopify for the price with the merchant's own token, and an order is only recorded for a
+// payment of exactly that. Until 18 Dec 2026 this script scraped the price off the page and put
+// it in the address, where a buyer could edit it.
+//
+// Keep this file plain ASCII (write any other character as a backslash-u escape), so it reads
+// the same whatever charset it is served or opened with.
 
 (function() {
   'use strict';
@@ -12,6 +21,7 @@
   }
   const baseUrl = new URL(scriptSrc).origin;
   const CHECKOUT_URL = baseUrl + '/shopify/quick-checkout';
+  const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>';
   const BUTTON_STYLES = `
     .instant-usdc-button {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -54,6 +64,19 @@
     }
   `;
 
+
+  // Which shop this is, as Shopify names it. Without it there is nothing to price against.
+  function shopDomain() {
+    return window.Shopify && typeof window.Shopify.shop === 'string' ? window.Shopify.shop : '';
+  }
+
+  // A payment here is a number of US dollars. Where the shop is showing another currency the
+  // button is not offered (the server refuses such a shop as well; this only spares the click).
+  function sellsInDollars() {
+    const currency = window.Shopify && window.Shopify.currency && window.Shopify.currency.active;
+    return !currency || currency === 'USD';
+  }
+
   // Add styles to page
   function addStyles() {
     if (document.getElementById('instant-usdc-styles')) return;
@@ -65,296 +88,139 @@
   }
 
   // Create the Buy with USDC button
-  function createButton() {
+  function createButton(label) {
     const button = document.createElement('button');
     button.className = 'instant-usdc-button';
     button.type = 'button';
-    button.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
-      </svg>
-      Buy with USDC - Instant Checkout
-    `;
+    button.innerHTML = ICON;
+    button.appendChild(document.createTextNode(label));
 
+    // No number of days here: how long a payment is protected is the merchant's setting.
     const badge = document.createElement('div');
     badge.className = 'instant-usdc-badge';
-    badge.innerHTML = '🔒 Protected for 14 days • No gas fees';
+    badge.textContent = '\uD83D\uDD12 Buyer protection \u2022 No gas fees';
 
     return { button, badge };
   }
 
-  // Get product data from the page
-  function getProductData() {
-    console.log('Stabledrop: Starting product data extraction...');
-
-    // Debug: Check what global objects are available
-    console.log('Stabledrop: Available globals:', {
-      hasShopifyAnalytics: !!window.ShopifyAnalytics,
-      hasShopifyMeta: !!(window.ShopifyAnalytics && window.ShopifyAnalytics.meta),
-      hasShopifyProduct: !!(window.ShopifyAnalytics && window.ShopifyAnalytics.meta && window.ShopifyAnalytics.meta.product),
-      hasWindowMeta: !!window.meta,
-      hasShopify: !!window.Shopify
-    });
-
-    // Try to get Shopify's product data from various sources
-    if (window.ShopifyAnalytics && window.ShopifyAnalytics.meta && window.ShopifyAnalytics.meta.product) {
-      const product = window.ShopifyAnalytics.meta.product;
-      console.log('Stabledrop: Found ShopifyAnalytics product:', product);
-      return {
-        id: product.id,
-        title: product.title || product.name,
-        price: product.price ? (product.price / 100).toFixed(2) : '',
-        image: product.image,
-        variant_id: product.variants?.[0]?.id,
-        variants: product.variants || []
-      };
-    }
-
-    // Try window.meta if available (some themes)
-    if (window.meta && window.meta.product) {
-      const product = window.meta.product;
-      console.log('Stabledrop: Found window.meta product:', product);
-      return {
-        id: product.id,
-        title: product.title,
-        price: product.price ? (product.price / 100).toFixed(2) : '',
-        image: product.featured_image,
-        variant_id: product.variants?.[0]?.id,
-        variants: product.variants || []
-      };
-    }
-
-    // Check for JSON-LD structured data
-    const jsonLdScripts = document.querySelectorAll('script[type="application/ld+json"]');
-    for (const script of jsonLdScripts) {
-      try {
-        const data = JSON.parse(script.textContent);
-        if (data['@type'] === 'Product') {
-          console.log('Stabledrop: Found JSON-LD product data:', data);
-          return {
-            id: data.productID || data.sku || '',
-            title: data.name || '',
-            price: data.offers?.price || data.offers?.[0]?.price || '',
-            image: data.image?.[0] || data.image || '',
-            variant_id: '',
-            variants: []
-          };
-        }
-      } catch (e) {
-        // Skip invalid JSON
-      }
-    }
-
-    console.log('Stabledrop: No structured data found, trying DOM extraction...');
-
-    // Try to get from meta tags
-    const productId = document.querySelector('meta[property="product:id"]')?.content ||
-                      document.querySelector('meta[property="og:product:id"]')?.content;
-
-    const productTitle = document.querySelector('meta[property="og:title"]')?.content ||
-                        document.querySelector('meta[name="og:title"]')?.content ||
-                        document.querySelector('meta[property="twitter:title"]')?.content;
-
-    const productPrice = document.querySelector('meta[property="product:price:amount"]')?.content ||
-                        document.querySelector('meta[property="og:price:amount"]')?.content ||
-                        document.querySelector('meta[name="product:price:amount"]')?.content;
-
-    const productImage = document.querySelector('meta[property="og:image"]')?.content ||
-                        document.querySelector('meta[property="og:image:secure_url"]')?.content;
-
-    console.log('Stabledrop: Meta tag extraction results:', {
-      productId,
-      productTitle,
-      productPrice,
-      productImage
-    });
-
-    // Try to get selected variant
-    const variantSelect = document.querySelector('[name="id"]');
-    const selectedVariant = variantSelect ? variantSelect.value : null;
-
-    // Advanced title extraction from DOM
-    let finalTitle = productTitle;
-    if (!finalTitle) {
-      const titleSelectors = [
-        'h1[class*="product"]',
-        'h1.product-title',
-        'h1.product__title',
-        '[data-product-title]',
-        '.product-single__title',
-        '.product__title',
-        '.product-title',
-        '[class*="product-title"]',
-        '[class*="product__title"]',
-        'h1',
-        '.page-title'
-      ];
-
-      for (const selector of titleSelectors) {
-        const element = document.querySelector(selector);
-        if (element && element.textContent?.trim()) {
-          finalTitle = element.textContent.trim()
-            .replace(/\s+/g, ' ') // Replace multiple whitespace with single space
-            .replace(/(.+?)\1+/g, '$1') // Remove duplicates like "Title Title"
-            .trim();
-          console.log(`Stabledrop: Found title using selector "${selector}":`, finalTitle);
-          break;
-        }
-      }
-
-      // Fallback to document title
-      if (!finalTitle) {
-        finalTitle = document.title.split(' – ')[0].split(' | ')[0].split(' - ')[0].trim();
-        console.log('Stabledrop: Using document title as fallback:', finalTitle);
-      }
-    }
-
-    // Advanced price extraction from DOM
-    let finalPrice = productPrice;
-    if (!finalPrice) {
-      const priceSelectors = [
-        '[data-product-price]',
-        '[data-price]',
-        '.price__regular .price-item--regular',
-        '.product__price .price-item--regular',
-        '.product__price',
-        '.price-item--regular',
-        '.price',
-        '.price--regular',
-        '.current-price',
-        '.product-price',
-        '.price-current',
-        '[class*="price"]:not([class*="compare"]):not([class*="compare-at"])',
-        'span.money',
-        '.money'
-      ];
-
-      for (const selector of priceSelectors) {
-        const element = document.querySelector(selector);
-        if (element) {
-          const priceText = element.textContent || element.getAttribute('data-price') || element.getAttribute('data-product-price');
-          const match = priceText?.match(/[\d,]+\.?\d*/);
-          if (match) {
-            finalPrice = match[0].replace(/,/g, '');
-            console.log(`Stabledrop: Found price using selector "${selector}":`, finalPrice);
-            break;
-          }
-        }
-      }
-    }
-
-    const result = {
-      id: productId || '',
-      title: finalTitle || 'Product',
-      price: finalPrice || '',
-      image: productImage || '',
-      variant_id: selectedVariant || '',
-      variants: []
-    };
-
-    console.log('Stabledrop: Final extracted product data:', result);
-    return result;
+  // The variant the buyer has picked in this form. Themes differ: a hidden input, a select, or
+  // one radio per variant, where the FIRST [name="id"] is just the first variant, not the choice.
+  function selectedVariant(form) {
+    const scope = form || document;
+    const checked = scope.querySelector('input[type="radio"][name="id"]:checked');
+    if (checked && checked.value) return checked.value;
+    const field = scope.querySelector('select[name="id"], input[name="id"]:not([type="radio"])');
+    if (field && field.value) return field.value;
+    const fromUrl = new URLSearchParams(window.location.search).get('variant');
+    return fromUrl || '';
   }
 
-  // Handle button click
-  function handleCheckout() {
-    const product = getProductData();
-    console.log('Stabledrop: Product data detected:', product);
-    const shop = window.Shopify ? window.Shopify.shop : window.location.hostname;
+  function selectedQuantity(form) {
+    const input = (form || document).querySelector('[name="quantity"]');
+    const quantity = input ? parseInt(input.value, 10) : 1;
+    return quantity >= 1 ? quantity : 1;
+  }
 
-    // Get selected variant
-    const variantSelect = document.querySelector('[name="id"]');
-    const variantId = variantSelect ? variantSelect.value : product.variants[0]?.id;
+  // The checkout itself is conduit-checkout.js, the same script a merchant with their own site
+  // uses: its popup, its listening for the payment page, its lookup of the payment. This file
+  // only knows Shopify: which shop, which variant, how many. It is loaded from the same place
+  // as this script unless the page already has it.
+  function loadSharedCheckout() {
+    if (window.ConduitCheckout || document.getElementById('stabledrop-checkout-sdk')) return;
+    const sdk = document.createElement('script');
+    sdk.id = 'stabledrop-checkout-sdk';
+    sdk.src = baseUrl + '/conduit-checkout.js';
+    sdk.async = true;
+    document.head.appendChild(sdk);
+  }
 
-    // Get quantity
-    const quantityInput = document.querySelector('[name="quantity"]');
-    const quantity = quantityInput ? quantityInput.value : 1;
-
-    // If we don't have title or price, try to extract from the page
-    let finalTitle = product.title;
-    let finalPrice = product.price;
-
-    if (!finalTitle) {
-      // Try multiple selectors for product title
-      finalTitle = document.querySelector('h1.product__title')?.textContent?.trim() ||
-                   document.querySelector('.product-title')?.textContent?.trim() ||
-                   document.querySelector('[class*="product__title"]')?.textContent?.trim() ||
-                   document.querySelector('h1')?.textContent?.trim() ||
-                   document.title.split(' – ')[0] || // Often title is "Product Name – Store Name"
-                   'Product';
+  // A checkout of our own for priced links, so a merchant's own ConduitCheckout.init() on the
+  // same page is left alone. Null until the shared script has loaded, or if the page has a copy
+  // from before it could open priced links.
+  let checkout = null;
+  function sharedCheckout() {
+    if (!checkout && window.ConduitCheckout && typeof window.ConduitCheckout.forLinks === 'function') {
+      checkout = window.ConduitCheckout.forLinks({
+        baseUrl: baseUrl,
+        onSuccess: showPaid,
+        onError: function(message) { console.error('Stabledrop: ' + message); },
+        onCancel: function() {}
+      });
     }
+    return checkout;
+  }
 
-    if (!finalPrice) {
-      // Try multiple selectors for price
-      const priceSelectors = [
-        '.price__regular .price-item--regular',
-        '.product__price',
-        '.price-item--regular',
-        '[class*="price"]:not([class*="compare"])',
-        '[data-product-price]',
-        'span.money'
-      ];
-
-      for (const selector of priceSelectors) {
-        const element = document.querySelector(selector);
-        if (element) {
-          const text = element.textContent || element.getAttribute('data-price');
-          const match = text?.match(/[\d,]+\.?\d*/);
-          if (match) {
-            finalPrice = match[0].replace(',', '');
-            break;
-          }
-        }
-      }
-    }
-
-    // Build checkout URL
-    const params = new URLSearchParams({
-      shop: shop,
-      product_id: product.id || '',
-      variant_id: variantId || '',
-      quantity: quantity,
-      title: finalTitle || 'Product',
-      price: finalPrice || '0',
-      image: product.image || '',
-      return_url: window.location.href
+  // The payment is funded (the shared checkout looked it up). The order itself is recorded in
+  // the shop by our server, not from here.
+  function showPaid() {
+    document.querySelectorAll('.instant-usdc-badge').forEach(function(badge) {
+      badge.textContent = 'Payment received';
     });
+  }
 
-    console.log('Stabledrop: Final checkout params:', {
-      title: finalTitle,
-      price: finalPrice,
-      variant_id: variantId
-    });
-
-    // Open checkout in new window or redirect
-    const checkoutWindow = window.open(
-      `${CHECKOUT_URL}?${params.toString()}`,
-      'instantEscrowCheckout',
-      'width=500,height=700,top=100,left=100'
-    );
-
-    // If popup blocked, redirect instead
-    if (!checkoutWindow || checkoutWindow.closed || typeof checkoutWindow.closed === 'undefined') {
-      window.location.href = `${CHECKOUT_URL}?${params.toString()}`;
+  // Open the checkout: a popup, or this tab if the popup is blocked. If the shared checkout is
+  // not there (still loading, or blocked), go to the link in this tab: the payment page and our
+  // server do not depend on anything this page does afterwards.
+  function openCheckout(params) {
+    const url = CHECKOUT_URL + '?' + new URLSearchParams(params).toString();
+    const shared = sharedCheckout();
+    if (shared) {
+      shared.openLink(url, { ifBlocked: 'redirect' });
+    } else {
+      window.location.href = url;
     }
+  }
+
+  // Handle button click. `form` is the product form the button sits in; a merchant's own button
+  // (Stabledrop.checkout()) has none, and the page's first product form is used.
+  function handleCheckout(form) {
+    const productForm = form instanceof Element ? form : document.querySelector('form[action*="/cart/add"]');
+    const shop = shopDomain();
+    const variantId = selectedVariant(productForm);
+
+    if (!shop || !/^[0-9]+$/.test(variantId)) {
+      console.error('Stabledrop: could not tell which ' + (shop ? 'variant was picked' : 'shop this is') + ', so no checkout was opened.');
+      return;
+    }
+
+    openCheckout({ shop: shop, variant_id: variantId, quantity: String(selectedQuantity(productForm)) });
+  }
+
+  // Cart checkout: each line as variant:quantity. The cart itself (notes, properties, prices)
+  // stays in the shop.
+  function handleCartCheckout() {
+    const shop = shopDomain();
+    fetch('/cart.js')
+      .then(function(response) {
+        if (!response.ok) throw new Error('cart answered ' + response.status);
+        return response.json();
+      })
+      .then(function(cart) {
+        const items = (cart.items || [])
+          .map(function(item) { return item.variant_id + ':' + item.quantity; })
+          .join(',');
+        if (!items) throw new Error('the cart is empty');
+        openCheckout({ shop: shop, type: 'cart', items: items });
+      })
+      .catch(function(error) {
+        console.error('Stabledrop: the cart could not be read, so no checkout was opened.', error && error.message);
+      });
   }
 
   // Add button to product forms
   function addButtonToForms() {
-    // Find all product forms
     const forms = document.querySelectorAll('form[action*="/cart/add"]');
 
-    forms.forEach(form => {
+    forms.forEach(function(form) {
       // Skip if button already added
       if (form.querySelector('.instant-usdc-button')) return;
 
-      const { button, badge } = createButton();
+      const { button, badge } = createButton('Buy with USDC - Instant Checkout');
 
-      // Add click handler
       button.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        handleCheckout();
+        handleCheckout(form);
       });
 
       // Find the add to cart button and insert our button after it
@@ -378,46 +244,39 @@
     const checkoutButton = document.querySelector('[name="checkout"], .cart__checkout-button');
     if (!checkoutButton || document.querySelector('.instant-usdc-button')) return;
 
-    const { button, badge } = createButton();
-    button.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
-      </svg>
-      Express Checkout with USDC
-    `;
+    const { button, badge } = createButton('Express Checkout with USDC');
 
     button.addEventListener('click', function(e) {
       e.preventDefault();
-
-      // Get cart data
-      fetch('/cart.js')
-        .then(r => r.json())
-        .then(cart => {
-          const params = new URLSearchParams({
-            shop: window.Shopify.shop,
-            cart: JSON.stringify(cart),
-            type: 'cart',
-            return_url: window.location.href
-          });
-
-          window.location.href = `${CHECKOUT_URL}?${params.toString()}`;
-        });
+      handleCartCheckout();
     });
 
     checkoutButton.parentElement.insertBefore(button, checkoutButton);
     checkoutButton.parentElement.insertBefore(badge, button.nextSibling);
   }
 
-  // Initialize
-  function init() {
+  function addButtons() {
+    if (!shopDomain() || !sellsInDollars()) return;
+    loadSharedCheckout();
     addStyles();
     addButtonToForms();
     addButtonToCart();
+  }
 
-    // Watch for dynamic content changes (for SPAs)
-    const observer = new MutationObserver(() => {
-      addButtonToForms();
-      addButtonToCart();
+  // Watch for dynamic content changes (for SPAs). One observer, and one pass after the page has
+  // gone quiet: a busy theme changes the DOM hundreds of times a second.
+  let observer = null;
+  let pending = null;
+  function init() {
+    addButtons();
+    if (observer) return;
+
+    observer = new MutationObserver(function() {
+      if (pending) return;
+      pending = setTimeout(function() {
+        pending = null;
+        addButtons();
+      }, 200);
     });
 
     observer.observe(document.body, {
@@ -436,7 +295,7 @@
   // Expose API for merchants. InstantEscrow is the old name, kept so installs that
   // already call InstantEscrow.checkout() keep working; new installs use Stabledrop.
   window.Stabledrop = {
-    checkout: handleCheckout,
+    checkout: function() { handleCheckout(); },
     refresh: init
   };
   window.InstantEscrow = window.Stabledrop;

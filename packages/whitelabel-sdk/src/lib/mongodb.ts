@@ -87,6 +87,49 @@ export async function saveMerchantSettings(settings: MerchantSettings): Promise<
   }
 }
 
+/**
+ * One Shopify order per payment. Taken (true) by the first caller for a payment and by nobody
+ * after: the record's id IS the payment's id, so the database's own unique _id is what refuses a
+ * second order, not a read-then-write here that two webhook attempts could both pass.
+ */
+interface ShopifyOrderClaim {
+  _id: string;
+  shop: string;
+  /** Unix seconds. */
+  claimedAt: number;
+}
+
+export async function claimShopifyOrder(contractId: string, shop: string): Promise<boolean> {
+  const database = await getDatabase();
+
+  if (database) {
+    try {
+      await database
+        .collection<ShopifyOrderClaim>('shopify_orders')
+        .insertOne({ _id: contractId, shop, claimedAt: Math.floor(Date.now() / 1000) });
+      return true;
+    } catch (error) {
+      if ((error as { code?: number })?.code === 11000) return false;
+      throw error;
+    }
+  }
+  // In-memory fallback
+  if (inMemoryStore.has(`shopify-order:${contractId}`)) return false;
+  inMemoryStore.set(`shopify-order:${contractId}`, shop);
+  return true;
+}
+
+/** Gives a claim back when Shopify refused the order, so a later attempt can make it. */
+export async function releaseShopifyOrder(contractId: string): Promise<void> {
+  const database = await getDatabase();
+
+  if (database) {
+    await database.collection<ShopifyOrderClaim>('shopify_orders').deleteOne({ _id: contractId });
+  } else {
+    inMemoryStore.delete(`shopify-order:${contractId}`);
+  }
+}
+
 export async function deleteMerchantSettings(shop: string): Promise<void> {
   const database = await getDatabase();
 

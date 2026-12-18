@@ -1,130 +1,114 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { getMerchantSettings } from '@/lib/mongodb';
+import { claimShopifyOrder, getMerchantSettings, releaseShopifyOrder } from '@/lib/mongodb';
+import { clientAddress, rateLimiter } from '@/lib/server/publicFormLimit';
+import { isContractId, isFunded, lookupPayment, paidCents, PaymentLookupUnavailable } from '@/lib/server/paymentLookup';
+import { createPaidOrder, isShopDomain, parseLines, priceLines, shopifyLine, ShopifyLine, ShopifyRefusal } from '@/lib/server/shopifyAdmin';
 
-interface CreateOrderRequest {
-  shop: string;
-  orderId: string;
-  contractId: string;
-  productId?: string;
-  variantId?: string;
-  title: string;
-  price: string;
-  quantity: number;
-  buyerEmail?: string;
-  transactionHash?: string;
-}
+/**
+ * Records a paid order at a Shopify shop, for a payment our records show.
+ *
+ * ⚠️ THE CALLER IS BELIEVED ABOUT NOTHING. Until 2026-12-18 this route took the shop, price and
+ *    "contract id" from whoever called it and created an order marked paid with the merchant's
+ *    token: no session, no check. Now a call only says WHERE TO LOOK:
+ *
+ *      1. the payment is looked up by its id at resultservice (lib/server/paymentLookup.ts);
+ *      2. it must be funded, and paid to this shop's payout wallet;
+ *      3. the lines are priced at Shopify now, and the paid amount must be exactly that;
+ *      4. one order per payment, ever (claimShopifyOrder: a unique record, taken before the order
+ *         is created and given back if Shopify refuses it).
+ *
+ *    The order's lines carry only variant and quantity, so its titles and prices are Shopify's.
+ *
+ * Two callers, one rule:
+ *  - contractservice's `payment_funded` webhook, which /api/shopify/quick-checkout put on the
+ *    payment: the id is `record_id`, and the shop and lines are in this address's query. It is
+ *    sent when the payment is funded whether or not the buyer's page is still open, and tried
+ *    again on any answer that is not 2xx.
+ *  - the payment page once paid (ContractCreatePage): `shop`, `contractId`, `variantId`,
+ *    `quantity` in the body. Its `price`, `title`, `productId` and `orderId` are ignored.
+ *
+ * No session is asked for, because neither caller could give a useful one (the webhook has none,
+ * and a buyer's proves nothing about the shop). What stands in for it is the payment itself.
+ */
+const allow = rateLimiter(30, 60_000);
+
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,255}$/;
+const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+  if (!allow(clientAddress(req))) {
+    return res.status(429).json({ error: 'Too many requests' });
+  }
+
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const shop = one(req.query.shop) ?? body.shop;
+  const contractId = body.contractId ?? body.record_id;
+  const items = one(req.query.items);
+  const lines: ShopifyLine[] | null = items
+    ? parseLines(items)
+    : [shopifyLine(body.variantId, body.quantity)].filter((line): line is ShopifyLine => line !== null);
+
+  if (!isShopDomain(shop) || !isContractId(contractId) || !lines || lines.length === 0) {
+    return res.status(400).json({ error: 'A shop, a payment id and the lines bought are required' });
+  }
+
+  const merchantSettings = await getMerchantSettings(shop);
+  if (!merchantSettings || !merchantSettings.accessToken || !merchantSettings.walletAddress) {
+    return res.status(400).json({ error: 'Merchant not configured' });
+  }
+
+  let totalCents: number;
+  try {
+    const payment = await lookupPayment(contractId);
+    if (!payment || !isFunded(payment)) {
+      return res.status(409).json({ error: 'No funded payment with that id is on record yet' });
+    }
+    if (String(payment.sellerWalletId).toLowerCase() !== merchantSettings.walletAddress.toLowerCase()) {
+      console.warn(`Shopify order refused: payment ${contractId} was not paid to ${shop}`);
+      return res.status(403).json({ error: 'That payment was not made to this shop' });
+    }
+    totalCents = await priceLines(shop, merchantSettings.accessToken, lines);
+    if (paidCents(payment) !== totalCents) {
+      console.warn(`Shopify order refused: payment ${contractId} is not the price of the lines at ${shop}`);
+      return res.status(409).json({ error: 'The amount paid is not the price of this order' });
+    }
+  } catch (error) {
+    if (error instanceof ShopifyRefusal) return res.status(422).json({ error: error.message });
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`Shopify order for ${shop}, payment ${contractId}: could not be checked:`, message);
+    return res.status(error instanceof PaymentLookupUnavailable ? 503 : 502).json({ error: 'The payment could not be checked. Try again.' });
+  }
+
+  if (!(await claimShopifyOrder(contractId, shop))) {
+    return res.status(200).json({ success: true, paymentProcessed: true, shopifyOrderCreated: false, alreadyCreated: true });
   }
 
   try {
-    const {
-      shop,
-      orderId,
+    const order = await createPaidOrder(shop, merchantSettings.accessToken, {
+      lines,
+      totalCents,
       contractId,
-      productId,
-      variantId,
-      title,
-      price,
-      quantity,
-      buyerEmail,
-      transactionHash
-    } = req.body as CreateOrderRequest;
-
-    // Get merchant settings including access token
-    const merchantSettings = await getMerchantSettings(shop);
-
-    if (!merchantSettings || !merchantSettings.accessToken) {
-      console.error('Merchant not found or not configured:', shop);
-      return res.status(400).json({ error: 'Merchant not configured' });
-    }
-
-    // Create order in Shopify
-    const shopifyOrderData = {
-      order: {
-        line_items: [
-          {
-            variant_id: variantId,
-            quantity: quantity || 1,
-            price: price,
-            title: title,
-            properties: [
-              { name: 'Payment Method', value: 'USDC via Stabledrop' },
-              { name: 'Contract ID', value: contractId },
-              { name: 'Transaction Hash', value: transactionHash || '' }
-            ]
-          }
-        ],
-        customer: buyerEmail ? {
-          email: buyerEmail
-        } : undefined,
-        financial_status: 'paid',
-        transactions: [
-          {
-            kind: 'sale',
-            status: 'success',
-            amount: price,
-            gateway: 'Stabledrop USDC'
-          }
-        ],
-        note: `Paid with USDC via Stabledrop. Contract ID: ${contractId}`,
-        tags: 'stabledrop, usdc-payment',
-        source_name: 'stabledrop'
-      }
-    };
-
-    console.log('Creating Shopify order for shop:', shop);
-    console.log('Order data:', JSON.stringify(shopifyOrderData, null, 2));
-
-    // Make API call to Shopify
-    const shopifyResponse = await fetch(
-      `https://${shop}/admin/api/2023-10/orders.json`,
-      {
-        method: 'POST',
-        headers: {
-          'X-Shopify-Access-Token': merchantSettings.accessToken,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(shopifyOrderData)
-      }
-    );
-
-    if (!shopifyResponse.ok) {
-      const errorData = await shopifyResponse.json().catch(() => ({}));
-      console.error('Shopify order creation failed:', errorData);
-
-      // Still return success since payment was processed
-      // Just log the error for debugging
-      return res.status(200).json({
-        success: true,
-        paymentProcessed: true,
-        shopifyOrderCreated: false,
-        error: errorData.errors || 'Failed to create Shopify order'
-      });
-    }
-
-    const shopifyOrder = await shopifyResponse.json();
-    console.log('Shopify order created successfully:', shopifyOrder.order.id);
-
+      transactionHash: typeof body.transactionHash === 'string' && TX_HASH.test(body.transactionHash) ? body.transactionHash : undefined,
+      buyerEmail: typeof body.buyerEmail === 'string' && EMAIL.test(body.buyerEmail) ? body.buyerEmail : undefined,
+    });
+    console.log(`Shopify order ${order.id} created at ${shop} for payment ${contractId}`);
     return res.status(200).json({
       success: true,
       paymentProcessed: true,
       shopifyOrderCreated: true,
-      shopifyOrderId: shopifyOrder.order.id,
-      shopifyOrderNumber: shopifyOrder.order.order_number
+      shopifyOrderId: order.id,
+      shopifyOrderNumber: order.number,
     });
-
   } catch (error) {
-    console.error('Error creating Shopify order:', error);
-
-    // Still return success if payment was processed
-    return res.status(200).json({
-      success: true,
-      paymentProcessed: true,
-      shopifyOrderCreated: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
-    });
+    // Given back so the webhook's next attempt (or the page's) can create it.
+    await releaseShopifyOrder(contractId);
+    console.error(`Shopify order for ${shop}, payment ${contractId}: not created:`, error instanceof Error ? error.message : error);
+    return res.status(502).json({ error: 'Shopify did not take the order. It will be tried again.' });
   }
 }

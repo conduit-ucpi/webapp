@@ -1,7 +1,6 @@
 import { useRouter } from 'next/router';
 import Header from './Header';
 import Footer from './Footer';
-import EmailPromptManager from '@/components/auth/EmailPromptManager';
 import { RECORDER_WINDOW_PATH } from '@/lib/problemReport';
 import { isHomePath } from '@/config/homeVariants';
 
@@ -18,11 +17,11 @@ export default function Layout({ children }: LayoutProps) {
   }
 
   // The homepage carries its own top bar and footer; the site header on top of that would be two
-  // navs. It keeps the email prompt like any page.
+  // navs.
   if (isHomePath(router.pathname)) {
     return (
       <div className="min-h-screen">
-        <EmailPromptManager children={children} />
+        {children}
       </div>
     );
   }
@@ -31,7 +30,7 @@ export default function Layout({ children }: LayoutProps) {
   if (router.pathname === '/contract-create') {
     return (
       <div className="min-h-screen bg-gray-50">
-        <EmailPromptManager children={children} />
+        {children}
       </div>
     );
   }
@@ -40,7 +39,7 @@ export default function Layout({ children }: LayoutProps) {
     <div className="min-h-screen flex flex-col bg-white dark:bg-secondary-900 transition-colors">
       <Header />
       <main className="flex-grow pb-20">
-        <EmailPromptManager children={children} />
+        {children}
       </main>
       <Footer />
     </div>

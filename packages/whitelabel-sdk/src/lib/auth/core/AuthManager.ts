@@ -11,7 +11,7 @@ import {
   AuthState,
   AuthUser
 } from '@/lib/auth/types/unified-provider';
-import { buildAuthTokenMessage, setTermsServiceLink } from '@/lib/auth/siwe-statement';
+import { setTermsServiceLink } from '@/lib/auth/siwe-statement';
 import { ProviderRegistry } from './ProviderRegistry';
 import { TokenManager } from './TokenManager';
 import { mLog } from '@/utils/mobileLogger';
@@ -313,128 +313,6 @@ export class AuthManager {
       return errorResult;
     } finally {
       this.isConnectInProgress = false;
-    }
-  }
-
-  /**
-   * Sign a message for backend authentication
-   * This is called AFTER successful connection to authenticate with backend
-   */
-  async signMessageForAuth(): Promise<string> {
-    if (!this.currentProvider) {
-      throw new Error('No provider connected');
-    }
-
-    if (!this.state.address) {
-      throw new Error('No wallet address available');
-    }
-
-    // Generate authentication message with timestamp and nonce
-    const timestamp = Date.now();
-    const nonce = Math.random().toString(36).substring(2, 15);
-    const message = buildAuthTokenMessage({ address: this.state.address, timestamp, nonce });
-
-    mLog.info('AuthManager', 'Signing message for backend authentication', {
-      address: this.state.address,
-      providerName: this.state.providerName
-    });
-
-    try {
-      // Use the provider's signMessage method (which handles mobile MetaMask workaround internally)
-      const signature = await this.currentProvider.signMessage(message);
-
-      // Try to get user info (email, name) from provider if available
-      let userInfo = null;
-      try {
-        userInfo = this.currentProvider?.getUserInfo?.();
-        if (userInfo) {
-          mLog.info('AuthManager', 'Including user info from provider in signature_auth token', {
-            hasEmail: !!userInfo.email,
-            hasName: !!userInfo.name
-          });
-        }
-      } catch (userInfoError) {
-        mLog.debug('AuthManager', 'Could not get user info from provider', {
-          error: userInfoError instanceof Error ? userInfoError.message : String(userInfoError)
-        });
-      }
-
-      // Create the auth token in the standard format
-      const authToken = btoa(JSON.stringify({
-        type: 'signature_auth',
-        walletAddress: this.state.address,
-        message,
-        signature,
-        timestamp,
-        nonce,
-        issuer: 'web3auth_unified',
-        // Include email and name if available from provider (e.g., Dynamic passwordless)
-        email: userInfo?.email,
-        name: userInfo?.name,
-        header: {
-          alg: 'ECDSA',
-          typ: 'SIG'
-        },
-        payload: {
-          sub: this.state.address,
-          iat: Math.floor(timestamp / 1000),
-          iss: 'web3auth_unified',
-          wallet_type: this.state.providerName
-        }
-      }));
-
-      mLog.info('AuthManager', '✅ Message signed successfully for backend auth');
-      return authToken;
-
-    } catch (error) {
-      mLog.error('AuthManager', 'Failed to sign message for auth', {
-        error: error instanceof Error ? error.message : String(error)
-      });
-
-      // Fallback: Try using Dynamic's JWT token for social login users
-      if (this.state.providerName === 'dynamic') {
-        mLog.info('AuthManager', 'Attempting Dynamic JWT fallback authentication');
-
-        try {
-          const userInfo = this.currentProvider?.getUserInfo?.();
-          if (userInfo && userInfo.idToken) {
-            mLog.info('AuthManager', 'Using Dynamic JWT token for authentication');
-
-            // Create auth token using Dynamic's JWT instead of signature
-            const authToken = btoa(JSON.stringify({
-              type: 'dynamic_jwt_auth',
-              walletAddress: this.state.address,
-              dynamicJwt: userInfo.idToken,
-              email: userInfo.email,
-              name: userInfo.name,
-              dynamicUserId: (userInfo as any).dynamicUserId,
-              timestamp: Date.now(),
-              issuer: 'dynamic_social_login',
-              header: {
-                alg: 'JWT',
-                typ: 'DYNAMIC'
-              },
-              payload: {
-                sub: this.state.address,
-                iat: Math.floor(Date.now() / 1000),
-                iss: 'dynamic_social_login',
-                wallet_type: 'dynamic_embedded'
-              }
-            }));
-
-            mLog.info('AuthManager', '✅ Dynamic JWT fallback authentication successful');
-            return authToken;
-          } else {
-            mLog.warn('AuthManager', 'No Dynamic JWT token available for fallback');
-          }
-        } catch (fallbackError) {
-          mLog.error('AuthManager', 'Dynamic JWT fallback failed', {
-            error: fallbackError instanceof Error ? fallbackError.message : String(fallbackError)
-          });
-        }
-      }
-
-      throw error;
     }
   }
 

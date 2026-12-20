@@ -95,7 +95,6 @@ export interface AuthMethods {
   getEthersProvider: () => any; // Returns ethers provider for SDK integration
   showWalletUI?: () => Promise<void>; // Shows Web3Auth wallet services UI
   getWeb3Service?: () => any; // Returns the unified Web3Service instance
-  generateSignatureAuthToken?: () => Promise<string>; // Generate signature-based auth token
   signContractTransaction: (params: ContractTransactionParams) => Promise<string>;
   fundAndSendTransaction?: (txParams: { to: string; data: string; value?: string; gasLimit?: bigint; gasPrice?: bigint; }) => Promise<string>;
   waitForTransaction?: (transactionHash: string, maxWaitTime?: number) => Promise<void>;

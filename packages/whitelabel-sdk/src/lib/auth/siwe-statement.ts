@@ -80,34 +80,3 @@ export function siweStatement(terms: string, version?: string | null): string {
     ? `Sign to accept the ${whose} (${terms}, version ${version}).`
     : `Sign to accept the ${whose} (${terms}).`;
 }
-
-/**
- * Message signed to mint a `signature_auth` token (the fallback auth path used
- * when the SIWE route isn't taken — batched-connect failure, the Web3Service
- * path, Farcaster).
- *
- * Not EIP-4361: the user-service recovers the signer from this string exactly
- * as sent and never parses it, so the shape is ours to choose. It is kept
- * legible rather than machine-shaped because this is the prompt most likely to
- * be mistaken for a blind-signing attack.
- *
- * The address, timestamp and nonce stay in the signed text on purpose. The
- * backend currently checks the token's separate `timestamp` field, which the
- * signature does not cover — keeping them here is what would let it
- * cross-check the two later.
- */
-export function buildAuthTokenMessage(params: {
-  address: string;
-  timestamp: number;
-  nonce: string;
-}): string {
-  const domain = typeof window !== 'undefined' ? window.location.host : 'localhost';
-
-  return `${domain}
-
-${siweStatement(termsUrl(configuredServiceLink))}
-
-Wallet: ${params.address}
-Issued: ${params.timestamp}
-Nonce: ${params.nonce}`;
-}

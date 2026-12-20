@@ -22,31 +22,6 @@ export class AuthService {
   }
 
   /**
-   * Complete authentication flow with backend
-   */
-  async authenticateWithBackend(token: string, walletAddress: string): Promise<BackendAuthResult> {
-    console.log('🔧 AuthService: Starting backend authentication');
-
-    try {
-      const result = await this.backendClient.login(token, walletAddress);
-
-      if (result.success) {
-        console.log('🔧 AuthService: ✅ Backend authentication successful');
-      } else {
-        console.error('🔧 AuthService: ❌ Backend authentication failed:', result.error);
-      }
-
-      return result;
-    } catch (error) {
-      console.error('🔧 AuthService: ❌ Authentication error:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Authentication failed'
-      };
-    }
-  }
-
-  /**
    * Logout from backend
    */
   async logout(): Promise<void> {

@@ -9,7 +9,6 @@ import { isRateLimited } from '@/lib/rpc/rateLimit';
 import { withWalletPrompt } from '@/lib/auth/walletPromptChannel';
 import { asTokenTransfer, sendsNativeValue } from './tokenTransfer';
 import { asSwapApproval, asSwapConversion } from '@/lib/swapSteps';
-import { buildAuthTokenMessage } from '@/lib/auth/siwe-statement';
 import { getEscrowInterface } from './abi';
 
 // ERC20 ABI for USDC interactions
@@ -542,70 +541,6 @@ export class Web3Service {
     throw new Error('No provider initialized and no address in auth context');
   }
   
-  /**
-   * Generate a signature-based authentication token
-   * This is used when external wallets don't provide JWT tokens
-   */
-  async generateSignatureAuthToken(): Promise<string> {
-    if (!this.provider) {
-      throw new Error('No provider available for signature generation');
-    }
-
-    try {
-      console.log('[Web3Service.generateSignatureAuthToken] Generating signature-based auth token...');
-      
-      // Get wallet address
-      const walletAddress = await this.getUserAddress();
-      
-      // Create a message to sign that includes timestamp and wallet address
-      // This prevents replay attacks and proves wallet ownership
-      const timestamp = Date.now();
-      const nonce = Math.random().toString(36).substring(2, 15);
-      const message = buildAuthTokenMessage({ address: walletAddress, timestamp, nonce });
-
-      console.log('[Web3Service.generateSignatureAuthToken] Signing message:', message);
-
-      // If this is a desktop-to-mobile QR session, show the mobile prompt
-      if (this.isDesktopQRSession && this.onMobileActionRequired) {
-        console.log('[Web3Service] Desktop QR session detected, showing mobile prompt for signature');
-        this.onMobileActionRequired('sign');
-      }
-
-      // Sign the message using ethers signer
-      if (!this.provider) {
-        throw new Error('Ethers provider not available');
-      }
-      const signer = await this.provider.getSigner();
-      const signature = await signer.signMessage(message);
-
-      // Create a base64-encoded JSON token
-      const signatureToken = btoa(JSON.stringify({
-        type: 'signature_auth',
-        walletAddress,
-        message,
-        signature,
-        timestamp,
-        nonce,
-        issuer: 'unified_web3_service',
-        // Add a simple header/payload structure for compatibility
-        header: { alg: 'ECDSA', typ: 'SIG' },
-        payload: { 
-          sub: walletAddress, 
-          iat: Math.floor(timestamp / 1000),
-          iss: 'unified_web3_service',
-          wallet_type: 'external'
-        }
-      }));
-
-      console.log('[Web3Service.generateSignatureAuthToken] ✅ Signature token generated');
-      return signatureToken;
-
-    } catch (error) {
-      console.error('[Web3Service.generateSignatureAuthToken] ❌ Failed:', error);
-      throw new Error(`Signature authentication failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    }
-  }
-
   async getUSDCBalance(userAddress: string): Promise<string> {
     const tokenAddress = this.config.defaultToken?.address || this.config.usdcContractAddress;
     if (!tokenAddress) {

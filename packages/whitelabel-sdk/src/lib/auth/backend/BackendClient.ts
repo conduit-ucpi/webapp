@@ -24,58 +24,6 @@ export class BackendClient {
   }
 
   /**
-   * Login with a token and wallet address
-   */
-  async login(token: string, walletAddress: string): Promise<BackendAuthResult> {
-    try {
-      console.log('🔧 BackendClient: Attempting login with token');
-
-      const response = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          address: walletAddress
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        return {
-          success: false,
-          error: errorData.error || `Login failed with status ${response.status}`
-        };
-      }
-
-      const userData = await response.json();
-
-      // Store token on successful login
-      this.tokenManager.setToken(token);
-
-      return {
-        success: true,
-        user: {
-          userId: userData.userId,
-          email: userData.email,
-          walletAddress: userData.walletAddress || walletAddress,
-          userType: userData.userType,
-          ...userData
-        }
-      };
-
-    } catch (error) {
-      console.error('🔧 BackendClient: Login error:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Backend login failed'
-      };
-    }
-  }
-
-  /**
    * Logout current user
    */
   async logout(): Promise<void> {

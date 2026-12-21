@@ -10,8 +10,12 @@
  * codes, automatic discounts, selling plans, shipping and tax. The buyer pays the variant's price.
  */
 
-/** The Admin API version, as pages/api/shopify/create-order.ts already called it. */
-const API_VERSION = '2023-10';
+/**
+ * The GraphQL Admin API version. Shopify retires a version about a year after it is released
+ * and requires public apps to use GraphQL, not REST; shopify/shopify.app.instantescrow.toml
+ * names the same version for webhooks.
+ */
+const API_VERSION = '2026-10';
 
 /** A shop is named by its myshopify.com domain: what Shopify.shop gives and OAuth records. */
 const SHOP_DOMAIN = /^[a-z0-9][a-z0-9-]{0,59}\.myshopify\.com$/;
@@ -52,13 +56,40 @@ export const formatLines = (lines: ShopifyLine[]) => lines.map((l) => `${l.varia
 /** A checkout we will not take, with the reason: the shop is not in US dollars, a variant is unknown. */
 export class ShopifyRefusal extends Error {}
 
-async function admin(shop: string, accessToken: string, path: string, init: { method?: string; body?: string } = {}) {
+/**
+ * One GraphQL Admin API request with the shop's own token. Resolves the answer's `data`.
+ *
+ * GraphQL answers 200 even when it refuses, with the reason under `errors`, so both are checked.
+ * What Shopify said is logged by name only: an answer can carry the shop's data.
+ */
+async function admin(shop: string, accessToken: string, what: string, query: string, variables: Record<string, unknown>) {
   if (!isShopDomain(shop)) throw new ShopifyRefusal('Not a Shopify shop');
-  return fetch(`https://${shop}/admin/api/${API_VERSION}/${path}`, {
-    ...init,
+  const answer = await fetch(`https://${shop}/admin/api/${API_VERSION}/graphql.json`, {
+    method: 'POST',
     headers: { 'X-Shopify-Access-Token': accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables }),
   });
+  if (!answer.ok) throw new Error(`Shopify answered ${answer.status} ${what}`);
+  const body = await answer.json();
+  if (body?.errors || !body?.data) throw new Error(`Shopify refused the request ${what}`);
+  return body.data;
 }
+
+const variantGid = (variantId: string) => `gid://shopify/ProductVariant/${variantId}`;
+
+const PRICE_LINES = `query PriceLines($ids: [ID!]!) {
+  shop { currencyCode }
+  nodes(ids: $ids) {
+    ... on ProductVariant { id price }
+  }
+}`;
+
+const RECORD_PAID_ORDER = `mutation RecordPaidOrder($order: OrderCreateOrderInput!) {
+  orderCreate(order: $order) {
+    userErrors { field message }
+    order { id legacyResourceId number name }
+  }
+}`;
 
 /** "19.99" as 1999. Exact: a price is never put through floating point. Null if it is not a price. */
 function cents(price: unknown): number | null {
@@ -75,17 +106,20 @@ export const centsAsAmount = (total: number) => `${Math.floor(total / 100)}.${St
  * same number in another currency is a different amount of money.
  */
 export async function priceLines(shop: string, accessToken: string, lines: ShopifyLine[]): Promise<number> {
-  const shopAnswer = await admin(shop, accessToken, 'shop.json');
-  if (!shopAnswer.ok) throw new Error(`Shopify answered ${shopAnswer.status} for the shop`);
-  const currency = (await shopAnswer.json())?.shop?.currency;
-  if (currency !== 'USD') throw new ShopifyRefusal('This shop does not price in US dollars, so it cannot be paid in dollar stablecoins here');
+  const ids = Array.from(new Set(lines.map((line) => variantGid(line.variantId))));
+  const data = await admin(shop, accessToken, 'for the prices', PRICE_LINES, { ids });
+  if (data.shop?.currencyCode !== 'USD') throw new ShopifyRefusal('This shop does not price in US dollars, so it cannot be paid in dollar stablecoins here');
+
+  // Shopify answers in the order asked, with null for an id it does not have (and an empty
+  // object for an id that is something other than a variant).
+  const priceOf = new Map<string, unknown>();
+  ids.forEach((id, i) => priceOf.set(id, data.nodes?.[i]?.id === id ? data.nodes[i].price : undefined));
 
   let total = 0;
   for (const line of lines) {
-    const answer = await admin(shop, accessToken, `variants/${line.variantId}.json`);
-    if (answer.status === 404) throw new ShopifyRefusal('This shop does not sell that item');
-    if (!answer.ok) throw new Error(`Shopify answered ${answer.status} for a variant`);
-    const each = cents((await answer.json())?.variant?.price);
+    const price = priceOf.get(variantGid(line.variantId));
+    if (price === undefined) throw new ShopifyRefusal('This shop does not sell that item');
+    const each = cents(price);
     if (each === null) throw new Error('Shopify gave no price for a variant');
     total += each * line.quantity;
   }
@@ -102,29 +136,35 @@ export interface PaidOrder {
   buyerEmail?: string;
 }
 
-/** Records a paid order at the shop. Shopify fills each line's title and price from the variant. */
+/**
+ * Records a paid order at the shop. Shopify fills each line's title and price from the variant.
+ *
+ * The buyer's email goes on the order as its contact email. No customer record is made or
+ * changed for it: the app does not ask for access to customers.
+ */
 export async function createPaidOrder(shop: string, accessToken: string, paid: PaidOrder) {
   const amount = centsAsAmount(paid.totalCents);
-  const answer = await admin(shop, accessToken, 'orders.json', {
-    method: 'POST',
-    body: JSON.stringify({
-      order: {
-        line_items: paid.lines.map((l) => ({ variant_id: Number(l.variantId), quantity: l.quantity })),
-        customer: paid.buyerEmail ? { email: paid.buyerEmail } : undefined,
-        financial_status: 'paid',
-        transactions: [{ kind: 'sale', status: 'success', amount, gateway: 'Stabledrop USDC' }],
-        note: `Paid with USDC via Stabledrop. Contract ID: ${paid.contractId}`,
-        note_attributes: [
-          { name: 'Payment Method', value: 'USDC via Stabledrop' },
-          { name: 'Contract ID', value: paid.contractId },
-          { name: 'Transaction Hash', value: paid.transactionHash || '' },
-        ],
-        tags: 'stabledrop, usdc-payment',
-        source_name: 'stabledrop',
-      },
-    }),
+  const data = await admin(shop, accessToken, 'to the order', RECORD_PAID_ORDER, {
+    order: {
+      lineItems: paid.lines.map((l) => ({ variantId: variantGid(l.variantId), quantity: l.quantity })),
+      ...(paid.buyerEmail ? { email: paid.buyerEmail } : {}),
+      financialStatus: 'PAID',
+      transactions: [{ kind: 'SALE', status: 'SUCCESS', gateway: 'Stabledrop USDC', amountSet: { shopMoney: { amount, currencyCode: 'USD' } } }],
+      note: `Paid with USDC via Stabledrop. Contract ID: ${paid.contractId}`,
+      customAttributes: [
+        { key: 'Payment Method', value: 'USDC via Stabledrop' },
+        { key: 'Contract ID', value: paid.contractId },
+        { key: 'Transaction Hash', value: paid.transactionHash || '' },
+      ],
+      tags: ['stabledrop', 'usdc-payment'],
+      sourceName: 'stabledrop',
+    },
   });
-  if (!answer.ok) throw new Error(`Shopify answered ${answer.status} to the order`);
-  const order = (await answer.json())?.order;
-  return { id: order?.id as number, number: order?.order_number as number };
+  const made = data.orderCreate;
+  if (made?.userErrors?.length || !made?.order) {
+    // The field names say what was wrong without repeating the order's contents.
+    const fields = (made?.userErrors || []).map((e: { field?: string[] }) => (e.field || []).join('.')).join(', ');
+    throw new Error(`Shopify did not create the order${fields ? ' (' + fields + ')' : ''}`);
+  }
+  return { id: Number(made.order.legacyResourceId), number: made.order.number as number };
 }

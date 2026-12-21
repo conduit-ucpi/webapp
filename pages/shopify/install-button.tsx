@@ -1,4 +1,3 @@
-import { useSiteOrigin } from '@/lib/useApiOrigin';
 import { connectShopLink } from '@/lib/shopifyConnectLink';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
@@ -6,18 +5,10 @@ import Head from 'next/head';
 import toast from 'react-hot-toast';
 import SEO from '@/components/SEO';
 import Fade from '@/components/ui/Fade';
-import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import { btnPrimary } from '@/utils/landingStyles';
 import WalletRegistrationPrereq from '@/components/ui/WalletRegistrationPrereq';
 import { useAuth } from '@/components/auth';
 import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
-
-const integrationTabs = [
-  { id: 'embed', label: 'App embed (no code)' },
-  { id: 'simple', label: 'Simple (Copy & Paste)' },
-  { id: 'advanced', label: 'Advanced (Customizable)' },
-  { id: 'liquid', label: 'Liquid Theme' },
-];
 
 // Structured data for HowTo
 const structuredData = {
@@ -34,49 +25,13 @@ const structuredData = {
   "tool": [{ "@type": "HowToTool", "name": "Shopify Admin Access" }],
 };
 
-function CodeBlock({ id, children }: { id: string; children: string }) {
-  const copy = () => {
-    navigator.clipboard.writeText(children);
-    toast.success('Copied to clipboard');
-  };
-
-  return (
-    <div className="relative bg-secondary-50 dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-md p-4 overflow-x-auto">
-      <button
-        onClick={copy}
-        className={`${btnPrimary} absolute top-3 right-3 !py-1.5 !px-3 !text-xs`}
-      >
-        Copy
-      </button>
-      <code id={id} className="text-sm font-mono text-secondary-900 dark:text-secondary-100 whitespace-pre">
-        {children}
-      </code>
-    </div>
-  );
-}
-
-function StepNumber({ n }: { n: number }) {
-  return (
-    <span className="text-[2.5rem] leading-none font-extralight text-secondary-100 dark:text-secondary-800 select-none block mb-3">
-      {String(n).padStart(2, '0')}
-    </span>
-  );
-}
-
 export default function InstallButton() {
   const router = useRouter();
   const { shop, configured, connect, signin } = router.query;
   // A shop is connected to the account that is signed in, so there has to be one first. The
   // server enforces it (/api/shopify/auth); this is so nobody is sent there only to come back.
   const { user, isLoading: authLoading } = useAuth();
-  const [activeTab, setActiveTab] = useState('embed');
-  const [shopDomain, setShopDomain] = useState('');
   const [isConfigured, setIsConfigured] = useState(false);
-
-  // Where this page was loaded from, for the code a merchant copies. Known only once mounted
-  // (useSiteOrigin), so the first render matches the server's: reading window during render made
-  // the two disagree, and React threw the page away over a code sample. Never a host written here.
-  const origin = useSiteOrigin();
 
   // The theme editor's App embeds panel, for a store named in the address. Only ever a
   // *.myshopify.com name: the value comes from the query string and goes into a link.
@@ -92,18 +47,12 @@ export default function InstallButton() {
     }
   }, [configured, shop]);
 
-  // Sent back here to sign in: keep the shop they were connecting.
-  useEffect(() => {
-    if (typeof connect === 'string' && connect) setShopDomain((current) => current || connect);
-  }, [connect]);
-
-  const handleShopifyConnect = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!shopDomain) { toast.error('Please enter your shop domain'); return; }
-    let cleanedDomain = shopDomain.trim().replace(/^https?:\/\//i, '');
-    const domain = cleanedDomain.includes('.') ? cleanedDomain : `${cleanedDomain}.myshopify.com`;
-    window.location.href = connectShopLink(domain);
-  };
+  // The shop to connect comes from the address (?connect=), put there by our own pages: the
+  // one Shopify opens inside its admin, and /api/shopify/auth when it sends someone to sign in.
+  // It is never typed: Shopify requires that an app does not ask for a shop's address by hand.
+  // Only ever a *.myshopify.com name, since it goes into a link.
+  const connectTo =
+    typeof connect === 'string' && /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(connect) ? connect.toLowerCase() : null;
 
   return (
     <>
@@ -177,7 +126,7 @@ export default function InstallButton() {
                   Authorize store access.
                 </h2>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-8 max-w-md">
-                  Connecting gives Stabledrop permission to create orders in your store (Shopify&apos;s write_orders and write_draft_orders permissions). When a customer pays, Stabledrop creates the order for you, marked paid. Connecting does not change your theme: the button comes from the line of code in the next step.
+                  Connecting gives Stabledrop permission to create orders in your store and to read your products&apos; prices (Shopify&apos;s write_orders and read_products permissions). When a customer pays, Stabledrop creates the order for you, marked paid. Connecting does not change your theme: the button comes from the line of code in the next step.
                 </p>
                 {!authLoading && !user ? (
                   <div className="max-w-lg">
@@ -187,22 +136,18 @@ export default function InstallButton() {
                     <WalletChoiceCards />
                   </div>
                 ) : (
-                <form onSubmit={handleShopifyConnect} className="flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-lg">
-                  <input
-                    type="text"
-                    value={shopDomain}
-                    onChange={(e) => setShopDomain(e.target.value)}
-                    placeholder="your-store.myshopify.com"
-                    required
-                    className="flex-1 px-4 py-3 border border-secondary-300 dark:border-secondary-600 rounded bg-white dark:bg-secondary-800 text-secondary-900 dark:text-white text-sm focus:border-primary-500 focus:outline-none transition-colors"
-                  />
-                  <button type="submit" className={btnPrimary}>
-                    Connect Store
-                  </button>
-                </form>
+                connectTo ? (
+                  <a href={connectShopLink(connectTo)} className={btnPrimary}>
+                    Connect {connectTo}
+                  </a>
+                ) : (
+                  <p className="text-sm text-secondary-700 dark:text-secondary-200 max-w-lg">
+                    Install the Stabledrop app in Shopify, then open it from your Shopify admin. Opening it connects your store to the account you are signed in to here, so there is no store address to type.
+                  </p>
+                )
                 )}
                 <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-4">
-                  You will be redirected to Shopify&apos;s OAuth flow to authorize secure API access.
+                  Shopify asks you to approve this access before anything is connected.
                 </p>
               </Fade>
             </div>
@@ -246,18 +191,10 @@ export default function InstallButton() {
                 className="text-3xl sm:text-4xl font-light text-secondary-900 dark:text-white leading-snug max-w-2xl mb-10"
                 style={{ fontFamily: 'var(--wl-font-accent)' }}
               >
-                Theme integration methods.
+                Switch the button on in your theme.
               </h2>
             </Fade>
 
-            <Tabs
-              tabs={integrationTabs}
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              className="mb-8"
-            />
-
-            <TabPanel isActive={activeTab === 'embed'} keepMounted>
               <Fade>
                 <div id="app-embed-steps">
                   <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Switch on the app embed</h3>
@@ -283,99 +220,6 @@ export default function InstallButton() {
                   </p>
                 </div>
               </Fade>
-            </TabPanel>
-
-            <TabPanel isActive={activeTab === 'simple'} keepMounted>
-              <div className="space-y-12">
-                <Fade>
-                  <div>
-                    <StepNumber n={1} />
-                    <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Copy this code</h3>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
-                      This single line adds the button to all product pages automatically.
-                    </p>
-                    <CodeBlock id="simple-code">
-                      {`<script src="${origin}/shopify-checkout.js" async></script>`}
-                    </CodeBlock>
-                  </div>
-                </Fade>
-
-                <Fade delay={0.1}>
-                  <div>
-                    <StepNumber n={2} />
-                    <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Add to your theme</h3>
-                    <ol className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed space-y-2 pl-5 list-decimal">
-                      <li>Go to <strong className="text-secondary-900 dark:text-white">Online Store &rarr; Themes</strong></li>
-                      <li>Find your current theme and click the <strong className="text-secondary-900 dark:text-white">three dots (&hellip;)</strong> button</li>
-                      <li>Select <strong className="text-secondary-900 dark:text-white">Edit code</strong> from the dropdown</li>
-                      <li>In the file list, open <strong className="text-secondary-900 dark:text-white">Layout</strong> folder &rarr; click <strong className="text-secondary-900 dark:text-white">theme.liquid</strong></li>
-                      <li>Search for <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">&lt;/head&gt;</code> (use Ctrl+F or Cmd+F)</li>
-                      <li>Paste the code just before <code className="bg-secondary-100 dark:bg-secondary-800 px-1 rounded text-xs">&lt;/head&gt;</code></li>
-                      <li>Click <strong className="text-secondary-900 dark:text-white">Save</strong> (top right)</li>
-                    </ol>
-                  </div>
-                </Fade>
-
-                <Fade delay={0.2}>
-                  <div>
-                    <StepNumber n={3} />
-                    <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Done</h3>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                      The button will automatically appear on all product pages, the cart page, and quick shop modals.
-                    </p>
-                  </div>
-                </Fade>
-              </div>
-            </TabPanel>
-
-            <TabPanel isActive={activeTab === 'advanced'} keepMounted>
-              <Fade>
-                <div>
-                  <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Custom integration</h3>
-                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
-                    For more control, you can manually trigger checkout.
-                  </p>
-                  <CodeBlock id="advanced-code">
-{`// Load the script
-<script src="${origin}/shopify-checkout.js"></script>
-
-// Custom button anywhere
-<button onclick="Stabledrop.checkout()">
-  Pay with USDC
-</button>
-
-// Or programmatically
-<script>
-  document.getElementById('my-button').addEventListener('click', function() {
-    Stabledrop.checkout();
-  });
-</script>`}
-                  </CodeBlock>
-                </div>
-              </Fade>
-            </TabPanel>
-
-            <TabPanel isActive={activeTab === 'liquid'} keepMounted>
-              <Fade>
-                <div>
-                  <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Liquid template integration</h3>
-                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
-                    Add directly to product templates.
-                  </p>
-                  <CodeBlock id="liquid-code">
-{`{% comment %} Add to product-template.liquid {% endcomment %}
-{% if product.available %}
-  <button
-    onclick="window.open('${origin}/shopify/quick-checkout?shop={{ shop.domain }}&variant_id={{ product.selected_or_first_available_variant.id }}&quantity=1', 'instantEscrow', 'width=500,height=700')"
-    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 24px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px;"
-  >
-    Buy with USDC - Instant Checkout
-  </button>
-{% endif %}`}
-                  </CodeBlock>
-                </div>
-              </Fade>
-            </TabPanel>
           </div>
         </section>
 

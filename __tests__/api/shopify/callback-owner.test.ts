@@ -15,7 +15,12 @@ jest.mock('@shopify/shopify-api', () => ({
 jest.mock('@shopify/shopify-api/adapters/node', () => ({}));
 
 const saveMerchantSettings = jest.fn();
-jest.mock('@/lib/mongodb', () => ({ saveMerchantSettings: (...args: unknown[]) => saveMerchantSettings(...args) }));
+// The callback reads the shop's record before saving, to keep the same owner's wallet
+// (__tests__/api/shopify/callback-keeps-wallet.test.ts). Here the shop is new: no record.
+jest.mock('@/lib/mongodb', () => ({
+  getMerchantSettings: async () => null,
+  saveMerchantSettings: (...args: unknown[]) => saveMerchantSettings(...args),
+}));
 
 const fetchIdentity = jest.fn();
 jest.mock('@/lib/server/coinbaseCdp', () => ({ fetchIdentity: (...args: unknown[]) => fetchIdentity(...args) }));
@@ -72,7 +77,19 @@ describe('where the browser is sent', () => {
 
   it('is the site the pages are on, not the API host these routes answer from', async () => {
     expect((await run(startConnecting, false)).location).toBe(`https://site.example${SIGN_IN}`);
-    expect((await run(finishConnecting, true)).location).toBe(`https://site.example/shopify/merchant-settings?shop=${encodeURIComponent(SHOP)}&success=true`);
+  });
+
+  // Shopify requires an embedded app to land back in the shop's admin once its permissions are
+  // accepted. The page it opens there (/shopify/embedded) then leads on to the payout settings.
+  it('after connecting, is the app inside that shop\'s own Shopify admin', async () => {
+    const id = process.env.SHOPIFY_CLIENT_ID;
+    process.env.SHOPIFY_CLIENT_ID = 'the-app-client-id';
+    try {
+      expect((await run(finishConnecting, true)).location).toBe(`https://${SHOP}/admin/apps/the-app-client-id`);
+    } finally {
+      if (id === undefined) delete process.env.SHOPIFY_CLIENT_ID;
+      else process.env.SHOPIFY_CLIENT_ID = id;
+    }
   });
 });
 
@@ -81,7 +98,7 @@ describe('coming back from Shopify', () => {
     const answer = await run(finishConnecting, true);
 
     expect(saveMerchantSettings).toHaveBeenCalledWith(expect.objectContaining({ shop: SHOP, ownerUserId: 'merchant-1', accessToken: 'shpat_x' }));
-    expect(answer.location).toContain('/shopify/merchant-settings');
+    expect(answer.location).toContain(`https://${SHOP}/admin/apps/`);
   });
 
   it('no session any more: nothing is saved, and they are sent to sign in and connect again', async () => {

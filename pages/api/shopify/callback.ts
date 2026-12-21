@@ -1,13 +1,13 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { shopifyApi, ApiVersion } from '@shopify/shopify-api';
-import { saveMerchantSettings } from '@/lib/mongodb';
-import { shopifyUser, signInToConnect, sitePage } from '@/lib/server/shopifyOwner';
+import { getMerchantSettings, saveMerchantSettings } from '@/lib/mongodb';
+import { shopifyUser, signInToConnect } from '@/lib/server/shopifyOwner';
 import '@shopify/shopify-api/adapters/node';
 
 const shopify = shopifyApi({
   apiKey: process.env.SHOPIFY_CLIENT_ID!,
   apiSecretKey: process.env.SHOPIFY_CLIENT_SECRET!,
-  scopes: (process.env.SHOPIFY_SCOPES || 'write_orders,write_draft_orders').split(','),
+  scopes: (process.env.SHOPIFY_SCOPES || 'read_products,write_orders').split(','),
   hostName: process.env.NEXT_PUBLIC_APP_URL?.replace(/https?:\/\//, '') || 'localhost:3000',
   apiVersion: ApiVersion.October22,
   isEmbeddedApp: false,
@@ -53,24 +53,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.redirect(302, signInToConnect(session.shop));
     }
 
-    // Save initial merchant settings
+    // Connecting again must not wipe what the merchant has already set. Until 2026-12-21 this
+    // saved a blank wallet every time, so a reconnect stopped the shop taking payments until
+    // the wallet was typed in again.
+    //
+    // ⚠️ KEPT ONLY FOR THE SAME ACCOUNT. If the shop was connected by a different Stabledrop
+    //    account (or by nobody: an ownerless record from before owners existed), the wallet on
+    //    record is not this person's, and the new owner's sales must never be paid to it by
+    //    default. They start blank.
+    //
+    // A failed lookup throws and nothing is saved: better no change than a blanked wallet.
+    const before = await getMerchantSettings(session.shop);
+    const theirs = before && before.ownerUserId && before.ownerUserId === owner.userId ? before : null;
+
     await saveMerchantSettings({
       ownerUserId: owner.userId,
       shop: session.shop,
-      walletAddress: '', // Will be set by merchant
-      payoutDelayDays: 14, // Default 14 days
+      walletAddress: theirs?.walletAddress || '', // set by the merchant on the settings page
+      payoutDelayDays: theirs?.payoutDelayDays ?? 14,
       isActive: true,
-      createdAt: new Date(),
+      createdAt: theirs?.createdAt || new Date(),
       updatedAt: new Date(),
       accessToken: session.accessToken,
     });
 
     console.log('Merchant settings saved for shop:', session.shop);
 
-    // Redirect to settings page
-    const settingsUrl = sitePage(`/shopify/merchant-settings?shop=${encodeURIComponent(session.shop)}&success=true`);
-    console.log('Redirecting to:', settingsUrl);
-    res.redirect(settingsUrl);
+    // Back to the app inside the shop's own admin, which is where Shopify requires an embedded
+    // app to land after its permissions are accepted. That page (/shopify/embedded) asks
+    // /api/shopify/status and, the shop having no payout wallet yet, offers the settings page.
+    const appInAdmin = `https://${session.shop}/admin/apps/${process.env.SHOPIFY_CLIENT_ID}`;
+    console.log('Redirecting to the app in the admin of', session.shop);
+    res.redirect(appInAdmin);
   } catch (error) {
     console.error('Shopify callback error:', error);
     console.error('Error details:', {

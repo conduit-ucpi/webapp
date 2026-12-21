@@ -14,7 +14,7 @@ import { ownOrigin } from '@/lib/server/ownOrigin';
 const shopifyFor = (req: NextApiRequest) => shopifyApi({
   apiKey: process.env.SHOPIFY_CLIENT_ID!,
   apiSecretKey: process.env.SHOPIFY_CLIENT_SECRET!,
-  scopes: (process.env.SHOPIFY_SCOPES || 'write_orders,write_draft_orders').split(','),
+  scopes: (process.env.SHOPIFY_SCOPES || 'read_products,write_orders').split(','),
   ...(ownOrigin(req)
     ? { hostName: ownOrigin(req)!.replace('https://', ''), hostScheme: 'https' as const }
     : { hostName: process.env.NEXT_PUBLIC_APP_URL?.replace(/https?:\/\//, '') || 'localhost:3000' }),

@@ -27,13 +27,10 @@ import InstallButton from '@/pages/shopify/install-button';
 const text = () => document.body.textContent || '';
 beforeEach(() => { for (const k of Object.keys(query)) delete query[k]; });
 
-it('offers the app embed first, and it is the tab that is open', () => {
+it('offers the app embed as the only way, with no tabs to choose between', () => {
   render(<InstallButton />);
-  // The shared Tabs component marks its buttons with data-tab and the open one by its colour.
-  const first = document.querySelector<HTMLElement>('nav [data-tab]');
-  expect(first?.dataset.tab).toBe('embed');
-  expect(first?.textContent).toMatch(/app embed/i);
-  expect(first?.className).toContain('border-primary-500');
+  expect(document.querySelector('[data-tab]')).toBeNull();
+  expect(document.querySelector('#app-embed-steps')).not.toBeNull();
 });
 
 it('gives the app embed steps by the names Shopify uses, and names our embed', () => {

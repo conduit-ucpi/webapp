@@ -1,6 +1,7 @@
 import { apiFetch } from '@/lib/apiFetch';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/components/auth';
 import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
@@ -110,6 +111,22 @@ export default function MerchantSettings() {
         <div style={card}>
           <h1 style={{ color: '#202223', marginBottom: '16px', fontSize: '28px' }}>These settings can&apos;t be opened</h1>
           <p role="alert" style={{ color: '#6d7175', fontSize: '16px' }}>{refusal}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // No shop in the address: there is nothing to fetch, so say so. Without this the page waited
+  // for ever for settings it had not asked for.
+  if (router.isReady && !shop) {
+    return (
+      <div style={page}>
+        <div style={card}>
+          <h1 style={{ color: '#202223', marginBottom: '16px', fontSize: '28px' }}>Which shop?</h1>
+          <p style={{ color: '#6d7175', fontSize: '16px', marginBottom: '24px' }}>
+            This page shows one shop&apos;s payout settings, and it was opened without a shop. Connect your store and you will be brought back here for it.
+          </p>
+          <Link href="/shopify/install-button" style={{ color: '#008060', fontWeight: 500 }}>Connect your store</Link>
         </div>
       </div>
     );

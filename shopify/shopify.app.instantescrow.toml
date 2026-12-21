@@ -1,0 +1,20 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "3d76e8d2767514c1a7775ff91432a995"
+name = "InstantEscrow USDC Payments"
+application_url = "https://stabledrop.me/shopify/embedded"
+embedded = true
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,write_draft_orders,write_orders,write_products"
+
+[auth]
+redirect_urls = [ "https://api.stabledrop.me/api/shopify/callback" ]
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  uri = "https://api.stabledrop.me/api/shopify/webhooks"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]

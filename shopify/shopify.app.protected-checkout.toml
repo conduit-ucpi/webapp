@@ -1,0 +1,22 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "4ccf0eab9ce366c3689c5ecb84d0d635"
+name = "protected-stablecoin-checkout"
+application_url = "https://stabledrop.me/shopify"
+embedded = false
+
+[webhooks]
+api_version = "2026-10"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_orders,write_draft_orders,write_products,read_customers"
+optional_scopes = [ ]
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = [ "https://api.stabledrop.me/api/shopify/callback" ]
+
+[network_access]
+allowed_navigation_hosts = [ "stabledrop.me", "api.stabledrop.me" ]
+allowed_sources = [ "https://stabledrop.me", "https://api.stabledrop.me" ]

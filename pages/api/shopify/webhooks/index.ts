@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { verifyShopifyWebhook } from '@/lib/server/shopifyWebhook';
+import { readShopifyWebhook } from '@/lib/server/shopifyWebhook';
 import { deleteMerchantSettings } from '@/lib/mongodb';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -7,13 +7,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  if (!verifyShopifyWebhook(req)) {
+  const webhook = await readShopifyWebhook(req);
+  if (!webhook.verified) {
     console.warn('Invalid HMAC on Shopify compliance webhook');
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const topic = req.headers['x-shopify-topic'] as string;
-  const { shop_domain, customer } = req.body;
+  const { shop_domain, customer } = webhook.body;
 
   console.log(`Shopify compliance webhook received: ${topic}`, {
     shop: shop_domain,
@@ -48,10 +49,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   return res.status(200).json({});
 }
 
+// The signature is checked against the bytes as sent, so the handler reads the body itself.
 export const config = {
   api: {
-    bodyParser: {
-      sizeLimit: '1mb',
-    },
+    bodyParser: false,
   },
 };

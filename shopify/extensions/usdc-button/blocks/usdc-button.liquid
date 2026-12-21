@@ -1,0 +1,17 @@
+{% comment %}
+  App embed: adds the "Pay with USDC" button to product pages.
+
+  The merchant switches it on in the theme editor under App embeds; no theme code is edited.
+  The script is the same one a store used to paste into theme.liquid by hand. It is loaded
+  from stabledrop.me, not from this extension's assets, because it works out which server to
+  talk to from the address it was loaded from.
+{% endcomment %}
+<script src="https://stabledrop.me/shopify-checkout.js" defer></script>
+
+{% schema %}
+{
+  "name": "Pay with USDC button",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}

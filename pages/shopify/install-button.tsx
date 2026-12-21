@@ -13,6 +13,7 @@ import { useAuth } from '@/components/auth';
 import WalletChoiceCards from '@/components/auth/WalletChoiceCards';
 
 const integrationTabs = [
+  { id: 'embed', label: 'App embed (no code)' },
   { id: 'simple', label: 'Simple (Copy & Paste)' },
   { id: 'advanced', label: 'Advanced (Customizable)' },
   { id: 'liquid', label: 'Liquid Theme' },
@@ -26,9 +27,9 @@ const structuredData = {
   "description": "Install the universal 'Buy with USDC' cryptocurrency payment button on your Shopify store in 2 minutes. Free to install, 1% transaction fee, automatic payment protection, works on any Shopify theme.",
   "totalTime": "PT2M",
   "step": [
-    { "@type": "HowToStep", "name": "Copy the JavaScript code", "text": "Copy the single line of JavaScript code provided for your Shopify store" },
-    { "@type": "HowToStep", "name": "Open theme editor", "text": "Go to Online Store → Themes, click the three dots, and select 'Edit code'" },
-    { "@type": "HowToStep", "name": "Add code to theme.liquid", "text": "Open Layout → theme.liquid, find </head>, paste the code just before it, and save" },
+    { "@type": "HowToStep", "name": "Connect your store", "text": "Sign in to Stabledrop and connect your Shopify store" },
+    { "@type": "HowToStep", "name": "Open the theme editor", "text": "Go to Online Store → Themes and click Customize on your current theme" },
+    { "@type": "HowToStep", "name": "Switch on the app embed", "text": "Open App embeds, switch on 'Pay with USDC button', and click Save" },
   ],
   "tool": [{ "@type": "HowToTool", "name": "Shopify Admin Access" }],
 };
@@ -68,7 +69,7 @@ export default function InstallButton() {
   // A shop is connected to the account that is signed in, so there has to be one first. The
   // server enforces it (/api/shopify/auth); this is so nobody is sent there only to come back.
   const { user, isLoading: authLoading } = useAuth();
-  const [activeTab, setActiveTab] = useState('simple');
+  const [activeTab, setActiveTab] = useState('embed');
   const [shopDomain, setShopDomain] = useState('');
   const [isConfigured, setIsConfigured] = useState(false);
 
@@ -76,6 +77,13 @@ export default function InstallButton() {
   // (useSiteOrigin), so the first render matches the server's: reading window during render made
   // the two disagree, and React threw the page away over a code sample. Never a host written here.
   const origin = useSiteOrigin();
+
+  // The theme editor's App embeds panel, for a store named in the address. Only ever a
+  // *.myshopify.com name: the value comes from the query string and goes into a link.
+  const themeEditorLink =
+    typeof shop === 'string' && /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(shop)
+      ? `https://${shop}/admin/themes/current/editor?context=apps`
+      : null;
 
   useEffect(() => {
     if (configured === 'true' && shop) {
@@ -138,7 +146,7 @@ export default function InstallButton() {
               <div className="mt-14 flex flex-wrap gap-x-8 gap-y-2 text-xs text-secondary-400 dark:text-secondary-500">
                 <span>2-minute setup</span>
                 <span>Works on any theme</span>
-                <span>One line of theme code</span>
+                <span>No theme code to edit</span>
               </div>
             </Fade>
           </div>
@@ -248,6 +256,34 @@ export default function InstallButton() {
               onTabChange={setActiveTab}
               className="mb-8"
             />
+
+            <TabPanel isActive={activeTab === 'embed'} keepMounted>
+              <Fade>
+                <div id="app-embed-steps">
+                  <h3 className="text-lg font-medium text-secondary-900 dark:text-white mb-2">Switch on the app embed</h3>
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-4">
+                    Once your store is connected, the button is switched on in the theme editor. No theme code is edited.
+                  </p>
+                  <ol className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed space-y-2 pl-5 list-decimal">
+                    <li>Go to <strong className="text-secondary-900 dark:text-white">Online Store &rarr; Themes</strong></li>
+                    <li>Click <strong className="text-secondary-900 dark:text-white">Customize</strong> on your current theme</li>
+                    <li>Open <strong className="text-secondary-900 dark:text-white">App embeds</strong> in the left-hand panel</li>
+                    <li>Switch on <strong className="text-secondary-900 dark:text-white">Pay with USDC button</strong></li>
+                    <li>Click <strong className="text-secondary-900 dark:text-white">Save</strong></li>
+                  </ol>
+                  {themeEditorLink && (
+                    <p className="mt-6">
+                      <a href={themeEditorLink} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
+                        Open App embeds in your theme editor
+                      </a>
+                    </p>
+                  )}
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-6">
+                    If you pasted our script tag into your theme before, remove it once the app embed is on.
+                  </p>
+                </div>
+              </Fade>
+            </TabPanel>
 
             <TabPanel isActive={activeTab === 'simple'} keepMounted>
               <div className="space-y-12">

@@ -1,3 +1,4 @@
+import { ShopStoreUnavailable, SHOP_STORE_UNAVAILABLE_ANSWER } from '@/lib/shopStoreUnavailable';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { claimShopifyOrder, getMerchantSettings, releaseShopifyOrder } from '@/lib/mongodb';
 import { clientAddress, rateLimiter } from '@/lib/server/publicFormLimit';
@@ -37,7 +38,22 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,255}$/;
 const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 
+/**
+ * The shop store (MongoDB) being unreachable is answered 503, in words, wherever in the work it
+ * happens: a shop that cannot be looked up is not an unconfigured shop, and nothing here may act
+ * as though it were.
+ */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  try {
+    return await answer(req, res);
+  } catch (error) {
+    if (!(error instanceof ShopStoreUnavailable)) throw error;
+    console.error(`Shopify create-order: ${error.message}`);
+    return res.status(503).json(SHOP_STORE_UNAVAILABLE_ANSWER);
+  }
+}
+
+async function answer(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });

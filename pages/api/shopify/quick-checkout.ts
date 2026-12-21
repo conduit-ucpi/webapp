@@ -1,3 +1,4 @@
+import { ShopStoreUnavailable, SHOP_STORE_UNAVAILABLE_ANSWER } from '@/lib/shopStoreUnavailable';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { ownOrigin } from '@/lib/server/ownOrigin';
 import { getMerchantSettings } from '@/lib/mongodb';
@@ -56,7 +57,22 @@ function requestedLines(query: NextApiRequest['query']): ShopifyLine[] | null {
   return line ? [line] : null;
 }
 
+/**
+ * The shop store (MongoDB) being unreachable is answered 503, in words, wherever in the work it
+ * happens: a shop that cannot be looked up is not an unconfigured shop, and nothing here may act
+ * as though it were.
+ */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  try {
+    return await answer(req, res);
+  } catch (error) {
+    if (!(error instanceof ShopStoreUnavailable)) throw error;
+    console.error(`Shopify quick-checkout: ${error.message}`);
+    return res.status(503).json(SHOP_STORE_UNAVAILABLE_ANSWER);
+  }
+}
+
+async function answer(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed' });

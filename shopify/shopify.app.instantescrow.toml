@@ -18,3 +18,13 @@ api_version = "2026-10"
   [[webhooks.subscriptions]]
   uri = "https://api.stabledrop.me/api/shopify/webhooks"
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "https://api.stabledrop.me/api/shopify/webhooks/app-uninstalled"
+  topics = [ "app/uninstalled" ]
+
+# The app embed's script is served from stabledrop.me, opens the payment page there, and
+# reads the payment's result from api.stabledrop.me.
+[network_access]
+allowed_navigation_hosts = [ "stabledrop.me", "api.stabledrop.me" ]
+allowed_sources = [ "https://stabledrop.me", "https://api.stabledrop.me" ]

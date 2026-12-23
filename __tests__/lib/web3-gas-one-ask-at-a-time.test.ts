@@ -17,6 +17,8 @@ const USER = '0x78A67E815db3D0D60F5018F1DbFF173fFB25afBD';
 const TOKEN = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const ESCROW = '0x9a4264b3173fa692bdd159cb226e4ae491e2989c';
 const NEEDED = BigInt(528_998_400_000);
+// What the wallet will sign the call for: stated to the server in place of any amount of gas.
+const GAS = { gasLimit: BigInt(75_571), maxFeePerGas: BigInt(7_000_000) };
 const transfer = {
   to: TOKEN,
   data: new ethers.Interface(['function transfer(address to, uint256 amount) returns (bool)']).encodeFunctionData('transfer', [ESCROW, 1000]),
@@ -57,8 +59,8 @@ afterEach(() => {
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 it('a second ask waits for the first, then finds the wallet funded and asks for nothing', async () => {
-  const first = svc.topUpGasIfShort(USER, NEEDED, transfer);
-  const send = svc.topUpGasIfShort(USER, NEEDED, transfer);
+  const first = svc.topUpGasIfShort(USER, GAS, transfer);
+  const send = svc.topUpGasIfShort(USER, GAS, transfer);
   await tick();
 
   expect(apiFetch).toHaveBeenCalledTimes(1);
@@ -71,8 +73,8 @@ it('a second ask waits for the first, then finds the wallet funded and asks for 
 
 it('the send still takes its own reading, and asks if the first ask did not fund the wallet', async () => {
   apiFetch.mockImplementationOnce(() => new Promise((resolve) => { release.push(() => resolve(json(400, { success: false, message: 'refused' }))); }));
-  const first = svc.topUpGasIfShort(USER, NEEDED, transfer);
-  const send = svc.topUpGasIfShort(USER, NEEDED, transfer);
+  const first = svc.topUpGasIfShort(USER, GAS, transfer);
+  const send = svc.topUpGasIfShort(USER, GAS, transfer);
   await tick();
   expect(apiFetch).toHaveBeenCalledTimes(1);
 
@@ -86,13 +88,13 @@ it('the send still takes its own reading, and asks if the first ask did not fund
 });
 
 it('asks one after another are unaffected', async () => {
-  const first = svc.topUpGasIfShort(USER, NEEDED, transfer);
+  const first = svc.topUpGasIfShort(USER, GAS, transfer);
   await tick();
   release[0]();
   expect(await first).toBe(true);
 
   balance = BigInt(0);
-  const second = svc.topUpGasIfShort(USER, NEEDED, transfer);
+  const second = svc.topUpGasIfShort(USER, GAS, transfer);
   await tick();
   release[1]();
   expect(await second).toBe(true);

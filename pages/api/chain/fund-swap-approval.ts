@@ -7,8 +7,8 @@ import { ADDRESS, FUND_SWAP_LOG_TAG, WHOLE_NUMBER, forwardToChainAsUser, shortAd
  *
  *   walletAddress, tokenAddress   addresses; the token is the one the wallet holds
  *   amount                        the most the router may take, in the token's smallest unit
- *   neededWei (optional)          what the wallet reckons it needs; it can lower what is sent,
- *                                 never raise it
+ *   gasLimit, maxFeePerGas        what the wallet will sign the approval for; the gas payer
+ *                                 checks both and sends exactly what they need
  *
  * The caller does not name the spender. chainservice builds `approve(router, amount)` itself,
  * with its own configured router, simulates it and decides by the same rules as a transfer: the
@@ -38,12 +38,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'amount must be a whole number above zero, in the token\'s smallest unit' });
   }
   const forwarded: Record<string, string> = { walletAddress: body.walletAddress, tokenAddress: body.tokenAddress, amount };
-  if (body.neededWei !== undefined && body.neededWei !== null) {
-    const neededWei = text(body.neededWei);
-    if (typeof neededWei !== 'string' || !WHOLE_NUMBER.test(neededWei)) {
-      return res.status(400).json({ error: 'neededWei must be a whole number of wei' });
+  // What the wallet will sign the call for. The gas payer checks both against its own readings.
+  for (const field of ['gasLimit', 'maxFeePerGas'] as const) {
+    const stated = text(body[field]);
+    if (typeof stated !== 'string' || !WHOLE_NUMBER.test(stated) || /^0+$/.test(stated)) {
+      return res.status(400).json({ error: `${field} must be a whole number above zero` });
     }
-    forwarded.neededWei = neededWei;
+    forwarded[field] = stated;
   }
 
   await forwardToChainAsUser(req, res, {
@@ -55,6 +56,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     trace:
       `approval: wallet ${shortAddress(forwarded.walletAddress)} wants to let the router take up to ${forwarded.amount} ` +
       `of token ${shortAddress(forwarded.tokenAddress)}` +
-      (forwarded.neededWei ? `, reckoning it needs ${forwarded.neededWei} wei` : '')
+      `, signing for ${forwarded.gasLimit} gas at ${forwarded.maxFeePerGas} wei`
   });
 }

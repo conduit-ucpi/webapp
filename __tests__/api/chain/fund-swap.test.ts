@@ -16,8 +16,8 @@ const { requireAuth } = jest.requireMock('@/utils/api-auth');
 const WALLET = '0x78A67E815db3D0D60F5018F1DbFF173fFB25afBD';
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const USDT = '0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2';
-const approval = { walletAddress: WALLET, tokenAddress: USDC, amount: '5025000' };
-const swap = { walletAddress: WALLET, tokenIn: USDC, tokenOut: USDT, amountOut: '5000000', amountInMaximum: '5025000' };
+const approval = { walletAddress: WALLET, tokenAddress: USDC, amount: '5025000', gasLimit: '75571', maxFeePerGas: '7000000' };
+const swap = { walletAddress: WALLET, tokenIn: USDC, tokenOut: USDT, amountOut: '5000000', amountInMaximum: '5025000', gasLimit: '75571', maxFeePerGas: '7000000' };
 
 describe('gas for a conversion', () => {
   const fetchMock = jest.fn();
@@ -71,10 +71,10 @@ describe('gas for a conversion', () => {
 
     it('forwards only the step\'s own fields: no spender, no recipient, no amount of gas to be given', async () => {
       await call(handler, 'POST', {
-        ...good, neededWei: 900000000000, totalAmountNeededWei: '200000000000000',
+        ...good, gasLimit: 75571, maxFeePerGas: 7000000, neededWei: '900000000000', totalAmountNeededWei: '200000000000000',
         spender: WALLET, router: WALLET, recipient: USDT, fee: 3000, smuggled: 'x'
       });
-      expect(sent().body).toEqual({ ...good, neededWei: '900000000000' });
+      expect(sent().body).toEqual(good);
     });
 
     it.each([
@@ -99,8 +99,9 @@ describe('gas for a conversion', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('refuses a needed figure that is not a number', async () => {
-      expect((await call(handler, 'POST', { ...good, neededWei: 'lots' }))._getStatusCode()).toBe(400);
+    it('refuses a gas limit or maximum fee that is missing or not a number', async () => {
+      expect((await call(handler, 'POST', { ...good, maxFeePerGas: 'lots' }))._getStatusCode()).toBe(400);
+      expect((await call(handler, 'POST', { ...good, gasLimit: undefined }))._getStatusCode()).toBe(400);
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });
@@ -128,7 +129,7 @@ describe('gas for a conversion', () => {
   });
 
   describe('a conversion naming what leaves', () => {
-    const sale = { walletAddress: WALLET, tokenIn: USDT, tokenOut: USDC, amountIn: '5000000', amountOutMinimum: '4975000' };
+    const sale = { walletAddress: WALLET, tokenIn: USDT, tokenOut: USDC, amountIn: '5000000', amountOutMinimum: '4975000', gasLimit: '75571', maxFeePerGas: '7000000' };
 
     it('is carried to chainservice with that pair of amounts and not the other', async () => {
       const res = await call(swapHandler, 'POST', { ...sale, recipient: USDT, smuggled: 'x' });

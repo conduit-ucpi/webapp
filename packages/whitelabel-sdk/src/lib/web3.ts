@@ -95,6 +95,9 @@ export class GasCostCapError extends Error {
   }
 }
 
+/** The gas limit and maximum fee per gas (wei) a wallet will sign a call for. */
+type StatedGas = { gasLimit: bigint; maxFeePerGas: bigint };
+
 export class Web3Service {
   /** The longest a sent transaction is waited on, and how often it is looked for. */
   static readonly CONFIRMATION_WAIT_MS = 60_000;
@@ -987,14 +990,14 @@ export class Web3Service {
    */
   private topUpGasIfShort(
     userAddress: string,
-    totalGasNeeded: bigint,
+    gas: StatedGas,
     tx: { to: string; data: string; value?: string }
   ): Promise<boolean> {
     // ⚠️ ONE ASK AT A TIME. Two asks for one wallet in the same second reach the gas payer
     //    together, it sends both with one nonce, and the second is refused (400, "nonce too
     //    low"). On 2026-12-18 that stopped a payment whose wallet the first ask had funded. So
     //    each ask waits for the one before it, however that ended, and THEN takes its own reading.
-    const run = this.gasAsk.then(() => this.topUpGasIfShortNow(userAddress, totalGasNeeded, tx));
+    const run = this.gasAsk.then(() => this.topUpGasIfShortNow(userAddress, gas, tx));
     this.gasAsk = run.then(() => undefined, () => undefined);
     return run;
   }
@@ -1004,9 +1007,11 @@ export class Web3Service {
 
   private async topUpGasIfShortNow(
     userAddress: string,
-    totalGasNeeded: bigint,
+    gas: StatedGas,
     tx: { to: string; data: string; value?: string }
   ): Promise<boolean> {
+    // What the wallet must hold to send this, less the chain's L1 fee (which the gas payer adds).
+    const totalGasNeeded = gas.gasLimit * gas.maxFeePerGas;
     const existingBalance = await this.readNativeBalance(userAddress);
     if (existingBalance !== null && existingBalance >= totalGasNeeded) {
       console.log(
@@ -1025,23 +1030,24 @@ export class Web3Service {
     }
 
     // ⚠️ A TOKEN TRANSFER ASKS BY NAMING THE TRANSFER, NOT AN AMOUNT OF GAS. chainservice checks
-    //    the wallet holds the tokens, simulates the transfer to size the gas itself, and refuses
-    //    a wallet that has been sending native tokens out. What we reckon we need goes along
-    //    only as a figure it may lower its own to; it can never raise what is sent.
+    //    the wallet holds the tokens and refuses a wallet that has been sending native tokens
+    //    out. With the transfer go the gas limit and maximum fee this wallet will sign it for;
+    //    the gas payer holds each to its own simulation and gas price, and sends exactly what
+    //    the wallet must hold for them. Nobody adds a margin to a sum on the way.
     const transfer = asTokenTransfer(tx);
     if (transfer) {
-      return this.askForGasByName('/api/chain/fund-transfer', 'transfer', { walletAddress: userAddress, ...transfer }, totalGasNeeded);
+      return this.askForGasByName('/api/chain/fund-transfer', 'transfer', { walletAddress: userAddress, ...transfer }, gas);
     }
 
     // The two steps of a stablecoin conversion ask the same way, each by naming itself
     // (lib/swapSteps.ts). chainservice builds the call from these terms and simulates it.
     const approval = asSwapApproval(tx);
     if (approval) {
-      return this.askForGasByName('/api/chain/fund-swap-approval', 'approval', { walletAddress: userAddress, ...approval }, totalGasNeeded);
+      return this.askForGasByName('/api/chain/fund-swap-approval', 'approval', { walletAddress: userAddress, ...approval }, gas);
     }
     const conversion = asSwapConversion(tx, userAddress);
     if (conversion) {
-      return this.askForGasByName('/api/chain/fund-swap', 'conversion', { walletAddress: userAddress, ...conversion }, totalGasNeeded);
+      return this.askForGasByName('/api/chain/fund-swap', 'conversion', { walletAddress: userAddress, ...conversion }, gas);
     }
 
     // ⚠️ NOTHING ELSE IS GIVEN GAS. There is no ask-by-amount any more (`fund-wallet` was removed
@@ -1061,13 +1067,13 @@ export class Web3Service {
    * could; a refusal throws chainservice's own sentence, which says why in words the person can
    * act on, and is not retried the older way.
    */
-  private async askForGasByName(path: string, what: string, named: Record<string, string>, totalGasNeeded: bigint): Promise<boolean> {
+  private async askForGasByName(path: string, what: string, named: Record<string, string>, gas: StatedGas): Promise<boolean> {
     console.log(`Requesting gas for a ${what} from chainservice...`, named);
     const response = await apiFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ ...named, neededWei: totalGasNeeded.toString() })
+      body: JSON.stringify({ ...named, gasLimit: gas.gasLimit.toString(), maxFeePerGas: gas.maxFeePerGas.toString() })
     });
     const answer = await response.json().catch(() => ({}));
     console.log(`[${path.split('/').pop()}] answered ${response.status}`, answer);
@@ -1390,7 +1396,8 @@ export class Web3Service {
       this.assertWithinGasCostCap(bufferedGasLimit, gasPrice);
     }
 
-    await this.topUpGasIfShort(userAddress, totalGasNeeded, txParams);
+    // The limit and fee stated here are the ones the send below uses.
+    await this.topUpGasIfShort(userAddress, { gasLimit: bufferedGasLimit, maxFeePerGas: gasPrice }, txParams);
 
     // Step 5: Send transaction using the same unified ethers provider approach
     console.log('[Web3Service.fundAndSendTransaction] Sending transaction via unified ethers provider...');

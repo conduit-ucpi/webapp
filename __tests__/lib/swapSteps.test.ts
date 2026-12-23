@@ -74,6 +74,8 @@ describe('recognising the conversion', () => {
 
 describe('asking for a conversion\'s gas', () => {
   const NEEDED = BigInt(1_560_000_000_000);
+  // What the wallet will sign the call for: stated to the server in place of any amount of gas.
+  const GAS = { gasLimit: BigInt(75_571), maxFeePerGas: BigInt(7_000_000) };
   const json = (status: number, body: unknown) => ({ ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body });
   const posted = () => apiFetch.mock.calls.map(([url, init]) => ({ url, body: JSON.parse(init.body) }));
 
@@ -95,46 +97,46 @@ describe('asking for a conversion\'s gas', () => {
   });
 
   it('the approval names the token and the amount, and never the spender or an amount of gas to be given', async () => {
-    expect(await service().topUpGasIfShort(USER, NEEDED, approval(venue.router))).toBe(true);
+    expect(await service().topUpGasIfShort(USER, GAS, approval(venue.router))).toBe(true);
     expect(posted()).toEqual([
-      { url: '/api/chain/fund-swap-approval', body: { walletAddress: USER, tokenAddress: USDC, amount: '5025000', neededWei: NEEDED.toString() } }
+      { url: '/api/chain/fund-swap-approval', body: { walletAddress: USER, tokenAddress: USDC, amount: '5025000', gasLimit: '75571', maxFeePerGas: '7000000' } }
     ]);
   });
 
   it('the conversion names its terms, and never the recipient', async () => {
-    expect(await service().topUpGasIfShort(USER, NEEDED, conversion(USER))).toBe(true);
+    expect(await service().topUpGasIfShort(USER, GAS, conversion(USER))).toBe(true);
     expect(posted()).toEqual([
       {
         url: '/api/chain/fund-swap',
-        body: { walletAddress: USER, tokenIn: USDC, tokenOut: USDT, amountOut: '5000000', amountInMaximum: '5025000', neededWei: NEEDED.toString() }
+        body: { walletAddress: USER, tokenIn: USDC, tokenOut: USDT, amountOut: '5000000', amountInMaximum: '5025000', gasLimit: '75571', maxFeePerGas: '7000000' }
       }
     ]);
   });
 
   it('a sale names what leaves and the least that may arrive, and nothing of the other pair', async () => {
-    expect(await service().topUpGasIfShort(USER, NEEDED, sale(USER))).toBe(true);
+    expect(await service().topUpGasIfShort(USER, GAS, sale(USER))).toBe(true);
     expect(posted()).toEqual([
       {
         url: '/api/chain/fund-swap',
-        body: { walletAddress: USER, tokenIn: USDT, tokenOut: USDC, amountIn: '5000000', amountOutMinimum: '4975000', neededWei: NEEDED.toString() }
+        body: { walletAddress: USER, tokenIn: USDT, tokenOut: USDC, amountIn: '5000000', amountOutMinimum: '4975000', gasLimit: '75571', maxFeePerGas: '7000000' }
       }
     ]);
   });
 
   it('already approved means nothing was sent and the step goes ahead', async () => {
     apiFetch.mockResolvedValue(json(200, { success: true, funded: false, reason: 'ALREADY_APPROVED', message: 'no approval is needed', amountWei: '0' }));
-    expect(await service().topUpGasIfShort(USER, NEEDED, approval(venue.router))).toBe(false);
+    expect(await service().topUpGasIfShort(USER, GAS, approval(venue.router))).toBe(false);
   });
 
   it('a refusal stops the step with chainservice\'s own sentence, and is not retried the older way', async () => {
     apiFetch.mockResolvedValue(json(400, { success: false, funded: false, reason: 'NATIVE_SENT_OUT', message: 'This wallet sent native tokens out in the last 24 hours, so its gas is not paid for.' }));
 
-    await expect(service().topUpGasIfShort(USER, NEEDED, conversion(USER))).rejects.toThrow('This wallet sent native tokens out in the last 24 hours');
+    await expect(service().topUpGasIfShort(USER, GAS, conversion(USER))).rejects.toThrow('This wallet sent native tokens out in the last 24 hours');
     expect(posted().map((p) => p.url)).toEqual(['/api/chain/fund-swap']);
   });
 
   it('an approval of something that is not our router is not given gas at all', async () => {
-    await expect(service().topUpGasIfShort(USER, NEEDED, approval(OTHER))).rejects.toThrow('Add a little ETH on Base');
+    await expect(service().topUpGasIfShort(USER, GAS, approval(OTHER))).rejects.toThrow('Add a little ETH on Base');
     expect(apiFetch).not.toHaveBeenCalled();
   });
 });

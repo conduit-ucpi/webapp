@@ -7,12 +7,12 @@ import { ADDRESS, FUND_TRANSFER_LOG_TAG, WHOLE_NUMBER, forwardToChainAsUser, sho
  * A token's `transfer` is a call on a contract that is not ours, so it cannot go as a signed
  * message the way our own contract's actions do: the wallet has to send it, and so has to hold
  * the gas. The caller says which transfer it wants to make and chainservice decides whether to
- * pay for it, and how much:
+ * pay for it:
  *
  *   walletAddress, tokenAddress, toAddress   addresses
  *   amount                                   in the token's smallest unit, as a decimal string
- *   neededWei (optional)                     what the wallet reckons it needs; it can lower what
- *                                            is sent, never raise it
+ *   gasLimit, maxFeePerGas                   what the wallet will sign the transfer for; the gas
+ *                                            payer checks both and sends exactly what they need
  *
  * chainservice refuses unless the wallet is the caller's own, holds the tokens, would succeed in
  * making the transfer, and has sent no native tokens out in the last 24 hours. A wallet that
@@ -46,12 +46,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     toAddress: body.toAddress,
     amount
   };
-  if (body.neededWei !== undefined && body.neededWei !== null) {
-    const neededWei = text(body.neededWei);
-    if (typeof neededWei !== 'string' || !WHOLE_NUMBER.test(neededWei)) {
-      return res.status(400).json({ error: 'neededWei must be a whole number of wei' });
+  // What the wallet will sign the call for. The gas payer checks both against its own readings.
+  for (const field of ['gasLimit', 'maxFeePerGas'] as const) {
+    const stated = text(body[field]);
+    if (typeof stated !== 'string' || !WHOLE_NUMBER.test(stated) || /^0+$/.test(stated)) {
+      return res.status(400).json({ error: `${field} must be a whole number above zero` });
     }
-    forwarded.neededWei = neededWei;
+    forwarded[field] = stated;
   }
 
   await forwardToChainAsUser(req, res, {
@@ -63,6 +64,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     trace:
       `wallet ${shortAddress(forwarded.walletAddress)} wants to send ${forwarded.amount} of token ` +
       `${shortAddress(forwarded.tokenAddress)} to ${shortAddress(forwarded.toAddress)}` +
-      (forwarded.neededWei ? `, reckoning it needs ${forwarded.neededWei} wei` : '')
+      `, signing for ${forwarded.gasLimit} gas at ${forwarded.maxFeePerGas} wei`
   });
 }

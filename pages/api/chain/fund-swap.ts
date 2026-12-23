@@ -10,8 +10,8 @@ import { ADDRESS, FUND_SWAP_LOG_TAG, WHOLE_NUMBER, forwardToChainAsUser, shortAd
  *      and amountInMaximum             the most that may leave, in tokenIn's smallest unit
  *   OR     amountIn                    exactly what should leave, in tokenIn's smallest unit
  *      and amountOutMinimum            the least that may arrive, in tokenOut's smallest unit
- *   neededWei (optional)               what the wallet reckons it needs; it can lower what is
- *                                      sent, never raise it
+ *   gasLimit, maxFeePerGas             what the wallet will sign the call for; the gas payer
+ *                                      checks both and sends exactly what they need
  *
  * The caller names the conversion's terms and nothing else. chainservice builds the router call
  * itself, paying out to the caller's own wallet, and simulates it AS that wallet, so it passes
@@ -50,12 +50,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     forwarded[field] = amount;
   }
-  if (body.neededWei !== undefined && body.neededWei !== null) {
-    const neededWei = text(body.neededWei);
-    if (typeof neededWei !== 'string' || !WHOLE_NUMBER.test(neededWei)) {
-      return res.status(400).json({ error: 'neededWei must be a whole number of wei' });
+  // What the wallet will sign the call for. The gas payer checks both against its own readings.
+  for (const field of ['gasLimit', 'maxFeePerGas'] as const) {
+    const stated = text(body[field]);
+    if (typeof stated !== 'string' || !WHOLE_NUMBER.test(stated) || /^0+$/.test(stated)) {
+      return res.status(400).json({ error: `${field} must be a whole number above zero` });
     }
-    forwarded.neededWei = neededWei;
+    forwarded[field] = stated;
   }
 
   await forwardToChainAsUser(req, res, {
@@ -70,6 +71,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           `${shortAddress(forwarded.tokenIn)} into at least ${forwarded.amountOutMinimum} of token ${shortAddress(forwarded.tokenOut)}`
         : `conversion: wallet ${shortAddress(forwarded.walletAddress)} wants exactly ${forwarded.amountOut} of token ` +
           `${shortAddress(forwarded.tokenOut)} for at most ${forwarded.amountInMaximum} of token ${shortAddress(forwarded.tokenIn)}`) +
-      (forwarded.neededWei ? `, reckoning it needs ${forwarded.neededWei} wei` : '')
+      `, signing for ${forwarded.gasLimit} gas at ${forwarded.maxFeePerGas} wei`
   });
 }

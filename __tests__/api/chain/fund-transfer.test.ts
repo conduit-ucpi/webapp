@@ -15,7 +15,7 @@ const { requireAuth } = jest.requireMock('@/utils/api-auth');
 const WALLET = '0x78A67E815db3D0D60F5018F1DbFF173fFB25afBD';
 const TOKEN = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const TO = '0x9a4264B3173FA692bDd159cB226e4ae491e2989c';
-const transfer = { walletAddress: WALLET, tokenAddress: TOKEN, toAddress: TO, amount: '12091900' };
+const transfer = { walletAddress: WALLET, tokenAddress: TOKEN, toAddress: TO, amount: '12091900', gasLimit: '75571', maxFeePerGas: '7000000' };
 
 describe('POST /api/chain/fund-transfer', () => {
   const fetchMock = jest.fn();
@@ -64,8 +64,8 @@ describe('POST /api/chain/fund-transfer', () => {
   });
 
   it('forwards only the fields a transfer has, and never an amount of gas to be given', async () => {
-    await call('POST', { ...transfer, neededWei: 900000000000, totalAmountNeededWei: '200000000000000', smuggled: 'x' });
-    expect(sent().body).toEqual({ ...transfer, neededWei: '900000000000' });
+    await call('POST', { ...transfer, gasLimit: 75571, maxFeePerGas: 7000000, neededWei: '900000000000', totalAmountNeededWei: '200000000000000', smuggled: 'x' });
+    expect(sent().body).toEqual(transfer);
   });
 
   it.each([
@@ -91,7 +91,10 @@ describe('POST /api/chain/fund-transfer', () => {
     ['an amount of zero', { amount: '0' }],
     ['an amount that is not a whole number', { amount: '12.5' }],
     ['a negative amount', { amount: '-5' }],
-    ['a needed figure that is not a number', { neededWei: 'lots' }]
+    ['no gas limit', { gasLimit: undefined }],
+    ['a gas limit of zero', { gasLimit: '0' }],
+    ['no maximum fee', { maxFeePerGas: undefined }],
+    ['a maximum fee that is not a number', { maxFeePerGas: 'lots' }]
   ])('refuses %s without calling chainservice', async (_what, fields) => {
     const res = await call('POST', { ...transfer, ...fields });
     expect(res._getStatusCode()).toBe(400);
